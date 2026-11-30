@@ -1,0 +1,1978 @@
+{
+  "reference": "2026-11-22",
+  "semesters": [
+    {
+      "id": 2,
+      "name": "Học kỳ hiện tại",
+      "state": "current",
+      "start": "2026-09-09",
+      "end": "2026-12-21",
+      "subjects": 7,
+      "deadlines": 70,
+      "completed": 21
+    },
+    {
+      "id": 3,
+      "name": "Học kỳ sắp tới",
+      "state": "upcoming",
+      "start": "2027-01-09",
+      "end": "2027-04-20",
+      "subjects": 3,
+      "deadlines": 9,
+      "completed": 0
+    },
+    {
+      "id": 1,
+      "name": "Học kỳ đã lưu trữ",
+      "state": "archived",
+      "start": "2026-04-07",
+      "end": "2026-08-06",
+      "subjects": 5,
+      "deadlines": 40,
+      "completed": 36
+    }
+  ],
+  "subjects": [
+    {
+      "id": "web",
+      "name": "Lập trình Web",
+      "code": "INT3306",
+      "lecturer": "ThS. Nguyễn Minh Anh",
+      "room": "Phòng A201",
+      "color": "#6366f1",
+      "note": "React • REST API • Responsive và khả năng truy cập"
+    },
+    {
+      "id": "db",
+      "name": "Cơ sở dữ liệu",
+      "code": "INT2207",
+      "lecturer": "TS. Trần Đức Long",
+      "room": "Phòng B213",
+      "color": "#f59e0b",
+      "note": "Chuẩn hóa dữ liệu • Truy vấn SQL • ERD và khóa ngoại"
+    },
+    {
+      "id": "ui",
+      "name": "Thiết kế UI/UX",
+      "code": "INT3120",
+      "lecturer": "ThS. Lê Hoài Thu",
+      "room": "Lớp trực tuyến",
+      "color": "#ec4899",
+      "note": "Nghiên cứu người dùng • Prototype tương tác • Kiểm thử khả dụng"
+    },
+    {
+      "id": "algo",
+      "name": "Cấu trúc dữ liệu",
+      "code": "INT2210",
+      "lecturer": "TS. Phạm Quang Huy",
+      "room": "Phòng A237",
+      "color": "#10b981",
+      "note": "Cây AVL • Đồ thị có trọng số • Độ phức tạp thuật toán"
+    },
+    {
+      "id": "net",
+      "name": "Mạng máy tính",
+      "code": "INT2213",
+      "lecturer": "ThS. Đặng Hà My",
+      "room": "Phòng B249",
+      "color": "#0284c7",
+      "note": "Chia mạng con • Định tuyến • Phân tích gói tin"
+    },
+    {
+      "id": "os",
+      "name": "Hệ điều hành",
+      "code": "INT2206",
+      "lecturer": "ThS. Nguyễn Minh Anh",
+      "room": "Lớp trực tuyến",
+      "color": "#8b5cf6",
+      "note": "Lập lịch tiến trình • Bộ nhớ ảo • Đồng bộ luồng"
+    },
+    {
+      "id": "mobile",
+      "name": "Lập trình di động",
+      "code": "INT3310",
+      "lecturer": "TS. Trần Đức Long",
+      "room": "Phòng A273",
+      "color": "#e11d48",
+      "note": "Điều hướng • Lưu trữ ngoại tuyến • Thông báo trong ứng dụng"
+    }
+  ],
+  "deadlines": [
+    {
+      "id": -41,
+      "subject": "web",
+      "title": "Bài tập thực hành · React",
+      "type": "Bài tập",
+      "due": "2026-10-24T07:30",
+      "priority": "Thấp",
+      "status": "Quá hạn",
+      "progress": 0,
+      "hours": 0.5,
+      "reminder": 1,
+      "description": "Môn Lập trình Web. Tập trung vào react. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int3306/41",
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Đọc yêu cầu",
+          "done": false
+        },
+        {
+          "text": "Làm bài",
+          "done": false
+        },
+        {
+          "text": "Kiểm tra kết quả",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -71,
+      "subject": "algo",
+      "title": "Thuyết trình nhóm · Cây AVL",
+      "type": "Thuyết trình",
+      "due": "2026-10-24T12:00",
+      "priority": "Thấp",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 5,
+      "reminder": 1,
+      "description": "Môn Cấu trúc dữ liệu. Tập trung vào cây avl. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int2210/71",
+      "completedAt": "2026-10-23T17:00:00.000Z",
+      "checklist": [
+        {
+          "text": "Lập dàn ý",
+          "done": true
+        },
+        {
+          "text": "Chuẩn bị slide",
+          "done": true
+        },
+        {
+          "text": "Tập nói",
+          "done": true
+        },
+        {
+          "text": "Chốt bản nộp",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -101,
+      "subject": "mobile",
+      "title": "Phiếu tự đánh giá · Điều hướng",
+      "type": "Bài tập",
+      "due": "2026-10-24T17:00",
+      "priority": "Thấp",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 1.5,
+      "reminder": 1,
+      "description": "Môn Lập trình di động. Tập trung vào điều hướng. Nộp bài theo hướng dẫn trên lớp.",
+      "resourceUrl": "https://example.com/uniplan/int3310/101",
+      "completedAt": "2026-10-23T22:00:00.000Z",
+      "checklist": []
+    },
+    {
+      "id": -51,
+      "subject": "db",
+      "title": "Đồ án giữa kỳ · Chuẩn hóa dữ liệu",
+      "type": "Project",
+      "due": "2026-10-25T17:00",
+      "priority": "Trung bình",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 12,
+      "reminder": 3,
+      "description": "Môn Cơ sở dữ liệu. Tập trung vào chuẩn hóa dữ liệu. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": "2026-10-24T22:00:00.000Z",
+      "checklist": [
+        {
+          "text": "Chốt phạm vi",
+          "done": true
+        },
+        {
+          "text": "Chia đầu việc",
+          "done": true
+        },
+        {
+          "text": "Thực hiện",
+          "done": true
+        },
+        {
+          "text": "Rà soát",
+          "done": true
+        },
+        {
+          "text": "Nộp báo cáo",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -81,
+      "subject": "net",
+      "title": "Bài tập tình huống · Chia mạng con",
+      "type": "Bài tập",
+      "due": "2026-10-25T20:00",
+      "priority": "Trung bình",
+      "status": "Quá hạn",
+      "progress": 33,
+      "hours": 3,
+      "reminder": 3,
+      "description": "Môn Mạng máy tính. Tập trung vào chia mạng con. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Phân tích đề",
+          "done": true
+        },
+        {
+          "text": "Soạn phương án",
+          "done": false
+        },
+        {
+          "text": "Đối chiếu tiêu chí",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -91,
+      "subject": "os",
+      "title": "Thi cuối kỳ · Lập lịch tiến trình",
+      "type": "Thi",
+      "due": "2026-10-26T07:30",
+      "priority": "Cao",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 2,
+      "reminder": 7,
+      "description": "Môn Hệ điều hành. Tập trung vào lập lịch tiến trình. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": "2026-10-25T12:30:00.000Z",
+      "checklist": [
+        {
+          "text": "Lập đề cương",
+          "done": true
+        },
+        {
+          "text": "Ôn phần trọng tâm",
+          "done": true
+        },
+        {
+          "text": "Làm đề thử",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -61,
+      "subject": "ui",
+      "title": "Kiểm tra ngắn · Nghiên cứu người dùng",
+      "type": "Kiểm tra",
+      "due": "2026-10-26T23:59",
+      "priority": "Cao",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 8,
+      "reminder": 7,
+      "description": "Môn Thiết kế UI/UX. Tập trung vào nghiên cứu người dùng. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": "2026-10-26T04:59:00.000Z",
+      "checklist": [
+        {
+          "text": "Tóm tắt lý thuyết",
+          "done": true
+        },
+        {
+          "text": "Luyện câu hỏi",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -42,
+      "subject": "web",
+      "title": "Đồ án giữa kỳ · REST API",
+      "type": "Project",
+      "due": "2026-11-08T12:00",
+      "priority": "Cao",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 1,
+      "reminder": 3,
+      "description": "Môn Lập trình Web. Tập trung vào rest api. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": "2026-11-07T17:00:00.000Z",
+      "checklist": [
+        {
+          "text": "Chốt phạm vi",
+          "done": true
+        },
+        {
+          "text": "Chia đầu việc",
+          "done": true
+        },
+        {
+          "text": "Thực hiện",
+          "done": true
+        },
+        {
+          "text": "Rà soát",
+          "done": true
+        },
+        {
+          "text": "Nộp báo cáo",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -72,
+      "subject": "algo",
+      "title": "Bài tập tình huống · Đồ thị có trọng số",
+      "type": "Bài tập",
+      "due": "2026-11-08T17:00",
+      "priority": "Cao",
+      "status": "Quá hạn",
+      "progress": 33,
+      "hours": 8,
+      "reminder": 3,
+      "description": "Môn Cấu trúc dữ liệu. Tập trung vào đồ thị có trọng số. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Phân tích đề",
+          "done": true
+        },
+        {
+          "text": "Soạn phương án",
+          "done": false
+        },
+        {
+          "text": "Đối chiếu tiêu chí",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -102,
+      "subject": "mobile",
+      "title": "Bản nháp báo cáo · Lưu trữ ngoại tuyến",
+      "type": "Project",
+      "due": "2026-11-08T20:00",
+      "priority": "Cao",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 2,
+      "reminder": 3,
+      "description": "Môn Lập trình di động. Tập trung vào lưu trữ ngoại tuyến. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": "2026-11-08T01:00:00.000Z",
+      "checklist": [
+        {
+          "text": "Thu thập tài liệu",
+          "done": true
+        },
+        {
+          "text": "Viết nháp",
+          "done": true
+        },
+        {
+          "text": "Nhận góp ý",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -52,
+      "subject": "db",
+      "title": "Kiểm tra ngắn · Truy vấn SQL",
+      "type": "Kiểm tra",
+      "due": "2026-11-09T20:00",
+      "priority": "Thấp",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 0.5,
+      "reminder": 7,
+      "description": "Môn Cơ sở dữ liệu. Tập trung vào truy vấn sql. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": "2026-11-10T07:00:00.000Z",
+      "checklist": [
+        {
+          "text": "Tóm tắt lý thuyết",
+          "done": true
+        },
+        {
+          "text": "Luyện câu hỏi",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -82,
+      "subject": "net",
+      "title": "Thi cuối kỳ · Định tuyến",
+      "type": "Thi",
+      "due": "2026-11-09T23:59",
+      "priority": "Thấp",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 5,
+      "reminder": 7,
+      "description": "Môn Mạng máy tính. Tập trung vào định tuyến. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": "2026-11-09T04:59:00.000Z",
+      "checklist": [
+        {
+          "text": "Lập đề cương",
+          "done": true
+        },
+        {
+          "text": "Ôn phần trọng tâm",
+          "done": true
+        },
+        {
+          "text": "Làm đề thử",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -62,
+      "subject": "ui",
+      "title": "Thuyết trình nhóm · Prototype tương tác",
+      "type": "Thuyết trình",
+      "due": "2026-11-10T07:30",
+      "priority": "Trung bình",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 12,
+      "reminder": 1,
+      "description": "Môn Thiết kế UI/UX. Tập trung vào prototype tương tác. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int3120/62",
+      "completedAt": "2026-11-09T12:30:00.000Z",
+      "checklist": [
+        {
+          "text": "Lập dàn ý",
+          "done": true
+        },
+        {
+          "text": "Chuẩn bị slide",
+          "done": true
+        },
+        {
+          "text": "Tập nói",
+          "done": true
+        },
+        {
+          "text": "Chốt bản nộp",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -92,
+      "subject": "os",
+      "title": "Phiếu tự đánh giá · Bộ nhớ ảo",
+      "type": "Bài tập",
+      "due": "2026-11-10T12:00",
+      "priority": "Trung bình",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 3,
+      "reminder": 1,
+      "description": "Môn Hệ điều hành. Tập trung vào bộ nhớ ảo. Nộp bài theo hướng dẫn trên lớp.",
+      "resourceUrl": "https://example.com/uniplan/int2206/92",
+      "completedAt": "2026-11-10T23:00:00.000Z",
+      "checklist": []
+    },
+    {
+      "id": -43,
+      "subject": "web",
+      "title": "Kiểm tra ngắn · Responsive và khả năng truy cập",
+      "type": "Kiểm tra",
+      "due": "2026-11-14T17:00",
+      "priority": "Trung bình",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 1.5,
+      "reminder": 7,
+      "description": "Môn Lập trình Web. Tập trung vào responsive và khả năng truy cập. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": "2026-11-13T22:00:00.000Z",
+      "checklist": [
+        {
+          "text": "Tóm tắt lý thuyết",
+          "done": true
+        },
+        {
+          "text": "Luyện câu hỏi",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -73,
+      "subject": "algo",
+      "title": "Thi cuối kỳ · Độ phức tạp thuật toán",
+      "type": "Thi",
+      "due": "2026-11-14T20:00",
+      "priority": "Trung bình",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 12,
+      "reminder": 7,
+      "description": "Môn Cấu trúc dữ liệu. Tập trung vào độ phức tạp thuật toán. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": "2026-11-14T01:00:00.000Z",
+      "checklist": [
+        {
+          "text": "Lập đề cương",
+          "done": true
+        },
+        {
+          "text": "Ôn phần trọng tâm",
+          "done": true
+        },
+        {
+          "text": "Làm đề thử",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -103,
+      "subject": "mobile",
+      "title": "Kiểm tra thực hành · Thông báo trong ứng dụng",
+      "type": "Kiểm tra",
+      "due": "2026-11-14T23:59",
+      "priority": "Trung bình",
+      "status": "Quá hạn",
+      "progress": 0,
+      "hours": 3,
+      "reminder": 7,
+      "description": "Môn Lập trình di động. Tập trung vào thông báo trong ứng dụng. Nộp bài theo hướng dẫn trên lớp.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": []
+    },
+    {
+      "id": -83,
+      "subject": "net",
+      "title": "Phiếu tự đánh giá · Phân tích gói tin",
+      "type": "Bài tập",
+      "due": "2026-11-15T07:30",
+      "priority": "Cao",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 8,
+      "reminder": 1,
+      "description": "Môn Mạng máy tính. Tập trung vào phân tích gói tin. Nộp bài theo hướng dẫn trên lớp.",
+      "resourceUrl": "https://example.com/uniplan/int2213/83",
+      "completedAt": "2026-11-14T12:30:00.000Z",
+      "checklist": []
+    },
+    {
+      "id": -53,
+      "subject": "db",
+      "title": "Thuyết trình nhóm · ERD và khóa ngoại",
+      "type": "Thuyết trình",
+      "due": "2026-11-15T23:59",
+      "priority": "Cao",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 1,
+      "reminder": 1,
+      "description": "Môn Cơ sở dữ liệu. Tập trung vào erd và khóa ngoại. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int2207/53",
+      "completedAt": "2026-11-15T04:59:00.000Z",
+      "checklist": [
+        {
+          "text": "Lập dàn ý",
+          "done": true
+        },
+        {
+          "text": "Chuẩn bị slide",
+          "done": true
+        },
+        {
+          "text": "Tập nói",
+          "done": true
+        },
+        {
+          "text": "Chốt bản nộp",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -63,
+      "subject": "ui",
+      "title": "Bài tập tình huống · Kiểm thử khả dụng",
+      "type": "Bài tập",
+      "due": "2026-11-16T12:00",
+      "priority": "Thấp",
+      "status": "Quá hạn",
+      "progress": 33,
+      "hours": 0.5,
+      "reminder": 3,
+      "description": "Môn Thiết kế UI/UX. Tập trung vào kiểm thử khả dụng. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Phân tích đề",
+          "done": true
+        },
+        {
+          "text": "Soạn phương án",
+          "done": false
+        },
+        {
+          "text": "Đối chiếu tiêu chí",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -93,
+      "subject": "os",
+      "title": "Bản nháp báo cáo · Đồng bộ luồng",
+      "type": "Project",
+      "due": "2026-11-16T17:00",
+      "priority": "Thấp",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 5,
+      "reminder": 3,
+      "description": "Môn Hệ điều hành. Tập trung vào đồng bộ luồng. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": "2026-11-15T22:00:00.000Z",
+      "checklist": [
+        {
+          "text": "Thu thập tài liệu",
+          "done": true
+        },
+        {
+          "text": "Viết nháp",
+          "done": true
+        },
+        {
+          "text": "Nhận góp ý",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -104,
+      "subject": "mobile",
+      "title": "Phản biện đề tài · Điều hướng",
+      "type": "Thuyết trình",
+      "due": "2026-11-19T07:30",
+      "priority": "Thấp",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 5,
+      "reminder": 1,
+      "description": "Môn Lập trình di động. Tập trung vào điều hướng. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int3310/104",
+      "completedAt": "2026-11-18T12:30:00.000Z",
+      "checklist": [
+        {
+          "text": "Ghi các câu hỏi",
+          "done": true
+        },
+        {
+          "text": "Chuẩn bị minh chứng",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -44,
+      "subject": "web",
+      "title": "Thuyết trình nhóm · React",
+      "type": "Thuyết trình",
+      "due": "2026-11-19T20:00",
+      "priority": "Thấp",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 2,
+      "reminder": 1,
+      "description": "Môn Lập trình Web. Tập trung vào react. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int3306/44",
+      "completedAt": "2026-11-19T01:00:00.000Z",
+      "checklist": [
+        {
+          "text": "Lập dàn ý",
+          "done": true
+        },
+        {
+          "text": "Chuẩn bị slide",
+          "done": true
+        },
+        {
+          "text": "Tập nói",
+          "done": true
+        },
+        {
+          "text": "Chốt bản nộp",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -74,
+      "subject": "algo",
+      "title": "Phiếu tự đánh giá · Cây AVL",
+      "type": "Bài tập",
+      "due": "2026-11-19T23:59",
+      "priority": "Thấp",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 0.5,
+      "reminder": 1,
+      "description": "Môn Cấu trúc dữ liệu. Tập trung vào cây avl. Nộp bài theo hướng dẫn trên lớp.",
+      "resourceUrl": "https://example.com/uniplan/int2210/74",
+      "completedAt": "2026-11-20T10:59:00.000Z",
+      "checklist": []
+    },
+    {
+      "id": -54,
+      "subject": "db",
+      "title": "Bài tập tình huống · Chuẩn hóa dữ liệu",
+      "type": "Bài tập",
+      "due": "2026-11-20T07:30",
+      "priority": "Trung bình",
+      "status": "Quá hạn",
+      "progress": 33,
+      "hours": 1.5,
+      "reminder": 3,
+      "description": "Môn Cơ sở dữ liệu. Tập trung vào chuẩn hóa dữ liệu. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Phân tích đề",
+          "done": true
+        },
+        {
+          "text": "Soạn phương án",
+          "done": false
+        },
+        {
+          "text": "Đối chiếu tiêu chí",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -84,
+      "subject": "net",
+      "title": "Bản nháp báo cáo · Chia mạng con",
+      "type": "Project",
+      "due": "2026-11-20T12:00",
+      "priority": "Trung bình",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 12,
+      "reminder": 3,
+      "description": "Môn Mạng máy tính. Tập trung vào chia mạng con. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": "2026-11-19T17:00:00.000Z",
+      "checklist": [
+        {
+          "text": "Thu thập tài liệu",
+          "done": true
+        },
+        {
+          "text": "Viết nháp",
+          "done": true
+        },
+        {
+          "text": "Nhận góp ý",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -64,
+      "subject": "ui",
+      "title": "Thi cuối kỳ · Nghiên cứu người dùng",
+      "type": "Thi",
+      "due": "2026-11-21T17:00",
+      "priority": "Cao",
+      "status": "Hoàn thành",
+      "progress": 100,
+      "hours": 1,
+      "reminder": 7,
+      "description": "Môn Thiết kế UI/UX. Tập trung vào nghiên cứu người dùng. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": "2026-11-20T22:00:00.000Z",
+      "checklist": [
+        {
+          "text": "Lập đề cương",
+          "done": true
+        },
+        {
+          "text": "Ôn phần trọng tâm",
+          "done": true
+        },
+        {
+          "text": "Làm đề thử",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": -94,
+      "subject": "os",
+      "title": "Kiểm tra thực hành · Lập lịch tiến trình",
+      "type": "Kiểm tra",
+      "due": "2026-11-21T20:00",
+      "priority": "Cao",
+      "status": "Quá hạn",
+      "progress": 25,
+      "hours": 8,
+      "reminder": 7,
+      "description": "Môn Hệ điều hành. Tập trung vào lập lịch tiến trình. Nộp bài theo hướng dẫn trên lớp.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": []
+    },
+    {
+      "id": -46,
+      "subject": "web",
+      "title": "Thi cuối kỳ · Responsive và khả năng truy cập",
+      "type": "Thi",
+      "due": "2026-11-22T07:30",
+      "priority": "Trung bình",
+      "status": "Quá hạn",
+      "progress": 67,
+      "hours": 5,
+      "reminder": 7,
+      "description": "Môn Lập trình Web. Tập trung vào responsive và khả năng truy cập. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Lập đề cương",
+          "done": true
+        },
+        {
+          "text": "Ôn phần trọng tâm",
+          "done": true
+        },
+        {
+          "text": "Làm đề thử",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -75,
+      "subject": "algo",
+      "title": "Bản nháp báo cáo · Đồ thị có trọng số",
+      "type": "Project",
+      "due": "2026-11-22T07:30",
+      "priority": "Cao",
+      "status": "Quá hạn",
+      "progress": 33,
+      "hours": 1,
+      "reminder": 3,
+      "description": "Môn Cấu trúc dữ liệu. Tập trung vào đồ thị có trọng số. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Thu thập tài liệu",
+          "done": true
+        },
+        {
+          "text": "Viết nháp",
+          "done": false
+        },
+        {
+          "text": "Nhận góp ý",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -55,
+      "subject": "db",
+      "title": "Thi cuối kỳ · Truy vấn SQL",
+      "type": "Thi",
+      "due": "2026-11-22T12:00",
+      "priority": "Thấp",
+      "status": "Đang làm",
+      "progress": 67,
+      "hours": 2,
+      "reminder": 7,
+      "description": "Môn Cơ sở dữ liệu. Tập trung vào truy vấn sql. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Lập đề cương",
+          "done": true
+        },
+        {
+          "text": "Ôn phần trọng tâm",
+          "done": true
+        },
+        {
+          "text": "Làm đề thử",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -76,
+      "subject": "algo",
+      "title": "Kiểm tra thực hành · Độ phức tạp thuật toán",
+      "type": "Kiểm tra",
+      "due": "2026-11-22T12:00",
+      "priority": "Trung bình",
+      "status": "Đang làm",
+      "progress": 25,
+      "hours": 1.5,
+      "reminder": 7,
+      "description": "Môn Cấu trúc dữ liệu. Tập trung vào độ phức tạp thuật toán. Nộp bài theo hướng dẫn trên lớp.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": []
+    },
+    {
+      "id": -105,
+      "subject": "mobile",
+      "title": "Bài tập thực hành · Lưu trữ ngoại tuyến",
+      "type": "Bài tập",
+      "due": "2026-11-22T12:00",
+      "priority": "Cao",
+      "status": "Đang làm",
+      "progress": 33,
+      "hours": 8,
+      "reminder": 3,
+      "description": "Môn Lập trình di động. Tập trung vào lưu trữ ngoại tuyến. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Đọc yêu cầu",
+          "done": true
+        },
+        {
+          "text": "Làm bài",
+          "done": false
+        },
+        {
+          "text": "Kiểm tra kết quả",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -85,
+      "subject": "net",
+      "title": "Kiểm tra thực hành · Định tuyến",
+      "type": "Kiểm tra",
+      "due": "2026-11-22T17:00",
+      "priority": "Thấp",
+      "status": "Chưa làm",
+      "progress": 0,
+      "hours": 0.5,
+      "reminder": 7,
+      "description": "Môn Mạng máy tính. Tập trung vào định tuyến. Nộp bài theo hướng dẫn trên lớp.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": []
+    },
+    {
+      "id": -106,
+      "subject": "mobile",
+      "title": "Đồ án giữa kỳ · Thông báo trong ứng dụng",
+      "type": "Project",
+      "due": "2026-11-22T17:00",
+      "priority": "Trung bình",
+      "status": "Đang làm",
+      "progress": 40,
+      "hours": 12,
+      "reminder": 7,
+      "description": "Môn Lập trình di động. Tập trung vào thông báo trong ứng dụng. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Chốt phạm vi",
+          "done": true
+        },
+        {
+          "text": "Chia đầu việc",
+          "done": true
+        },
+        {
+          "text": "Thực hiện",
+          "done": false
+        },
+        {
+          "text": "Rà soát",
+          "done": false
+        },
+        {
+          "text": "Nộp báo cáo",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -65,
+      "subject": "ui",
+      "title": "Phiếu tự đánh giá · Prototype tương tác",
+      "type": "Bài tập",
+      "due": "2026-11-22T20:00",
+      "priority": "Trung bình",
+      "status": "Đang làm",
+      "progress": 25,
+      "hours": 1.5,
+      "reminder": 1,
+      "description": "Môn Thiết kế UI/UX. Tập trung vào prototype tương tác. Nộp bài theo hướng dẫn trên lớp.",
+      "resourceUrl": "https://example.com/uniplan/int3120/65",
+      "completedAt": null,
+      "checklist": []
+    },
+    {
+      "id": -45,
+      "subject": "web",
+      "title": "Bài tập tình huống · REST API",
+      "type": "Bài tập",
+      "due": "2026-11-22T23:59",
+      "priority": "Cao",
+      "status": "Đang làm",
+      "progress": 33,
+      "hours": 3,
+      "reminder": 3,
+      "description": "Môn Lập trình Web. Tập trung vào rest api. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Phân tích đề",
+          "done": true
+        },
+        {
+          "text": "Soạn phương án",
+          "done": false
+        },
+        {
+          "text": "Đối chiếu tiêu chí",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -95,
+      "subject": "os",
+      "title": "Phản biện đề tài · Bộ nhớ ảo",
+      "type": "Thuyết trình",
+      "due": "2026-11-22T23:59",
+      "priority": "Trung bình",
+      "status": "Đang làm",
+      "progress": 50,
+      "hours": 12,
+      "reminder": 1,
+      "description": "Môn Hệ điều hành. Tập trung vào bộ nhớ ảo. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int2206/95",
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Ghi các câu hỏi",
+          "done": true
+        },
+        {
+          "text": "Chuẩn bị minh chứng",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -56,
+      "subject": "db",
+      "title": "Phiếu tự đánh giá · ERD và khóa ngoại",
+      "type": "Bài tập",
+      "due": "2026-11-23T17:00",
+      "priority": "Cao",
+      "status": "Chưa làm",
+      "progress": 0,
+      "hours": 3,
+      "reminder": 1,
+      "description": "Môn Cơ sở dữ liệu. Tập trung vào erd và khóa ngoại. Nộp bài theo hướng dẫn trên lớp.",
+      "resourceUrl": "https://example.com/uniplan/int2207/56",
+      "completedAt": null,
+      "checklist": []
+    },
+    {
+      "id": -86,
+      "subject": "net",
+      "title": "Phản biện đề tài · Phân tích gói tin",
+      "type": "Thuyết trình",
+      "due": "2026-11-23T20:00",
+      "priority": "Cao",
+      "status": "Đang làm",
+      "progress": 50,
+      "hours": 1,
+      "reminder": 1,
+      "description": "Môn Mạng máy tính. Tập trung vào phân tích gói tin. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int2213/86",
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Ghi các câu hỏi",
+          "done": true
+        },
+        {
+          "text": "Chuẩn bị minh chứng",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -96,
+      "subject": "os",
+      "title": "Bài tập thực hành · Đồng bộ luồng",
+      "type": "Bài tập",
+      "due": "2026-11-24T07:30",
+      "priority": "Thấp",
+      "status": "Đang làm",
+      "progress": 33,
+      "hours": 0.5,
+      "reminder": 3,
+      "description": "Môn Hệ điều hành. Tập trung vào đồng bộ luồng. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Đọc yêu cầu",
+          "done": true
+        },
+        {
+          "text": "Làm bài",
+          "done": false
+        },
+        {
+          "text": "Kiểm tra kết quả",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -47,
+      "subject": "web",
+      "title": "Phiếu tự đánh giá · React",
+      "type": "Bài tập",
+      "due": "2026-11-24T12:00",
+      "priority": "Thấp",
+      "status": "Đang làm",
+      "progress": 25,
+      "hours": 8,
+      "reminder": 1,
+      "description": "Môn Lập trình Web. Tập trung vào react. Nộp bài theo hướng dẫn trên lớp.",
+      "resourceUrl": "https://example.com/uniplan/int3306/47",
+      "completedAt": null,
+      "checklist": []
+    },
+    {
+      "id": -77,
+      "subject": "algo",
+      "title": "Phản biện đề tài · Cây AVL",
+      "type": "Thuyết trình",
+      "due": "2026-11-24T17:00",
+      "priority": "Thấp",
+      "status": "Đang làm",
+      "progress": 50,
+      "hours": 2,
+      "reminder": 1,
+      "description": "Môn Cấu trúc dữ liệu. Tập trung vào cây avl. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int2210/77",
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Ghi các câu hỏi",
+          "done": true
+        },
+        {
+          "text": "Chuẩn bị minh chứng",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -107,
+      "subject": "mobile",
+      "title": "Kiểm tra ngắn · Điều hướng",
+      "type": "Kiểm tra",
+      "due": "2026-11-24T20:00",
+      "priority": "Thấp",
+      "status": "Chưa làm",
+      "progress": 0,
+      "hours": 0.5,
+      "reminder": 1,
+      "description": "Môn Lập trình di động. Tập trung vào điều hướng. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int3310/107",
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Tóm tắt lý thuyết",
+          "done": false
+        },
+        {
+          "text": "Luyện câu hỏi",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -66,
+      "subject": "ui",
+      "title": "Bản nháp báo cáo · Kiểm thử khả dụng",
+      "type": "Project",
+      "due": "2026-11-24T23:59",
+      "priority": "Thấp",
+      "status": "Đang làm",
+      "progress": 33,
+      "hours": 2,
+      "reminder": 3,
+      "description": "Môn Thiết kế UI/UX. Tập trung vào kiểm thử khả dụng. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Thu thập tài liệu",
+          "done": true
+        },
+        {
+          "text": "Viết nháp",
+          "done": false
+        },
+        {
+          "text": "Nhận góp ý",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -57,
+      "subject": "db",
+      "title": "Bản nháp báo cáo · Chuẩn hóa dữ liệu",
+      "type": "Project",
+      "due": "2026-11-25T20:00",
+      "priority": "Trung bình",
+      "status": "Đang làm",
+      "progress": 33,
+      "hours": 5,
+      "reminder": 3,
+      "description": "Môn Cơ sở dữ liệu. Tập trung vào chuẩn hóa dữ liệu. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Thu thập tài liệu",
+          "done": true
+        },
+        {
+          "text": "Viết nháp",
+          "done": false
+        },
+        {
+          "text": "Nhận góp ý",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -87,
+      "subject": "net",
+      "title": "Bài tập thực hành · Chia mạng con",
+      "type": "Bài tập",
+      "due": "2026-11-25T23:59",
+      "priority": "Trung bình",
+      "status": "Đang làm",
+      "progress": 33,
+      "hours": 1.5,
+      "reminder": 3,
+      "description": "Môn Mạng máy tính. Tập trung vào chia mạng con. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Đọc yêu cầu",
+          "done": true
+        },
+        {
+          "text": "Làm bài",
+          "done": false
+        },
+        {
+          "text": "Kiểm tra kết quả",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -67,
+      "subject": "ui",
+      "title": "Kiểm tra thực hành · Nghiên cứu người dùng",
+      "type": "Kiểm tra",
+      "due": "2026-11-26T07:30",
+      "priority": "Cao",
+      "status": "Chưa làm",
+      "progress": 0,
+      "hours": 3,
+      "reminder": 7,
+      "description": "Môn Thiết kế UI/UX. Tập trung vào nghiên cứu người dùng. Nộp bài theo hướng dẫn trên lớp.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": []
+    },
+    {
+      "id": -97,
+      "subject": "os",
+      "title": "Đồ án giữa kỳ · Lập lịch tiến trình",
+      "type": "Project",
+      "due": "2026-11-26T12:00",
+      "priority": "Cao",
+      "status": "Đang làm",
+      "progress": 20,
+      "hours": 1,
+      "reminder": 7,
+      "description": "Môn Hệ điều hành. Tập trung vào lập lịch tiến trình. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Chốt phạm vi",
+          "done": true
+        },
+        {
+          "text": "Chia đầu việc",
+          "done": false
+        },
+        {
+          "text": "Thực hiện",
+          "done": false
+        },
+        {
+          "text": "Rà soát",
+          "done": false
+        },
+        {
+          "text": "Nộp báo cáo",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -48,
+      "subject": "web",
+      "title": "Bản nháp báo cáo · REST API",
+      "type": "Project",
+      "due": "2026-11-27T17:00",
+      "priority": "Cao",
+      "status": "Đang làm",
+      "progress": 33,
+      "hours": 12,
+      "reminder": 3,
+      "description": "Môn Lập trình Web. Tập trung vào rest api. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Thu thập tài liệu",
+          "done": true
+        },
+        {
+          "text": "Viết nháp",
+          "done": false
+        },
+        {
+          "text": "Nhận góp ý",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -78,
+      "subject": "algo",
+      "title": "Bài tập thực hành · Đồ thị có trọng số",
+      "type": "Bài tập",
+      "due": "2026-11-27T20:00",
+      "priority": "Cao",
+      "status": "Đang làm",
+      "progress": 33,
+      "hours": 3,
+      "reminder": 3,
+      "description": "Môn Cấu trúc dữ liệu. Tập trung vào đồ thị có trọng số. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Đọc yêu cầu",
+          "done": true
+        },
+        {
+          "text": "Làm bài",
+          "done": false
+        },
+        {
+          "text": "Kiểm tra kết quả",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -108,
+      "subject": "mobile",
+      "title": "Thuyết trình nhóm · Lưu trữ ngoại tuyến",
+      "type": "Thuyết trình",
+      "due": "2026-11-27T23:59",
+      "priority": "Cao",
+      "status": "Đang làm",
+      "progress": 25,
+      "hours": 1,
+      "reminder": 3,
+      "description": "Môn Lập trình di động. Tập trung vào lưu trữ ngoại tuyến. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Lập dàn ý",
+          "done": true
+        },
+        {
+          "text": "Chuẩn bị slide",
+          "done": false
+        },
+        {
+          "text": "Tập nói",
+          "done": false
+        },
+        {
+          "text": "Chốt bản nộp",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -88,
+      "subject": "net",
+      "title": "Đồ án giữa kỳ · Định tuyến",
+      "type": "Project",
+      "due": "2026-11-28T07:30",
+      "priority": "Thấp",
+      "status": "Chưa làm",
+      "progress": 0,
+      "hours": 2,
+      "reminder": 7,
+      "description": "Môn Mạng máy tính. Tập trung vào định tuyến. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Chốt phạm vi",
+          "done": false
+        },
+        {
+          "text": "Chia đầu việc",
+          "done": false
+        },
+        {
+          "text": "Thực hiện",
+          "done": false
+        },
+        {
+          "text": "Rà soát",
+          "done": false
+        },
+        {
+          "text": "Nộp báo cáo",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -58,
+      "subject": "db",
+      "title": "Kiểm tra thực hành · Truy vấn SQL",
+      "type": "Kiểm tra",
+      "due": "2026-11-28T23:59",
+      "priority": "Thấp",
+      "status": "Đang làm",
+      "progress": 25,
+      "hours": 8,
+      "reminder": 7,
+      "description": "Môn Cơ sở dữ liệu. Tập trung vào truy vấn sql. Nộp bài theo hướng dẫn trên lớp.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": []
+    },
+    {
+      "id": -68,
+      "subject": "ui",
+      "title": "Phản biện đề tài · Prototype tương tác",
+      "type": "Thuyết trình",
+      "due": "2026-11-29T12:00",
+      "priority": "Trung bình",
+      "status": "Đang làm",
+      "progress": 50,
+      "hours": 5,
+      "reminder": 1,
+      "description": "Môn Thiết kế UI/UX. Tập trung vào prototype tương tác. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int3120/68",
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Ghi các câu hỏi",
+          "done": true
+        },
+        {
+          "text": "Chuẩn bị minh chứng",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -98,
+      "subject": "os",
+      "title": "Kiểm tra ngắn · Bộ nhớ ảo",
+      "type": "Kiểm tra",
+      "due": "2026-11-29T17:00",
+      "priority": "Trung bình",
+      "status": "Chưa làm",
+      "progress": 0,
+      "hours": 1.5,
+      "reminder": 1,
+      "description": "Môn Hệ điều hành. Tập trung vào bộ nhớ ảo. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int2206/98",
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Tóm tắt lý thuyết",
+          "done": false
+        },
+        {
+          "text": "Luyện câu hỏi",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -109,
+      "subject": "mobile",
+      "title": "Bài tập tình huống · Thông báo trong ứng dụng",
+      "type": "Bài tập",
+      "due": "2026-12-03T07:30",
+      "priority": "Trung bình",
+      "status": "Đang làm",
+      "progress": 67,
+      "hours": 1.5,
+      "reminder": 7,
+      "description": "Môn Lập trình di động. Tập trung vào thông báo trong ứng dụng. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Phân tích đề",
+          "done": true
+        },
+        {
+          "text": "Soạn phương án",
+          "done": true
+        },
+        {
+          "text": "Đối chiếu tiêu chí",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -49,
+      "subject": "web",
+      "title": "Kiểm tra thực hành · Responsive và khả năng truy cập",
+      "type": "Kiểm tra",
+      "due": "2026-12-03T20:00",
+      "priority": "Trung bình",
+      "status": "Chưa làm",
+      "progress": 0,
+      "hours": 0.5,
+      "reminder": 7,
+      "description": "Môn Lập trình Web. Tập trung vào responsive và khả năng truy cập. Nộp bài theo hướng dẫn trên lớp.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": []
+    },
+    {
+      "id": -79,
+      "subject": "algo",
+      "title": "Đồ án giữa kỳ · Độ phức tạp thuật toán",
+      "type": "Project",
+      "due": "2026-12-03T23:59",
+      "priority": "Trung bình",
+      "status": "Đang làm",
+      "progress": 80,
+      "hours": 5,
+      "reminder": 7,
+      "description": "Môn Cấu trúc dữ liệu. Tập trung vào độ phức tạp thuật toán. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Chốt phạm vi",
+          "done": true
+        },
+        {
+          "text": "Chia đầu việc",
+          "done": true
+        },
+        {
+          "text": "Thực hiện",
+          "done": true
+        },
+        {
+          "text": "Rà soát",
+          "done": true
+        },
+        {
+          "text": "Nộp báo cáo",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -59,
+      "subject": "db",
+      "title": "Phản biện đề tài · ERD và khóa ngoại",
+      "type": "Thuyết trình",
+      "due": "2026-12-04T07:30",
+      "priority": "Cao",
+      "status": "Đang làm",
+      "progress": 50,
+      "hours": 12,
+      "reminder": 1,
+      "description": "Môn Cơ sở dữ liệu. Tập trung vào erd và khóa ngoại. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int2207/59",
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Ghi các câu hỏi",
+          "done": true
+        },
+        {
+          "text": "Chuẩn bị minh chứng",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -89,
+      "subject": "net",
+      "title": "Kiểm tra ngắn · Phân tích gói tin",
+      "type": "Kiểm tra",
+      "due": "2026-12-04T12:00",
+      "priority": "Cao",
+      "status": "Chưa làm",
+      "progress": 0,
+      "hours": 3,
+      "reminder": 1,
+      "description": "Môn Mạng máy tính. Tập trung vào phân tích gói tin. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int2213/89",
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Tóm tắt lý thuyết",
+          "done": false
+        },
+        {
+          "text": "Luyện câu hỏi",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -69,
+      "subject": "ui",
+      "title": "Bài tập thực hành · Kiểm thử khả dụng",
+      "type": "Bài tập",
+      "due": "2026-12-05T17:00",
+      "priority": "Thấp",
+      "status": "Đang làm",
+      "progress": 33,
+      "hours": 8,
+      "reminder": 3,
+      "description": "Môn Thiết kế UI/UX. Tập trung vào kiểm thử khả dụng. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Đọc yêu cầu",
+          "done": true
+        },
+        {
+          "text": "Làm bài",
+          "done": false
+        },
+        {
+          "text": "Kiểm tra kết quả",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -99,
+      "subject": "os",
+      "title": "Thuyết trình nhóm · Đồng bộ luồng",
+      "type": "Thuyết trình",
+      "due": "2026-12-05T20:00",
+      "priority": "Thấp",
+      "status": "Đang làm",
+      "progress": 75,
+      "hours": 2,
+      "reminder": 3,
+      "description": "Môn Hệ điều hành. Tập trung vào đồng bộ luồng. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Lập dàn ý",
+          "done": true
+        },
+        {
+          "text": "Chuẩn bị slide",
+          "done": true
+        },
+        {
+          "text": "Tập nói",
+          "done": true
+        },
+        {
+          "text": "Chốt bản nộp",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -80,
+      "subject": "algo",
+      "title": "Kiểm tra ngắn · Cây AVL",
+      "type": "Kiểm tra",
+      "due": "2026-12-14T07:30",
+      "priority": "Thấp",
+      "status": "Chưa làm",
+      "progress": 0,
+      "hours": 8,
+      "reminder": 1,
+      "description": "Môn Cấu trúc dữ liệu. Tập trung vào cây avl. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int2210/80",
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Tóm tắt lý thuyết",
+          "done": false
+        },
+        {
+          "text": "Luyện câu hỏi",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -110,
+      "subject": "mobile",
+      "title": "Thi cuối kỳ · Điều hướng",
+      "type": "Thi",
+      "due": "2026-12-14T12:00",
+      "priority": "Thấp",
+      "status": "Chưa làm",
+      "progress": 0,
+      "hours": 2,
+      "reminder": 1,
+      "description": "Môn Lập trình di động. Tập trung vào điều hướng. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int3310/110",
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Lập đề cương",
+          "done": false
+        },
+        {
+          "text": "Ôn phần trọng tâm",
+          "done": false
+        },
+        {
+          "text": "Làm đề thử",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -50,
+      "subject": "web",
+      "title": "Phản biện đề tài · React",
+      "type": "Thuyết trình",
+      "due": "2026-12-14T23:59",
+      "priority": "Thấp",
+      "status": "Đang làm",
+      "progress": 50,
+      "hours": 1,
+      "reminder": 1,
+      "description": "Môn Lập trình Web. Tập trung vào react. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": "https://example.com/uniplan/int3306/50",
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Ghi các câu hỏi",
+          "done": true
+        },
+        {
+          "text": "Chuẩn bị minh chứng",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -60,
+      "subject": "db",
+      "title": "Bài tập thực hành · Chuẩn hóa dữ liệu",
+      "type": "Bài tập",
+      "due": "2026-12-15T12:00",
+      "priority": "Trung bình",
+      "status": "Đang làm",
+      "progress": 33,
+      "hours": 0.5,
+      "reminder": 3,
+      "description": "Môn Cơ sở dữ liệu. Tập trung vào chuẩn hóa dữ liệu. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Đọc yêu cầu",
+          "done": true
+        },
+        {
+          "text": "Làm bài",
+          "done": false
+        },
+        {
+          "text": "Kiểm tra kết quả",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -90,
+      "subject": "net",
+      "title": "Thuyết trình nhóm · Chia mạng con",
+      "type": "Thuyết trình",
+      "due": "2026-12-15T17:00",
+      "priority": "Trung bình",
+      "status": "Đang làm",
+      "progress": 25,
+      "hours": 5,
+      "reminder": 3,
+      "description": "Môn Mạng máy tính. Tập trung vào chia mạng con. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Lập dàn ý",
+          "done": true
+        },
+        {
+          "text": "Chuẩn bị slide",
+          "done": false
+        },
+        {
+          "text": "Tập nói",
+          "done": false
+        },
+        {
+          "text": "Chốt bản nộp",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -70,
+      "subject": "ui",
+      "title": "Đồ án giữa kỳ · Nghiên cứu người dùng",
+      "type": "Project",
+      "due": "2026-12-16T20:00",
+      "priority": "Cao",
+      "status": "Đang làm",
+      "progress": 60,
+      "hours": 12,
+      "reminder": 7,
+      "description": "Môn Thiết kế UI/UX. Tập trung vào nghiên cứu người dùng. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Chốt phạm vi",
+          "done": true
+        },
+        {
+          "text": "Chia đầu việc",
+          "done": true
+        },
+        {
+          "text": "Thực hiện",
+          "done": true
+        },
+        {
+          "text": "Rà soát",
+          "done": false
+        },
+        {
+          "text": "Nộp báo cáo",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": -100,
+      "subject": "os",
+      "title": "Bài tập tình huống · Lập lịch tiến trình",
+      "type": "Bài tập",
+      "due": "2026-12-16T23:59",
+      "priority": "Cao",
+      "status": "Đang làm",
+      "progress": 67,
+      "hours": 3,
+      "reminder": 7,
+      "description": "Môn Hệ điều hành. Tập trung vào lập lịch tiến trình. Đối chiếu bài làm với các bước trong checklist.",
+      "resourceUrl": null,
+      "completedAt": null,
+      "checklist": [
+        {
+          "text": "Phân tích đề",
+          "done": true
+        },
+        {
+          "text": "Soạn phương án",
+          "done": true
+        },
+        {
+          "text": "Đối chiếu tiêu chí",
+          "done": false
+        }
+      ]
+    }
+  ]
+}

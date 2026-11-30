@@ -152,7 +152,7 @@ Cho phép chia nhỏ một deadline lớn (như Đồ án / Bài tập lớn) th
 - **Frontend Core:** [React 18](https://react.dev/) (Functional Components, Hooks)
 - **Build Tool:** [Vite](https://vitejs.dev/) (Tốc độ khởi động siêu nhanh, HMR tức thì)
 - **Styling:** CSS3 hiện đại, CSS Variables, Flexbox, CSS Grid
-- **Lưu trữ dữ liệu:** LocalStorage (Demo độc lập, sẵn sàng mở rộng REST API / Firebase)
+- **Backend và lưu trữ:** REST API Node.js và SQLite. Các yêu cầu xác thực bằng phiên lưu trong cookie HttpOnly. Dữ liệu được lưu theo từng tài khoản.
 - **Giao diện:** Hỗ trợ đầy đủ **Dark Mode** & **Light Mode**, thiết kế Responsive trên Desktop, Tablet, Mobile.
 
 ---
@@ -160,7 +160,7 @@ Cho phép chia nhỏ một deadline lớn (như Đồ án / Bài tập lớn) th
 ## 🚀 5. Hướng Dẫn Cài Đặt & Chạy Dự Án
 
 ### Yêu cầu môi trường:
-- [Node.js](https://nodejs.org/) phiên bản 16.0 trở lên
+- [Node.js](https://nodejs.org/) 24.14 trở lên
 - Trình quản lý gói `npm` (hoặc `pnpm` / `yarn`)
 
 ### Các bước cài đặt:
@@ -176,18 +176,13 @@ Cho phép chia nhỏ một deadline lớn (như Đồ án / Bài tập lớn) th
    npm install
    ```
 
-3. **Chạy máy chủ phát triển (Development Mode):**
-   ```bash
-   npm run dev
-   ```
-   Sau đó mở trình duyệt và truy cập: **`http://localhost:5173`** (hoặc `http://127.0.0.1:5173`)
-
-4. **Đóng gói dự án (Production Build):**
+3. **Build và chạy ứng dụng:**
    ```bash
    npm run build
+   npm start
    ```
+   Mở [127.0.0.1:3000](http://127.0.0.1:3000), đăng ký tài khoản, rồi vào **Hồ sơ & cài đặt → Dữ liệu mẫu → Nạp bộ mẫu** nếu cần dữ liệu để chạy thử.
 
-5. **Xem thử bản build (Preview Build):**
-   ```bash
-   npm run preview
-   ```
+Khi phát triển, chạy `npm run dev:api` và `npm run dev` ở hai cửa sổ terminal. Mở [127.0.0.1:5173](http://127.0.0.1:5173) để dùng Vite. Chạy `npm test` để kiểm thử tích hợp.
+
+Xem [tài liệu backend](server/README.md) để biết API, cách chuyển dữ liệu cũ và cấu hình SQLite.
