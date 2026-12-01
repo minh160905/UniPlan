@@ -1,21 +1,37 @@
 {
-  "name": "uniplan-frontend",
+  "name": "uniplan",
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=24.14.0 <25"
+  },
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/contracts"
+  ],
   "scripts": {
-    "start": "node server/index.mjs",
-    "dev:api": "node --watch server/index.mjs",
-    "test": "node --test server/*.test.mjs",
-    "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1"
+    "start": "npm run start --workspace=@uniplan/api",
+    "dev": "npm run dev:web --",
+    "dev:web": "npm run dev --workspace=@uniplan/web --",
+    "dev:api": "npm run dev --workspace=@uniplan/api --",
+    "typecheck": "npm run build --workspace=@uniplan/contracts && npm run typecheck --workspace=@uniplan/contracts && npm run typecheck:web && npm run typecheck:api",
+    "typecheck:web": "npm run typecheck --workspace=@uniplan/web",
+    "typecheck:api": "npm run typecheck --workspace=@uniplan/api",
+    "test": "npm run build --workspace=@uniplan/contracts && npm run test --workspace=@uniplan/web && npm run test --workspace=@uniplan/api",
+    "test:build": "npm run test:build --workspace=@uniplan/api",
+    "build": "npm run typecheck && npm run build --workspace=@uniplan/contracts && npm run build:web && npm run build:api",
+    "build:web": "npm run build --workspace=@uniplan/web",
+    "build:api": "npm run build --workspace=@uniplan/api",
+    "preview": "npm run preview:web --",
+    "preview:web": "npm run preview --workspace=@uniplan/web --",
+    "db:local": "node scripts/local-postgres.mjs",
+    "db:generate": "npm run db:generate --workspace=@uniplan/api",
+    "db:migrate": "npm run db:migrate --workspace=@uniplan/api",
+    "db:transfer": "npm run db:transfer --workspace=@uniplan/api --"
   },
-  "dependencies": {
-    "@vitejs/plugin-react": "latest",
-    "vite": "latest",
-    "react": "latest",
-    "react-dom": "latest"
-  },
-  "devDependencies": {}
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
 }

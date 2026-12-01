@@ -1,0 +1,29 @@
+{
+  "name": "@uniplan/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.tests.json",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "predev": "npm --prefix ../.. run build --workspace=@uniplan/contracts",
+    "pretypecheck": "npm --prefix ../.. run build --workspace=@uniplan/contracts",
+    "pretest": "npm --prefix ../.. run build --workspace=@uniplan/contracts"
+  },
+  "dependencies": {
+    "@uniplan/contracts": "1.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.2.1",
+    "tsx": "4.23.15",
+    "vite": "8.3.6"
+  }
+}

@@ -8,7 +8,7 @@ Database có 14 sinh viên, 37 học kỳ, 186 môn học, 290 buổi học lặ
 
 Sau khi đăng nhập, vào **Hồ sơ & cài đặt → Dữ liệu mẫu → Nạp bộ mẫu**. Backend sao chép 3 học kỳ, 15 môn, 119 deadline và 43 sự kiện của Nguyễn Minh vào tài khoản hiện tại. Các mốc thời gian dịch theo ngày nạp để có deadline hôm nay, sắp tới và quá hạn.
 
-Dữ liệu ứng dụng được lưu trong `data/uniplan.sqlite`. Tệp mẫu luôn được mở ở chế độ chỉ đọc. `demo.json` cung cấp thông tin môn học để chuyển các deadline đã lưu bằng `localStorage` từ phiên bản frontend cũ. Xem thêm [hướng dẫn backend](../server/README.md).
+Dữ liệu ứng dụng hiện được lưu trong PostgreSQL theo DATABASE_URL. Schema hiện tại ở apps/api/src/db/schema.ts và apps/api/drizzle. schema.sql và legacy-auth-schema.sql tại đây chỉ dành cho seed/fixture nguồn SQLite cũ. Tệp mẫu luôn được mở ở chế độ chỉ đọc. `demo.json` cung cấp thông tin môn học để chuyển các deadline đã lưu bằng `localStorage` từ phiên bản frontend cũ. Xem thêm [hướng dẫn backend](../apps/api/README.md).
 
 ## Tạo bộ mẫu mới
 

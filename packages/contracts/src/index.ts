@@ -1,0 +1,144 @@
+/** Existing public error shape. Zod request/response schemas will follow in M2. */
+export interface ApiErrorBody {
+  message: string;
+}
+
+// Public DTOs of the current API. Runtime validation follows with Zod in M2.
+export type Theme = 'light' | 'dark';
+export type ReminderDays = 1 | 3 | 7;
+export type SemesterState = 'current' | 'upcoming' | 'archived';
+export type DeadlineStatus = 'pending' | 'in_progress' | 'completed' | 'overdue';
+export type WritableStatus = Exclude<DeadlineStatus, 'overdue'>;
+export type DeadlineType = 'assignment' | 'project' | 'quiz' | 'exam' | 'presentation';
+export type Priority = 'low' | 'medium' | 'high';
+export type Delivery = 'campus' | 'online' | 'hybrid';
+export type EventKind = 'exam' | 'review' | 'consultation' | 'workshop';
+
+export interface Profile {
+  id: number;
+  name: string;
+  email: string;
+  program: string;
+  theme: Theme;
+  reminderDays: ReminderDays;
+  notificationsEnabled: boolean;
+}
+export type ProfilePatch = Partial<Omit<Profile, 'id'>>;
+
+export interface Semester {
+  id: number;
+  name: string;
+  start: string;
+  end: string;
+  state: SemesterState;
+  subjectCount: number;
+  deadlineCount: number;
+  completedCount: number;
+}
+
+export interface ClassSlot {
+  weekday: number;
+  start: string;
+  end: string;
+  delivery: Delivery;
+  location: string;
+}
+
+export interface Subject {
+  id: string;
+  semesterId: number;
+  name: string;
+  code: string;
+  lecturer: string;
+  location: string;
+  color: string;
+  note: string;
+  slots: ClassSlot[];
+}
+
+export interface ChecklistItem { text: string; done: boolean }
+
+export interface Deadline {
+  id: number;
+  semesterId: number;
+  subjectId: string;
+  title: string;
+  description: string;
+  type: DeadlineType;
+  dueAt: string;
+  due: string;
+  priority: Priority;
+  progress: number;
+  estimatedHours: number;
+  reminderDays: ReminderDays;
+  resourceUrl: string | null;
+  completedAt: string | null;
+  status: DeadlineStatus;
+  onTime: boolean | null;
+  subjectName: string;
+  subjectCode: string;
+  color: string;
+  score: number;
+}
+export interface DeadlineDetail extends Deadline { checklist: ChecklistItem[] }
+
+export interface CalendarEvent {
+  id: number;
+  semesterId: number;
+  subjectId: string;
+  title: string;
+  kind: EventKind;
+  location: string;
+  startAt: string;
+  endAt: string;
+  start: string;
+  end: string;
+  subjectName: string;
+  color: string;
+}
+export interface CalendarClass {
+  id: string;
+  category: 'class';
+  title: string;
+  subjectId: string;
+  color: string;
+  start: string;
+  end: string;
+  delivery: Delivery;
+  location: string;
+}
+export type CalendarItem = (Deadline & { category: 'deadline'; start: string; end?: never })
+  | (CalendarEvent & { category: 'event' }) | CalendarClass;
+
+export interface Statistics {
+  total: number;
+  counts: Record<DeadlineStatus, number>;
+  onTime: number;
+  late: number;
+  dueToday: number;
+  dueInSevenDays: number;
+  recommendations: Deadline[];
+  upcoming: Deadline[];
+  subjects: { id: string; name: string; code: string; color: string; total: number; completed: number }[];
+  streak: number;
+  weeks: { start: string; end: string; total: number; completed: number }[];
+  activity: { day: string; count: number }[];
+}
+
+export interface Notification {
+  id: number;
+  title: string;
+  subject: string;
+  due: string;
+  dueAt: string;
+  level: 'overdue' | 'urgent' | 'soon';
+  read: boolean;
+}
+export interface Notifications { unread: number; items: Notification[] }
+export type ImportSource = 'demo' | 'browser';
+export interface LegacySnapshot {
+  deadlines: Record<string, unknown>[];
+  subjects: Record<string, unknown>[];
+}
+
+export * from './schemas.js';

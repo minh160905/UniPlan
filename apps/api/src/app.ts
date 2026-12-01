@@ -1,0 +1,420 @@
+﻿import express from "express";
+import type {
+  Request,
+  Response,
+  RequestHandler,
+  ErrorRequestHandler,
+} from "express";
+import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+import { timingSafeEqual } from "node:crypto";
+import { ZodError, type ZodType } from "zod";
+import {
+  registerSchema,
+  loginSchema,
+  profileSchema,
+  passwordSchema,
+  semesterSchema,
+  subjectSchema,
+  deadlineSchema,
+  eventSchema,
+  statusSchema,
+  checklistSchema,
+  legacySchema,
+} from "@uniplan/contracts";
+import { createAuth } from "./auth.js";
+import { createPlanner } from "./planner.js";
+import { importBrowser, importDemo } from "./imports.js";
+import { exportData, markReminders, reminders, statistics } from "./reports.js";
+import { type Database, transaction } from "./storage.js";
+import { ApiError, object, reject } from "./validation.js";
+interface Options {
+  database: Database;
+  seed?: string;
+  dist?: string;
+  secureCookie?: boolean;
+  origins?: string[];
+  trustProxy?: false | "loopback";
+}
+interface Context {
+  uid: number;
+  req: Request;
+  res: Response;
+  input: Record<string, unknown>;
+  query: URLSearchParams;
+  id: string;
+}
+export function createApp({
+  database: db,
+  seed = fileURLToPath(
+    new URL("../../../database/uniplan-demo.sqlite", import.meta.url),
+  ),
+  dist = fileURLToPath(new URL("../../web/dist/", import.meta.url)),
+  secureCookie = false,
+  origins = [],
+  trustProxy = false,
+}: Options) {
+  const app = express();
+  app.disable("x-powered-by");
+  app.set("trust proxy", trustProxy);
+  const auth = createAuth(db, secureCookie),
+    planner = createPlanner(db);
+  app.use((req, res, next) => {
+    res.set({
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "same-origin",
+    });
+    next();
+  });
+  app.use("/api", (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    if (!["GET", "HEAD"].includes(req.method)) {
+      const expected = `${secureCookie ? "https" : "http"}://${req.headers.host}`;
+      if (
+        (req.headers.origin &&
+          !(origins.length ? origins : [expected]).includes(
+            req.headers.origin,
+          )) ||
+        req.headers["sec-fetch-site"] === "cross-site"
+      )
+        return next(new ApiError(403, "Yêu cầu từ trang web khác bị từ chối."));
+    }
+    next();
+  });
+  function route(
+    method: "get" | "post" | "patch" | "put" | "delete",
+    path: string,
+    handler: (ctx: Context) => unknown | Promise<unknown>,
+    options: {
+      publicRoute?: boolean;
+      status?: number;
+      body?: ZodType;
+      max?: string;
+    } = {},
+  ) {
+    const handle: RequestHandler = async (req, res) => {
+      const session = await auth.session(req);
+      if (!session && !options.publicRoute) reject("Vui lòng đăng nhập.", 401);
+      if (
+        session &&
+        !["GET", "HEAD"].includes(req.method) &&
+        !["/auth/login", "/auth/register"].includes(path)
+      ) {
+        const supplied = req.headers["x-csrf-token"];
+        const actual = session.csrf_token;
+        if (
+          typeof supplied !== "string" ||
+          !/^([a-f0-9]{64})$/.test(supplied) ||
+          !timingSafeEqual(Buffer.from(supplied), Buffer.from(actual))
+        )
+          reject("Phiên xác nhận không hợp lệ. Vui lòng tải lại trang.", 403);
+      }
+      const input = options.body ? object(options.body.parse(req.body)) : {};
+      const ctx: Context = {
+        uid: session?.id ?? 0,
+        req,
+        res,
+        input,
+        query: new URL(req.originalUrl, "http://localhost").searchParams,
+        id: String(req.params.id ?? ""),
+      };
+      const planning =
+        session &&
+        !["GET", "HEAD"].includes(req.method) &&
+        !path.startsWith("/auth/") &&
+        !path.startsWith("/users/");
+      const result = planning
+        ? await transaction(db, async () => {
+            await db.get(
+              "SELECT id FROM students WHERE id=? FOR UPDATE",
+              ctx.uid,
+            );
+            return handler(ctx);
+          })
+        : await handler(ctx);
+      if (!res.headersSent) {
+        if (options.status === 204) res.status(204).end();
+        else res.status(options.status ?? 200).json(result);
+      }
+    };
+    const middleware: RequestHandler[] = [];
+    if (options.body) {
+      middleware.push(
+        (req, _res, next) => {
+          /^application\/json(?:\s*;|$)/i.test(
+            req.headers["content-type"] ?? "",
+          )
+            ? next()
+            : next(new ApiError(415, "Gửi dữ liệu dưới dạng JSON."));
+        },
+        express.json({ limit: options.max ?? "96kb", strict: true }),
+      );
+    }
+    app[method]("/api" + path, ...middleware, handle);
+  }
+  function crud<T extends object>(
+    path: string,
+    list: (uid: number, query: URLSearchParams) => Promise<object[]>,
+    detail: (uid: number, id: string) => Promise<T>,
+    save: (
+      uid: number,
+      input: Record<string, unknown>,
+      current?: Partial<T>,
+    ) => Promise<T>,
+    remove: (uid: number, id: string) => Promise<unknown>,
+    schema: ZodType,
+  ) {
+    route("get", path, ({ uid, query }) => list(uid, query));
+    route("post", path, ({ uid, input }) => save(uid, input), {
+      status: 201,
+      body: schema,
+    });
+    route("get", path + "/:id", ({ uid, id }) => detail(uid, id));
+    for (const method of ["patch", "put"] as const)
+      route(
+        method,
+        path + "/:id",
+        async ({ uid, id, input }) => save(uid, input, await detail(uid, id)),
+        { body: schema },
+      );
+    route("delete", path + "/:id", ({ uid, id }) => remove(uid, id), {
+      status: 204,
+    });
+  }
+  route("get", "/health", () => ({ status: "ok" }), { publicRoute: true });
+  route(
+    "get",
+    "/ready",
+    async () => {
+      try {
+        await db.get("SELECT id FROM students LIMIT 1");
+        return { status: "ready" };
+      } catch {
+        reject("Database chưa sẵn sàng.", 503);
+      }
+    },
+    { publicRoute: true },
+  );
+  route(
+    "post",
+    "/auth/register",
+    ({ input, req, res }) => auth.register(input, req, res),
+    { publicRoute: true, status: 201, body: registerSchema },
+  );
+  route(
+    "post",
+    "/auth/login",
+    ({ input, req, res }) => auth.login(input, req, res),
+    { publicRoute: true, body: loginSchema },
+  );
+  route("post", "/auth/logout", ({ req, res }) => auth.logout(req, res), {
+    publicRoute: true,
+    status: 204,
+  });
+  route("get", "/auth/csrf", async ({ req }) => ({
+    token: (await auth.session(req))?.csrf_token,
+  }));
+  route("get", "/users/me", ({ uid }) => auth.profile(uid));
+  for (const method of ["patch", "put"] as const)
+    route(method, "/users/me", ({ uid, input }) => auth.update(uid, input), {
+      body: profileSchema,
+    });
+  route(
+    "put",
+    "/users/me/password",
+    ({ uid, input, req, res }) => auth.changePassword(uid, input, req, res),
+    { body: passwordSchema },
+  );
+  crud(
+    "/semesters",
+    planner.semesters,
+    planner.semester,
+    planner.saveSemester,
+    planner.deleteSemester,
+    semesterSchema,
+  );
+  crud(
+    "/subjects",
+    planner.subjects,
+    planner.subject,
+    planner.saveSubject,
+    planner.deleteSubject,
+    subjectSchema,
+  );
+  crud(
+    "/deadlines",
+    planner.listDeadlines,
+    planner.deadline,
+    planner.saveDeadline,
+    planner.deleteDeadline,
+    deadlineSchema,
+  );
+  crud(
+    "/events",
+    planner.events,
+    planner.event,
+    planner.saveEvent,
+    planner.deleteEvent,
+    eventSchema,
+  );
+  route(
+    "patch",
+    "/deadlines/:id/status",
+    ({ uid, id, input }) => planner.changeStatus(uid, id, input),
+    { body: statusSchema },
+  );
+  route(
+    "put",
+    "/deadlines/:id/checklist",
+    ({ uid, id, input }) => planner.saveChecklist(uid, id, input),
+    { body: checklistSchema },
+  );
+  route(
+    "post",
+    "/deadlines/:id/duplicate",
+    ({ uid, id }) => planner.duplicate(uid, id),
+    { status: 201 },
+  );
+  route("get", "/calendar", ({ uid, query }) => planner.calendar(uid, query));
+  route("get", "/statistics/overview", ({ uid, query }) =>
+    statistics(planner, uid, query),
+  );
+  route("get", "/notifications", ({ uid }) => reminders(db, planner, uid));
+  route("post", "/notifications/read", ({ uid }) =>
+    markReminders(db, planner, uid),
+  );
+  route("post", "/notifications/:id/read", ({ uid, id }) =>
+    markReminders(db, planner, uid, id),
+  );
+  route("get", "/imports", async ({ uid }) =>
+    (
+      await db.all<{ source: string }>(
+        "SELECT source FROM imports WHERE student_id=? ORDER BY source",
+        uid,
+      )
+    ).map((row) => row.source),
+  );
+  route("post", "/imports/demo", ({ uid }) => importDemo(db, uid, seed), {
+    status: 201,
+  });
+  route(
+    "post",
+    "/imports/browser",
+    ({ uid, input }) => importBrowser(db, planner, uid, input),
+    { status: 201, body: legacySchema, max: "1mb" },
+  );
+  for (const format of ["json", "csv", "ics"] as const)
+    route("get", "/exports/" + format, async ({ uid, res }) => {
+      const file = await exportData(
+        planner,
+        uid,
+        format,
+        await auth.profile(uid),
+      );
+      res
+        .set({
+          "Content-Type": file.type,
+          "Content-Disposition": `attachment; filename="uniplan.${format}"`,
+        })
+        .send(file.body);
+    });
+  app.use("/api", (_req, _res, next) =>
+    next(new ApiError(404, "Không tìm thấy API.")),
+  );
+  app.use(
+    "/assets",
+    express.static(resolve(dist, "assets"), {
+      immutable: true,
+      maxAge: "1y",
+      fallthrough: false,
+    }),
+  );
+  app.use((req, res, next) => {
+    if (!["GET", "HEAD"].includes(req.method))
+      return next(new ApiError(405, "Phương thức không được hỗ trợ."));
+    if (/\.[a-z0-9]+$/i.test(req.path))
+      return next(new ApiError(404, "Không tìm thấy tệp."));
+    res.set("Cache-Control", "no-cache");
+    res.sendFile(resolve(dist, "index.html"), (error) => {
+      if (error)
+        next(
+          new ApiError(
+            503,
+            "Chưa có bản build frontend. Hãy chạy npm run build.",
+          ),
+        );
+    });
+  });
+  const errors: ErrorRequestHandler = (error: unknown, _req, res, _next) => {
+    if (res.headersSent) {
+      res.end();
+      return;
+    }
+    if (error instanceof ApiError) {
+      res
+        .status(error.status)
+        .json({
+          message: error.message,
+          code: error.code,
+          ...(error.fieldErrors ? { fieldErrors: error.fieldErrors } : {}),
+        });
+      return;
+    }
+    if (error instanceof ZodError) {
+      const fields: Record<string, string[]> = {};
+      for (const issue of error.issues) {
+        const key = issue.path.join(".") || "_form";
+        (fields[key] ??= []).push(issue.message);
+      }
+      res
+        .status(400)
+        .json({
+          message: "Dữ liệu không hợp lệ.",
+          code: "VALIDATION_ERROR",
+          fieldErrors: fields,
+        });
+      return;
+    }
+    let cause: unknown = error;
+    for (
+      let depth = 0;
+      depth < 6 && cause && typeof cause === "object";
+      depth++
+    ) {
+      if (
+        "code" in cause &&
+        ["23505", "23503", "23514"].includes(String(cause.code))
+      ) {
+        res
+          .status(cause.code === "23514" ? 400 : 409)
+          .json({
+            message:
+              cause.code === "23505"
+                ? "Dữ liệu đã tồn tại."
+                : "Dữ liệu tham chiếu không hợp lệ.",
+          });
+        return;
+      }
+      if (
+        "status" in cause &&
+        typeof cause.status === "number" &&
+        [400, 404, 413, 415].includes(cause.status)
+      ) {
+        res
+          .status(cause.status)
+          .json({ message: "Yêu cầu hoặc dữ liệu không hợp lệ." });
+        return;
+      }
+      cause = "cause" in cause ? cause.cause : null;
+    }
+    console.error(
+      "Unhandled API error",
+      error instanceof Error ? error.name : "unknown",
+    );
+    res.status(500).json({ message: "Máy chủ gặp lỗi. Vui lòng thử lại." });
+  };
+  app.use(errors);
+  return createServer({ requestTimeout: 30000, headersTimeout: 10000 }, app);
+}

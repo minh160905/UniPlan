@@ -4,7 +4,7 @@
 
 [![React](https://img.shields.io/badge/React-18+-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-Latest-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
 
 **UniPlan** là giải pháp web hiện đại giúp sinh viên tổ chức kỳ học thông minh, quản lý môn học, theo dõi bài tập, lịch thi và nhận cảnh báo deadline kịp thời — tối ưu hóa thời gian và nâng cao hiệu suất học tập.
@@ -12,6 +12,14 @@
 [Xem Demo](#-hướng-dẫn-cài-đặt--chạy-dự-án) • [Tính Năng](#-các-chức-năng-cốt-lõi) • [Thuật Toán Ưu Tiên](#-tính-năng-nổi-bật--tạo-điểm-nhấn) • [Công Nghệ](#-công-nghệ-sử-dụng)
 
 </div>
+
+---
+
+## Tài liệu cho thành viên dự án
+
+Bắt đầu tại **[docs/README.md](docs/README.md)** để xem stack đã thống nhất, kiến trúc và các sơ đồ phối hợp, cấu trúc thư mục đích, dữ liệu/nghiệp vụ, hợp đồng API, xác thực, kế hoạch chuyển đổi và hướng dẫn tham gia dự án.
+
+**Đã hoàn thành M1–M3:** web/API TypeScript strict, Express + Zod + session/CSRF, PostgreSQL + Drizzle và chuyển dữ liệu demo có đối chiếu. Giao diện desktop/CSS được giữ làm chuẩn, không dùng shadcn/ui. Xem [hướng dẫn backend và PostgreSQL](docs/13-BACKEND-POSTGRESQL.md); Router/Query/RHF, Tailwind/Lucide và hạ tầng M6 là các bước tiếp theo.
 
 ---
 
@@ -149,40 +157,30 @@ Cho phép chia nhỏ một deadline lớn (như Đồ án / Bài tập lớn) th
 
 ## 🛠️ 4. Công Nghệ Sử Dụng
 
-- **Frontend Core:** [React 18](https://react.dev/) (Functional Components, Hooks)
+- **Frontend Core:** [React](https://react.dev/) (Functional Components, Hooks; phiên bản thực tế theo lockfile)
 - **Build Tool:** [Vite](https://vitejs.dev/) (Tốc độ khởi động siêu nhanh, HMR tức thì)
 - **Styling:** CSS3 hiện đại, CSS Variables, Flexbox, CSS Grid
-- **Backend và lưu trữ:** REST API Node.js và SQLite. Các yêu cầu xác thực bằng phiên lưu trong cookie HttpOnly. Dữ liệu được lưu theo từng tài khoản.
+- **Backend và lưu trữ:** REST API Express/TypeScript, Zod, PostgreSQL và Drizzle ORM. Các yêu cầu xác thực bằng phiên lưu trong cookie HttpOnly. Dữ liệu được lưu theo từng tài khoản.
 - **Giao diện:** Hỗ trợ đầy đủ **Dark Mode** & **Light Mode**, thiết kế Responsive trên Desktop, Tablet, Mobile.
 
 ---
 
-## 🚀 5. Hướng Dẫn Cài Đặt & Chạy Dự Án
+## 🚀 5. Cài đặt và chạy
 
-### Yêu cầu môi trường:
-- [Node.js](https://nodejs.org/) 24.14 trở lên
-- Trình quản lý gói `npm` (hoặc `pnpm` / `yarn`)
+Yêu cầu Node.js nhánh 24 từ 24.14 và PostgreSQL 17. Trên Windows đã có PostgreSQL binary, chạy từ gốc repo:
 
-### Các bước cài đặt:
+```powershell
+npm.cmd ci
+npm.cmd run db:local
+npm.cmd run db:migrate
+npm.cmd run build
+npm.cmd start
+```
 
-1. **Clone repository về máy:**
-   ```bash
-   git clone https://github.com/minh160905/UniPlan.git
-   cd UniPlan
-   ```
+Mở http://127.0.0.1:3101. db:local tạo cluster phát triển riêng ở cổng 55432 và sinh .env.local với credential ngẫu nhiên, được gitignore. Với PostgreSQL riêng, cấu hình theo [.env.example](.env.example) và [tài liệu 13](docs/13-BACKEND-POSTGRESQL.md). Không còn dùng UNIPLAN_DATABASE/SQLite để lưu dữ liệu vận hành.
 
-2. **Cài đặt các gói thư viện phụ thuộc:**
-   ```bash
-   npm install
-   ```
+Đăng ký tài khoản, vào **Hồ sơ & cài đặt → Dữ liệu mẫu → Nạp bộ mẫu** để chạy thử. Bộ mẫu SQLite được đọc ở chế độ read-only rồi nhập vào PostgreSQL của tài khoản hiện tại.
 
-3. **Build và chạy ứng dụng:**
-   ```bash
-   npm run build
-   npm start
-   ```
-   Mở [127.0.0.1:3000](http://127.0.0.1:3000), đăng ký tài khoản, rồi vào **Hồ sơ & cài đặt → Dữ liệu mẫu → Nạp bộ mẫu** nếu cần dữ liệu để chạy thử.
+Dev chạy npm.cmd run dev:api và npm.cmd run dev ở hai terminal; mở http://127.0.0.1:5173. Hai process đọc cùng .env.local ở gốc. Kiểm tra bằng npm.cmd run typecheck, npm.cmd test, npm.cmd run build, rồi npm.cmd run test:build. Tests dùng DB PostgreSQL tạm qua TEST_DATABASE_URL, không dùng DB ứng dụng.
 
-Khi phát triển, chạy `npm run dev:api` và `npm run dev` ở hai cửa sổ terminal. Mở [127.0.0.1:5173](http://127.0.0.1:5173) để dùng Vite. Chạy `npm test` để kiểm thử tích hợp.
-
-Xem [tài liệu backend](server/README.md) để biết API, cách chuyển dữ liệu cũ và cấu hình SQLite.
+Chuyển SQLite cũ dùng `npm.cmd run db:transfer -- --source data/nguon.sqlite --dry-run`, sau đó bỏ --dry-run khi đã dừng ghi nguồn và đối chiếu. Đích phải rỗng; backup nguồn và báo cáo ở data/. Xem [quy trình chuyển dữ liệu](docs/13-BACKEND-POSTGRESQL.md).

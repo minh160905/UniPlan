@@ -1,0 +1,95 @@
+﻿import { z } from "zod";
+const text = (max: number) => z.string().max(max);
+export const registerSchema = z.object({
+  name: text(100).trim().min(1),
+  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  password: z.string().min(8).max(128),
+  program: text(120).optional(),
+});
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  password: z.string().min(1).max(128),
+  remember: z.boolean().optional(),
+});
+export const profileSchema = z.object({
+  name: text(100).optional(),
+  email: z.string().trim().toLowerCase().pipe(z.email().max(254)).optional(),
+  program: text(120).optional(),
+  theme: z.enum(["light", "dark"]).optional(),
+  reminderDays: z.union([z.literal(1), z.literal(3), z.literal(7)]).optional(),
+  notificationsEnabled: z.boolean().optional(),
+});
+export const passwordSchema = z.object({
+  currentPassword: z.string().min(1).max(128),
+  newPassword: z.string().min(8).max(128),
+});
+export const semesterSchema = z
+  .object({
+    name: text(120),
+    start: text(10),
+    end: text(10),
+    state: z.enum(["current", "upcoming", "archived"]),
+  })
+  .partial();
+const slot = z.object({
+  weekday: z.number().int().min(1).max(7),
+  start: text(5),
+  end: text(5),
+  delivery: z.enum(["campus", "online", "hybrid"]).optional(),
+  location: text(250).optional(),
+});
+export const subjectSchema = z
+  .object({
+    semesterId: z.number().int().positive(),
+    code: text(40),
+    name: text(120),
+    lecturer: text(120),
+    location: text(250),
+    color: text(7),
+    note: text(2000),
+    slots: z.array(slot).max(20),
+  })
+  .partial();
+export const checklistItemSchema = z.object({
+  text: text(180),
+  done: z.boolean().optional(),
+});
+export const checklistSchema = z.object({
+  checklist: z.array(checklistItemSchema).max(50),
+});
+export const deadlineSchema = z
+  .object({
+    subjectId: text(120),
+    title: text(200),
+    description: text(4000),
+    type: z.enum(["assignment", "project", "quiz", "exam", "presentation"]),
+    dueAt: text(40),
+    priority: z.enum(["low", "medium", "high"]),
+    progress: z.number().int().min(0).max(100),
+    estimatedHours: z.number().min(0.25).max(500),
+    reminderDays: z.union([z.literal(1), z.literal(3), z.literal(7)]),
+    resourceUrl: text(2048).nullable(),
+    checklist: z.array(checklistItemSchema).max(50),
+  })
+  .partial();
+export const statusSchema = z.object({
+  status: z.enum(["pending", "in_progress", "completed"]),
+  progress: z.number().int().min(1).max(99).optional(),
+});
+export const eventSchema = z
+  .object({
+    subjectId: text(120),
+    title: text(170),
+    kind: z.enum(["exam", "review", "consultation", "workshop"]),
+    startAt: text(40),
+    endAt: text(40),
+    location: text(250),
+  })
+  .partial();
+export const legacySchema = z.object({
+  deadlines: z.array(z.record(z.string(), z.unknown())).min(1).max(1000),
+  subjects: z.array(z.record(z.string(), z.unknown())).max(50),
+});
+export const csrfSchema = z.object({
+  token: z.string().regex(/^[a-f0-9]{64}$/),
+});
