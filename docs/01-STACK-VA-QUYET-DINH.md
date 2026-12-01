@@ -28,6 +28,8 @@ Trạng thái: **M1–M3 đã triển khai và kiểm chứng**. Web/API strict,
 
 PostgreSQL là database; `psql` chỉ là công cụ dòng lệnh để truy vấn/quản trị. Drizzle đã là ORM, không cài thêm một ORM khác. Driver `pg` là lựa chọn triển khai cho kết nối và pool, không phải database thứ hai.
 
+Font giao diện đã thống nhất **Open Sans**, lưu WOFF2 trong `apps/web/src/assets/fonts` với giấy phép OFL, có bộ ký tự tiếng Việt và độ đậm 400–800. CSS dùng chung biến `--font-sans`; nút, input, select và textarea kế thừa. Khi chuyển Tailwind ở M5 vẫn giữ font này. Chi tiết nguồn font ở [README font](../apps/web/src/assets/fonts/README.md).
+
 ## Các quyết định cần giữ
 
 | Mã | Quyết định | Lý do / đánh đổi |

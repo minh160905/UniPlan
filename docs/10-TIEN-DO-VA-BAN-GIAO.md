@@ -33,6 +33,8 @@ Chi tiết công nghệ, lệnh, giới hạn và báo cáo: **[13 — Backend v
 
 ## Bước tiếp theo
 
+Trước M4, theo yêu cầu mới đã thống nhất font toàn ứng dụng sang **Open Sans**, thay Be Vietnam Pro và font riêng Georgia. Font WOFF2 được lưu trong repo, phục vụ cùng web và có giấy phép OFL; đây là thay đổi CSS chủ đích sau mốc M3. Giữ nguyên phân cấp cỡ chữ/độ đậm. Build web và kiểm tra font/tiếng Việt trên các trang desktop đạt; trình duyệt được trả về kích thước cửa sổ bình thường.
+
 1. Người dùng test desktop theo tài liệu 13: checklist/progress, hoàn thành/mở lại, reload, thống kê/lịch, logout/login và lưu lại.
 2. M4 chuyển điều hướng, fetch/cache và form sang Router/Query/RHF, giữ hình thức demo và kiểm đổi tài khoản/filter.
 3. M5 chuyển Tailwind/Lucide từng màn hình sau khi có baseline desktop sáng/tối.
