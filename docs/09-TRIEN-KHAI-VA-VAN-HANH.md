@@ -2,6 +2,8 @@
 
 Trạng thái: PostgreSQL/Express/Drizzle, readiness và graceful shutdown đã có; Docker/Compose/Caddy vẫn là **thiết kế đích M6**. Lệnh thực tế ở [13](13-BACKEND-POSTGRESQL.md). Chạy hiện tại xem [08](08-THAM-GIA-VA-KIEM-THU.md) và [server README](../apps/api/README.md).
 
+M4 đã dùng BrowserRouter với URL không có hash. Express/Vite hiện xử lý SPA fallback; môi trường static/proxy khác phải fallback frontend routes về index.html, giữ /api và file assets ngoài fallback.
+
 ## Sơ đồ triển khai đích
 
 ```mermaid

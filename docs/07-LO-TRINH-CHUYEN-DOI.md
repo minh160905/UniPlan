@@ -1,6 +1,6 @@
 # 07 — Lộ trình chuyển đổi và dữ liệu
 
-Trạng thái: **M1, M2 và M3 đã triển khai và kiểm chứng**. TypeScript strict cả web/API; Express/Zod/CSRF; PostgreSQL/Drizzle và chuyển 527 bản ghi của DB demo đang phục vụ. Xem [13](13-BACKEND-POSTGRESQL.md) để dùng lệnh thực tế. M4–M6 tiếp tục theo lộ trình dưới đây.
+Trạng thái: **M1–M4 đã triển khai và kiểm chứng**. TypeScript strict cả web/API; Express/Zod/CSRF; PostgreSQL/Drizzle và chuyển 527 bản ghi của DB demo đang phục vụ. Xem [13](13-BACKEND-POSTGRESQL.md) để dùng lệnh thực tế. M4 Router/Query/RHF đã triển khai ở [14](14-M4-ROUTER-QUERY-VA-FORM.md); M5–M6 tiếp tục theo lộ trình dưới đây.
 
 ```mermaid
 flowchart LR

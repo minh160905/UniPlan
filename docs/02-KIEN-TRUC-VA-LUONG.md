@@ -4,15 +4,15 @@
 
 ```mermaid
 flowchart LR
-  U[Trình duyệt desktop] --> R[React TSX strict và router hash]
-  R --> H[useResource và fetch]
+  U[Trình duyệt desktop] --> R[React TSX strict và React Router]
+  R --> H[TanStack Query và fetch/CSRF]
   H --> N[Express / Origin / Session / CSRF / Zod]
   N --> A[auth / planner / reports / imports]
   A --> D[Drizzle và pg pool]
   D --> S[(PostgreSQL)]
 ```
 
-Express cũng phục vụ apps/web/dist sau khi build. Các sơ đồ Router/Query/RHF bên dưới vẫn là đích M4. Luồng hiện tại chi tiết ở [13](13-BACKEND-POSTGRESQL.md). Khi dev, Vite proxy /api sang Node.
+Express cũng phục vụ apps/web/dist sau khi build. Router/Query/RHF đã triển khai ở [14](14-M4-ROUTER-QUERY-VA-FORM.md); Tailwind/Lucide/Caddy trong sơ đồ tổng vẫn thuộc M5/M6. Luồng hiện tại chi tiết ở [13](13-BACKEND-POSTGRESQL.md). Khi dev, Vite proxy /api sang Node.
 
 ## Kiến trúc đích
 
@@ -40,7 +40,7 @@ flowchart TB
 
 Mũi tên contracts là phụ thuộc mã nguồn, không phải gọi mạng. Sơ đồ mô tả các thành phần; trình tự xử lý request xem sơ đồ tuần tự bên dưới. Zod kiểm định dạng, service kiểm quy tắc và quyền, database bảo vệ tính toàn vẹn.
 
-## Đọc danh sách deadline — đích
+## Đọc danh sách deadline — đã triển khai M4
 
 ```mermaid
 sequenceDiagram
@@ -68,7 +68,7 @@ sequenceDiagram
 
 Router quản lý URL, không tải lại cùng dữ liệu bằng loader song song với Query. Bộ lọc lưu trên URL khi cần chia sẻ/reload; Query key dùng giá trị đã chuẩn hóa. Hủy request cũ khi đổi bộ lọc, debounce ô tìm kiếm và không hiển thị response cũ như kết quả mới.
 
-## Ghi checklist — đích
+## Ghi checklist — đã triển khai M4
 
 ```mermaid
 sequenceDiagram
@@ -101,7 +101,7 @@ sequenceDiagram
 
 Nếu lỗi giữa transaction, rollback cả checklist và deadline. Mốc đầu đợi server xác nhận; chưa làm optimistic update để không cần phục hồi nhiều cache khi thất bại.
 
-## Ma trận cập nhật cache — đích
+## Ma trận cập nhật cache — đã triển khai M4
 
 | Mutation | Cache cần cập nhật hoặc invalidate |
 | --- | --- |

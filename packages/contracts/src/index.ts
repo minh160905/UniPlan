@@ -1,9 +1,11 @@
-/** Existing public error shape. Zod request/response schemas will follow in M2. */
+/** Public API errors preserve message and may include Zod field errors. */
 export interface ApiErrorBody {
   message: string;
+  code?: string;
+  fieldErrors?: Record<string, string[]>;
 }
 
-// Public DTOs of the current API. Runtime validation follows with Zod in M2.
+// Public DTOs; request schemas are exported from schemas.ts below.
 export type Theme = 'light' | 'dark';
 export type ReminderDays = 1 | 3 | 7;
 export type SemesterState = 'current' | 'upcoming' | 'archived';

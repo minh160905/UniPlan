@@ -1,6 +1,6 @@
 # 10 — Tiến độ và bàn giao
 
-Cập nhật 2026-12-01, giờ Việt Nam. Chưa commit/push các thay đổi trong phiên này.
+Cập nhật 2026-12-03, giờ Việt Nam. Các mốc M1–M3 và font đã được người dùng commit/push ở phiên trước; thay đổi M4 hiện chưa commit/push.
 
 ## Trạng thái thực tế
 
@@ -12,13 +12,23 @@ Cập nhật 2026-12-01, giờ Việt Nam. Chưa commit/push các thay đổi tr
 | M1.3 | Đã chuyển source API cùng scripts/config sang TS strict; không allowJs |
 | M2 | Đã dùng Express, Zod contracts, session CSRF và client bootstrap token |
 | M3 | Đã dùng PostgreSQL/pg/Drizzle, SQL migrations, service async, transfer có backup/đối chiếu |
-| M4 | Router/Query/RHF/resolvers chưa triển khai |
+| M4 | Đã triển khai React Router, TanStack Query, React Hook Form/Zod resolver; URL/bộ lọc, cache theo tài khoản và form giữ bản nháp |
 | M5 | Tailwind/Lucide chưa chuyển; giữ CSS và icon demo |
 | M6 | Vitest/Testing Library/Playwright suite/CI/Docker/Compose/Caddy chưa triển khai |
 
 Giữ phạm vi desktop, không dùng shadcn/ui và không mang phân quyền nhóm TeamBoard sang UniPlan. Readiness/graceful shutdown đã làm trong M2/M3 dù hạ tầng M6 chưa có.
 
-## Bằng chứng mới nhất
+## Bằng chứng M4
+
+- npm ci cài sạch, typecheck/build toàn workspace đạt; lazy import tách auth/layout thành chunk. Bản build 3101 đã kiểm link hash cũ, deep link/reload, route 404 và chuyển lại tài khoản demo; dev thử đã dừng, giữ bản build cho người dùng test tại `/deadlines?search=M4`.
+- Backend build 11/11 nhóm đạt, HTTP smoke assets/SPA/API đạt; audit runtime 0 lỗ hổng. Kết quả, giới hạn và dữ liệu thử được ghi đầy đủ trong [14](14-M4-ROUTER-QUERY-VA-FORM.md).
+
+- Đã kiểm 19 test frontend và 11 nhóm backend trên PostgreSQL, toàn bộ đạt. Chi tiết cache/session guards và form resolver ở [14](14-M4-ROUTER-QUERY-VA-FORM.md).
+- Browser desktop: login trở lại URL/bộ lọc, tạo/sửa deadline, checklist 50% → 100% → mở lại 0%, Back/Forward modal, giữ checklist nháp qua refetch.
+- Đăng ký tài khoản thử riêng; tạo học kỳ/môn/lịch tuần/sự kiện, kiểm lỗi ngày/giờ/lịch trùng và giữ nội dung khi lỗi; cập nhật hồ sơ, đổi mật khẩu và lưu tùy chọn với CSRF mới. Dữ liệu của tài khoản demo trước không xuất hiện trong tài khoản mới.
+- Giữ Open Sans và bố cục/CSS demo; chỉ thêm style nhỏ cho lỗi theo trường. CSS hash mới là hệ quả của phần này, không còn dùng hash CSS cũ làm tiêu chí bản build hiện tại.
+
+## Bằng chứng M1–M3 (lịch sử)
 
 - npm ci cài sạch; typecheck web/contracts/API/scripts/config đạt; build web/API đạt.
 - npm test: 6 test client và 11 nhóm API/DB đạt. npm run test:build: 11 nhóm đạt trên API biên dịch, thêm HTTP smoke HTML/JS/CSS.
@@ -35,10 +45,9 @@ Chi tiết công nghệ, lệnh, giới hạn và báo cáo: **[13 — Backend v
 
 Trước M4, theo yêu cầu mới đã thống nhất font toàn ứng dụng sang **Open Sans**, thay Be Vietnam Pro và font riêng Georgia. Font WOFF2 được lưu trong repo, phục vụ cùng web và có giấy phép OFL; đây là thay đổi CSS chủ đích sau mốc M3. Giữ nguyên phân cấp cỡ chữ/độ đậm. Build web và kiểm tra font/tiếng Việt trên các trang desktop đạt; trình duyệt được trả về kích thước cửa sổ bình thường.
 
-1. Người dùng test desktop theo tài liệu 13: checklist/progress, hoàn thành/mở lại, reload, thống kê/lịch, logout/login và lưu lại.
-2. M4 chuyển điều hướng, fetch/cache và form sang Router/Query/RHF, giữ hình thức demo và kiểm đổi tài khoản/filter.
-3. M5 chuyển Tailwind/Lucide từng màn hình sau khi có baseline desktop sáng/tối.
-4. M6 hoàn thiện test UI/E2E, CI và hạ tầng triển khai/backup production.
+1. Người dùng test M4 theo [14](14-M4-ROUTER-QUERY-VA-FORM.md): URL/bộ lọc, modal Back/Forward, validation, checklist, logout/login đổi tài khoản.
+2. M5 chuyển Tailwind/Lucide từng màn hình sau khi có baseline desktop sáng/tối.
+3. M6 hoàn thiện test UI/E2E, CI và hạ tầng triển khai/backup production.
 
 ## Giới hạn cần nhớ
 

@@ -117,4 +117,6 @@ Lỗi JSON giữ message; lỗi Zod trả thêm code và fieldErrors. Lỗi nghi
 
 Fetch wrapper phải kiểm response.ok, bỏ parse JSON cho 204, hỗ trợ AbortSignal và phân biệt network error. Tải export dùng response file, không đưa qua hàm chỉ nhận JSON. Không retry mutation tự động; query chỉ retry lỗi tạm thời có giới hạn, không retry 400/401/403/404.
 
+M4 đã nối fieldErrors vào React Hook Form, Query key tách theo tài khoản/phạm vi và invalidation sau ghi; xem [14](14-M4-ROUTER-QUERY-VA-FORM.md).
+
 Logout/đổi mật khẩu làm token CSRF cũ mất hiệu lực; frontend lấy token mới cùng session mới trước mutation tiếp theo. CSRF token chỉ ở bộ nhớ phiên frontend, không dùng nó thay cho cookie xác thực.

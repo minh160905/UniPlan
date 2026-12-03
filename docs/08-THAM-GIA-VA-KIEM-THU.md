@@ -52,7 +52,7 @@ Không thêm script giả hoặc ghi nhận test đã tồn tại chỉ vì tên
 
 1. Xác định hành vi và quyền; đọc quy tắc ở tài liệu 04–06. Nếu đổi API/schema, cập nhật thiết kế trước phần code phụ thuộc.
 2. Viết/chỉnh Zod contract, service và repository; đảm bảo owner và transaction.
-3. Frontend gọi API qua fetch wrapper có CSRF. Query/RHF chuyển ở M4, phải có Query key theo tài khoản và bộ lọc.
+3. Frontend gọi API qua fetch wrapper có CSRF. Query/RHF đã triển khai ở M4 với Query key theo tài khoản/bộ lọc và lỗi form theo trường; xem [14](14-M4-ROUTER-QUERY-VA-FORM.md).
 4. Hiển thị đủ loading, empty, error, success; lỗi submit giữ nội dung nhập, ngăn submit lặp khi đang xử lý.
 5. Viết test hành vi và các nhánh có rủi ro, chạy kiểm tra phù hợp.
 6. Đổi UI thì mở đúng trang desktop để kiểm tra, đối chiếu sáng/tối và modal. Không làm kiểm tra mobile trong phạm vi hiện tại.
@@ -85,7 +85,7 @@ flowchart TB
 | Xuất/nhập | JSON/CSV/ICS đúng; CSV formula; rollback import; không nhầm DB mẫu và DB thật |
 | Vận hành | Restart giữ dữ liệu, migration từ rỗng/nâng cấp, restore DB riêng, proxy HTTPS và CSRF |
 
-Hiện tại dùng node:test: 6 test client và 11 nhóm backend (app, planner, security, migration). Fixture tạo/migrate/xóa DB PostgreSQL tạm qua TEST_DATABASE_URL, tên DB nền bắt đầu uniplan_test và khác DB ứng dụng; role test cần CREATEDB. SQLite chỉ dùng ở seed/fixture chuyển dữ liệu. Chuyển sang Vitest phải giữ các assertion đang bảo vệ nghiệp vụ. Không đổi expected chỉ để test xanh khi chưa xác định đó là thay đổi hành vi chủ đích.
+Hiện tại dùng node:test: 19 test frontend (client, cache/routes, form resolver) và 11 nhóm backend (app, planner, security, migration). Fixture tạo/migrate/xóa DB PostgreSQL tạm qua TEST_DATABASE_URL, tên DB nền bắt đầu uniplan_test và khác DB ứng dụng; role test cần CREATEDB. SQLite chỉ dùng ở seed/fixture chuyển dữ liệu. Chuyển sang Vitest phải giữ các assertion đang bảo vệ nghiệp vụ. Không đổi expected chỉ để test xanh khi chưa xác định đó là thay đổi hành vi chủ đích.
 
 ## Desktop và review
 

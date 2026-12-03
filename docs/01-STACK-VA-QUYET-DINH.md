@@ -1,6 +1,6 @@
 # 01 — Stack và quyết định
 
-Trạng thái: **M1–M3 đã triển khai và kiểm chứng**. Web/API strict, Express/Zod/CSRF và PostgreSQL/Drizzle đã chạy. Các stack frontend M4/M5 và hạ tầng M6 trong bảng vẫn là đích. Xem [13](13-BACKEND-POSTGRESQL.md) và [tiến độ](10-TIEN-DO-VA-BAN-GIAO.md).
+Trạng thái: **M1–M4 đã triển khai và kiểm chứng**. Web/API strict, Express/Zod/CSRF và PostgreSQL/Drizzle đã chạy. Router/Query/RHF và resolver đã triển khai ở [14](14-M4-ROUTER-QUERY-VA-FORM.md); M5 và hạ tầng M6 trong bảng vẫn là đích. Xem [13](13-BACKEND-POSTGRESQL.md) và [tiến độ](10-TIEN-DO-VA-BAN-GIAO.md).
 
 ## Danh sách công nghệ
 
@@ -8,9 +8,9 @@ Trạng thái: **M1–M3 đã triển khai và kiểm chứng**. Web/API strict,
 | --- | --- | --- |
 | Giao diện | React + TypeScript `strict` | M1.2 đã chuyển toàn bộ frontend TS/TSX, bỏ allowJs |
 | Build | Vite + plugin React | Giữ Vite; chuyển cấu hình sang TypeScript |
-| Điều hướng | React Router, Declarative | Thay router hash tự viết; layout dùng Outlet |
-| Dữ liệu frontend | TanStack Query + fetch wrapper | Thay useResource và biến version tải lại toàn cục |
-| Form | React Hook Form + Zod + @hookform/resolvers | Quản lý trường, trạng thái submit và validation |
+| Điều hướng | React Router, Declarative | Đã dùng BrowserRouter, Routes/Outlet; chuyển tiếp link hash cũ |
+| Dữ liệu frontend | TanStack Query + fetch wrapper | Đã thay useResource/version bằng query key theo user/phạm vi và invalidation |
+| Form | React Hook Form + Zod + @hookform/resolvers | Đã dùng cho auth, editor, hồ sơ/mật khẩu và checklist |
 | Styling | Tailwind CSS qua plugin Vite | Chuyển dần CSS, giữ giao diện desktop và sáng/tối |
 | Icon | Lucide React | Thay icon tự viết theo từng màn hình |
 | Backend | Node.js + Express + TypeScript | Đã dùng Express; dev bằng tsx, build bằng tsc |

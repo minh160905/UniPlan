@@ -46,6 +46,6 @@ Thống kê theo khoảng ngày dùng ngày hoàn thành (UTC+7) cho deadline đ
 
 ## Kiểm thử
 
-npm.cmd test chạy 6 test client và 11 nhóm API/DB. npm.cmd run build kiểm strict và build; npm.cmd run test:build chạy 11 nhóm trên API biên dịch và HTTP smoke HTML/JS/CSS. Tests yêu cầu TEST_DATABASE_URL riêng, tên DB bắt đầu uniplan_test, role có CREATEDB; mỗi fixture tạo/xóa DB ngẫu nhiên. Không có fallback SQLite cho integration.
+npm.cmd test chạy 19 test frontend và 11 nhóm API/DB sau M4. npm.cmd run build kiểm strict và build; npm.cmd run test:build chạy 11 nhóm trên API biên dịch và HTTP smoke HTML/JS/CSS. Tests yêu cầu TEST_DATABASE_URL riêng, tên DB bắt đầu uniplan_test, role có CREATEDB; mỗi fixture tạo/xóa DB ngẫu nhiên. Không có fallback SQLite cho integration.
 
 Request body được kiểm bằng Zod, mặc định 96 KiB và import browser 1 MiB. Origin/CSRF bảo vệ thao tác ghi. Response lỗi giữ message, có code/fieldErrors khi phù hợp. /health chỉ kiểm HTTP, /ready kiểm truy vấn bảng students. Xem [hợp đồng API](../../docs/05-HOP-DONG-API.md) và [xác thực](../../docs/06-XAC-THUC-VA-QUYEN.md).

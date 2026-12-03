@@ -5,7 +5,7 @@
 ```text
 UniPlan/
 ├── apps/
-│   ├── web/             Vite; toàn bộ TS/TSX strict, CSS, fetch wrapper và tests
+│   ├── web/             Vite/TSX strict; Router, Query, RHF, Open Sans và tests
 │   └── api/             Express, module TS strict, db/schema.ts, drizzle và node:test
 ├── packages/
 │   └── contracts/       DTO/enum TypeScript và Zod schemas, build JS/declaration
@@ -18,6 +18,8 @@ UniPlan/
 ```
 
 Hiện có thêm `apps/api/scripts/{migrate,transfer}.ts`, `src/config.ts`, `src/sqlite-transfer.ts`, `scripts/local-postgres.mjs` và `.env.example`. Contracts exports trỏ bản build trong dist; predev/pretypecheck/pretest của hai app build contracts trước.
+
+M4 đã tách main/providers, app/router.tsx, app/session.tsx, app/Workspace.tsx, features/auth, features/profile và lib/query-cache/queries/forms/routes. Pages.tsx và Editors.tsx tiếp tục nhóm các màn hình học tập/editor dùng chung; không coi toàn bộ cây feature bên dưới đã tồn tại. Xem [cấu trúc M4](14-M4-ROUTER-QUERY-VA-FORM.md).
 
 ## Đích sau chuyển đổi — các feature/module chi tiết còn chưa tách
 

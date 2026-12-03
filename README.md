@@ -19,7 +19,7 @@
 
 Bắt đầu tại **[docs/README.md](docs/README.md)** để xem stack đã thống nhất, kiến trúc và các sơ đồ phối hợp, cấu trúc thư mục đích, dữ liệu/nghiệp vụ, hợp đồng API, xác thực, kế hoạch chuyển đổi và hướng dẫn tham gia dự án.
 
-**Đã hoàn thành M1–M3:** web/API TypeScript strict, Express + Zod + session/CSRF, PostgreSQL + Drizzle và chuyển dữ liệu demo có đối chiếu. Giao diện desktop/CSS được giữ làm chuẩn, không dùng shadcn/ui. Xem [hướng dẫn backend và PostgreSQL](docs/13-BACKEND-POSTGRESQL.md); Router/Query/RHF, Tailwind/Lucide và hạ tầng M6 là các bước tiếp theo.
+**Đã hoàn thành M1–M4:** web/API TypeScript strict, Express + Zod + session/CSRF, PostgreSQL + Drizzle và chuyển dữ liệu demo có đối chiếu. Giao diện desktop/CSS được giữ làm chuẩn, không dùng shadcn/ui. Xem [hướng dẫn backend và PostgreSQL](docs/13-BACKEND-POSTGRESQL.md); React Router, TanStack Query và React Hook Form/Zod resolver đã triển khai ở [M4](docs/14-M4-ROUTER-QUERY-VA-FORM.md). Tailwind/Lucide và hạ tầng M6 là các bước tiếp theo.
 
 ---
 

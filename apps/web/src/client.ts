@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import type { Semester, ReminderDays } from "@uniplan/contracts";
 import type { ApiOptions } from "./ui-types";
 import { csrfSchema } from "@uniplan/contracts";
@@ -6,6 +5,7 @@ import { csrfSchema } from "@uniplan/contracts";
 let sessionEpoch = 0;
 let csrf: string | null = null;
 let pendingCsrf: Promise<string> | null = null;
+export const sessionRevision = () => sessionEpoch;
 export function clearSessionToken() {
   sessionEpoch++;
   csrf = null;
@@ -73,6 +73,7 @@ export class RequestError extends Error {
   constructor(
     message: string,
     public readonly status: number,
+    public readonly fieldErrors: Record<string, string[]> = {},
   ) {
     super(message);
   }
@@ -106,6 +107,8 @@ export async function api<T = void>(
     if (error instanceof Error && error.name === "AbortError") throw error;
     throw new RequestError("Không kết nối được với máy chủ UniPlan.", 0);
   }
+  if (epoch !== sessionEpoch)
+    throw new DOMException("Session changed", "AbortError");
   if (response.status === 204) {
     if (path === "/auth/logout") clearSessionToken();
     return undefined as T;
@@ -115,6 +118,8 @@ export async function api<T = void>(
     ?.includes("application/json")
     ? await response.json()
     : null;
+  if (epoch !== sessionEpoch)
+    throw new DOMException("Session changed", "AbortError");
   if (!response.ok || json === null) {
     if (
       response.status === 401 &&
@@ -129,39 +134,21 @@ export async function api<T = void>(
         ? json.message
         : "Máy chủ UniPlan chưa sẵn sàng.",
       response.status,
+      isRecord(json) && isRecord(json.fieldErrors)
+        ? Object.fromEntries(
+            Object.entries(json.fieldErrors).filter(
+              (entry): entry is [string, string[]] =>
+                Array.isArray(entry[1]) &&
+                entry[1].every((item) => typeof item === "string"),
+            ),
+          )
+        : {},
     );
   }
   if (["/auth/register", "/auth/login", "/users/me/password"].includes(path))
     clearSessionToken();
   // Public DTO boundary; request schemas and CSRF responses use shared Zod schemas.
   return json as T;
-}
-
-export interface Resource<T> {
-  path: string | null;
-  data: T | null;
-  error: string;
-}
-export function useResource<T>(path: string | null, version = 0) {
-  const [state, setState] = useState<Resource<T>>({
-    path: null,
-    data: null,
-    error: "",
-  });
-  useEffect(() => {
-    if (!path) return;
-    const abort = new AbortController();
-    api<T>(path, { signal: abort.signal })
-      .then((data) => {
-        if (!abort.signal.aborted) setState({ path, data, error: "" });
-      })
-      .catch((error: unknown) => {
-        if (!abort.signal.aborted)
-          setState({ path, data: null, error: errorMessage(error) });
-      });
-    return () => abort.abort();
-  }, [path, version]);
-  return state.path === path ? state : { data: null, error: "" };
 }
 
 export const param = (
