@@ -78,7 +78,7 @@ export function createPlanner(db: Database) {
     ...args: SQLValue[]
   ): Promise<T> =>
     (await get<T>(sql, ...args)) ?? v.reject("Không tìm thấy bản ghi.", 404);
-  const semesterFields = `h.id, h.name, h.start_date AS start, h.end_date AS end, h.state,
+  const semesterFields = `h.id, h.version, h.name, h.start_date AS start, h.end_date AS end, h.state,
     (SELECT COUNT(*) FROM subjects s WHERE s.semester_id = h.id) AS "subjectCount",
     (SELECT COUNT(*) FROM deadlines d WHERE d.semester_id = h.id) AS "deadlineCount",
     (SELECT COUNT(*) FROM deadlines d WHERE d.semester_id = h.id AND d.completed_at IS NOT NULL) AS "completedCount"`;
@@ -95,7 +95,7 @@ export function createPlanner(db: Database) {
       v.id(id),
     );
   const subjectFields =
-    'id, semester_id AS "semesterId", name, code, lecturer, location, color, note';
+    'id, version, semester_id AS "semesterId", name, code, lecturer, location, color, note';
   const slots = async (sid: string) =>
     await all<ClassSlot>(
       "SELECT weekday, starts_at AS start, ends_at AS end, delivery, location FROM class_slots WHERE subject_id = ? ORDER BY weekday, starts_at",
@@ -131,7 +131,7 @@ export function createPlanner(db: Database) {
         .map(async (row) => ({ ...row, slots: await slots(row.id) })),
     );
   };
-  const deadlineFields = `d.id, d.semester_id AS "semesterId", d.subject_id AS "subjectId", d.title, d.description,
+  const deadlineFields = `d.id, d.version, d.semester_id AS "semesterId", d.subject_id AS "subjectId", d.title, d.description,
     d.type, d.due_at AS "dueAt", d.priority, d.progress, d.estimated_hours AS "estimatedHours", d.reminder_days AS "reminderDays",
     d.resource_url AS "resourceUrl", d.completed_at AS "completedAt", d.status, d.on_time AS "onTime",
     s.name AS "subjectName", s.color, s.code AS "subjectCode"`;
@@ -155,7 +155,7 @@ export function createPlanner(db: Database) {
     );
     return { ...enrichDeadline(row), checklist: await getChecklist(row.id) };
   };
-  const eventFields = `e.id, e.semester_id AS "semesterId", e.subject_id AS "subjectId", e.title, e.kind, e.location,
+  const eventFields = `e.id, e.version, e.semester_id AS "semesterId", e.subject_id AS "subjectId", e.title, e.kind, e.location,
     e.starts_at AS "startAt", e.ends_at AS "endAt", s.name AS "subjectName", s.color`;
   const eventSelect = `SELECT ${eventFields} FROM calendar_events e JOIN subjects s ON s.id = e.subject_id`;
   const enrichEvent = (row: EventRow) => ({
@@ -323,7 +323,7 @@ export function createPlanner(db: Database) {
         await run("DELETE FROM class_slots WHERE subject_id = ?", sid);
       } else {
         await run(
-          "INSERT INTO subjects VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "INSERT INTO subjects (id,student_id,semester_id,code,name,lecturer,location,color,note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
           sid,
           uid,
           term,

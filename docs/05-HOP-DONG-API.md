@@ -37,6 +37,10 @@ Tất cả đường dẫn bên dưới có tiền tố `/api`.
 
 CRUD tạo trả 201; đọc/sửa trả 200; xóa trả 204. PUT hiện có hành vi cập nhật từng trường tương tự PATCH; giữ tương thích khi port, chưa tự chuyển sang semantics thay thế toàn bộ.
 
+**Sau NV-02:** DTO học kỳ/môn/deadline/sự kiện có `version`. PATCH/PUT/DELETE bốn tài nguyên và status/checklist deadline bắt buộc header `X-Record-Version` bằng phiên bản đã xem; thiếu trả 428 VERSION_REQUIRED, sai định dạng 400 VERSION_INVALID, bản cũ 409 RECORD_CONFLICT và không ghi. POST tạo mới/duplicate không cần header. Chi tiết contract và UX giữ bản nháp ở [19](19-NV01-NV02-TOAN-VEN-VA-XUNG-DOT.md). Không lấy version mới để tự retry bản nháp cũ.
+
+**Sau NV-01:** import frontend cũ từ chối progress/checklist hoặc completedAt bất nhất, báo số thứ tự deadline và fieldErrors; toàn bộ thao tác rollback. Deadline 100% phải có thời điểm hoàn thành gốc. Không tự sửa dữ liệu hoặc dùng thời điểm nhập làm lịch sử hoàn thành.
+
 **Đã triển khai:** GET /auth/csrf và header X-CSRF-Token cho request ghi có phiên (trừ login/register và Google login dùng challenge nonce riêng). Client tự bootstrap token và xóa khi đổi phiên; xem [13](13-BACKEND-POSTGRESQL.md). Google login/linking, lỗi trùng email, cấu hình Client ID và sơ đồ ở [18](18-DANG-NHAP-GOOGLE-VA-API.md); chưa có Client ID thật nên tính năng mặc định tắt.
 
 ## Ví dụ request/response
@@ -117,6 +121,7 @@ Lỗi JSON giữ message; lỗi Zod trả thêm code và fieldErrors. Lỗi nghi
 | 409 | Trùng email/mã/tên/nguồn nhập hoặc xung đột; giữ form |
 | 413/415 | File/body quá lớn hoặc không đúng kiểu |
 | 429 | Bị giới hạn; giải thích cần thử lại sau |
+| 428 | Thiếu phiên bản khi sửa/xóa; client cần tải lại/cập nhật |
 | 500 | Lỗi nội bộ; thông báo chung, log phía server |
 
 Fetch wrapper phải kiểm response.ok, bỏ parse JSON cho 204, hỗ trợ AbortSignal và phân biệt network error. Tải export dùng response file, không đưa qua hàm chỉ nhận JSON. Không retry mutation tự động; query chỉ retry lỗi tạm thời có giới hạn, không retry 400/401/403/404.

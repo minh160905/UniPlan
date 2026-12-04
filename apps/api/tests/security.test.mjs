@@ -172,15 +172,17 @@ test("concurrent planning writes preserve one current semester and checklist pro
       }),
       a(`/deadlines/${task.id}/status`, "PATCH", { status: "completed" }),
     ]);
-    assert.ok(races.every((r) => r.status === 200));
+    assert.ok(races.some(r => r.status === 200));
+    assert.ok(races.every(r => [200, 409].includes(r.status)));
     const final = (await a("/deadlines/" + task.id)).body;
-    assert.equal(
+    if (final.checklist.length) assert.equal(
       final.progress,
       Math.round(
         (100 * final.checklist.filter((s) => s.done).length) /
           final.checklist.length,
       ),
     );
+    assert.equal(final.progress === 100, final.completedAt !== null);
   } finally {
     await app.close();
   }

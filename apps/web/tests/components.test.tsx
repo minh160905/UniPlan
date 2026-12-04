@@ -12,7 +12,7 @@ import { createQueryClient, resourceKey, sessionKey } from '../src/lib/query-cac
 import { clearSessionToken } from '../src/client';
 
 const profile: Profile = { id: 1, name: 'Người thử', email: 'component@example.test', program: '', theme: 'light', reminderDays: 3, notificationsEnabled: true };
-const term: Semester = { id: 1, name: 'Học kỳ thử', start: '2026-01-01', end: '2027-12-31', state: 'current', subjectCount: 1, deadlineCount: 1, completedCount: 0 };
+const term: Semester = { id: 1, version: 1, name: 'Học kỳ thử', start: '2026-01-01', end: '2027-12-31', state: 'current', subjectCount: 1, deadlineCount: 1, completedCount: 0 };
 const clients: ReturnType<typeof createQueryClient>[] = [];
 function host(element: ReactNode) {
   const client = createQueryClient(); clients.push(client);
@@ -58,7 +58,7 @@ test('record editor retains draft on server conflict, maps field errors and resu
   expect(Object.keys(payloads[1] as object)).toEqual(['name', 'start', 'end', 'state']);
 });
 
-const initial: DeadlineDetail = { id: 1, semesterId: 1, subjectId: 'web', title: 'Bài thử', description: '', type: 'project', dueAt: '2026-12-31T16:59:00Z', due: '2026-12-31T23:59', priority: 'medium', progress: 0, estimatedHours: 1, reminderDays: 3, resourceUrl: null, completedAt: null, status: 'pending', onTime: null, subjectName: 'Web', subjectCode: 'WEB', color: '#6366f1', score: 1, checklist: [{ text: 'Bước một', done: false }, { text: 'Bước hai', done: false }] };
+const initial: DeadlineDetail = { id: 1, version: 1, semesterId: 1, subjectId: 'web', title: 'Bài thử', description: '', type: 'project', dueAt: '2026-12-31T16:59:00Z', due: '2026-12-31T23:59', priority: 'medium', progress: 0, estimatedHours: 1, reminderDays: 3, resourceUrl: null, completedAt: null, status: 'pending', onTime: null, subjectName: 'Web', subjectCode: 'WEB', color: '#6366f1', score: 1, checklist: [{ text: 'Bước một', done: false }, { text: 'Bước hai', done: false }] };
 test('background detail refetch preserves dirty checklist and saving resets to server progress', async () => {
   const user = userEvent.setup(); let current = structuredClone(initial); let reads = 0;
   vi.stubGlobal('fetch', vi.fn(async (path: string, options?: RequestInit) => {

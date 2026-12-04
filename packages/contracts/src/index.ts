@@ -30,6 +30,7 @@ export interface AuthMethods { password: boolean; google: boolean }
 export type GoogleSignInConfig = { enabled: false } | { enabled: true; clientId: string; nonce: string };
 
 export interface Semester {
+  version: number;
   id: number;
   name: string;
   start: string;
@@ -49,6 +50,7 @@ export interface ClassSlot {
 }
 
 export interface Subject {
+  version: number;
   id: string;
   semesterId: number;
   name: string;
@@ -63,6 +65,7 @@ export interface Subject {
 export interface ChecklistItem { text: string; done: boolean }
 
 export interface Deadline {
+  version: number;
   id: number;
   semesterId: number;
   subjectId: string;
@@ -87,6 +90,7 @@ export interface Deadline {
 export interface DeadlineDetail extends Deadline { checklist: ChecklistItem[] }
 
 export interface CalendarEvent {
+  version: number;
   id: number;
   semesterId: number;
   subjectId: string;

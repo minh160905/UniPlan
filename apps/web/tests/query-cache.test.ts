@@ -9,7 +9,7 @@ import {
   sessionKey,
   performUserMutation,
 } from "../src/lib/query-cache.ts";
-import { clearSessionToken, sessionRevision } from "../src/client.ts";
+import { clearSessionToken, sessionRevision, RequestError } from "../src/client.ts";
 import { legacyDestination, safeReturnPath } from "../src/lib/routes.ts";
 
 test("query keys isolate accounts, semesters, filters and detail records, independent of parameter order", () => {
@@ -28,6 +28,27 @@ test("query keys isolate accounts, semesters, filters and detail records, indepe
     new Set(keys.map((key) => JSON.stringify(key))).size,
     keys.length,
   );
+});
+
+test('version conflicts keep the original error, transmit the draft version and refresh only the current user', async () => {
+  const client = createQueryClient();
+  client.setQueryData(sessionKey, { id: 1 });
+  client.setQueryData(resourceKey(2, '/deadlines/1'), { version: 1 });
+  let reads = 0;
+  const observer = new QueryObserver(client, { queryKey: resourceKey(1, '/deadlines/1'), queryFn: async () => ({ version: ++reads }) });
+  const unsubscribe = observer.subscribe(() => {});
+  try {
+    await observer.refetch(); const before = reads;
+    const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, options) => {
+      if (String(path).endsWith('/auth/csrf')) return Response.json({ token: 'a'.repeat(64) });
+      assert.equal((options?.headers as Record<string, string>)['X-Record-Version'], '1');
+      return Response.json({ code: 'RECORD_CONFLICT', message: 'Changed elsewhere' }, { status: 409 });
+    });
+    await assert.rejects(performUserMutation(client, 1, sessionRevision(), '/deadlines/1', { method: 'PATCH', version: 1, data: { title: 'Draft' } }), (error: unknown) => error instanceof RequestError && error.code === 'RECORD_CONFLICT');
+    assert.equal(reads, before + 1);
+    assert.equal(client.getQueryState(resourceKey(2, '/deadlines/1'))?.isInvalidated, false);
+    fetcher.mockRestore();
+  } finally { unsubscribe(); client.clear(); }
 });
 
 test("deadline writes invalidate its lists/detail, counts, statistics, calendar and reminders only for the actor", async () => {

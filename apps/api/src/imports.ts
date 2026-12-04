@@ -185,7 +185,28 @@ export async function importBrowser(
   uid: number,
   input: Record<string, unknown>,
 ) {
-  const tasks = v.records(input.deadlines, "Deadline cũ", 1000).map(v.object);
+  const tasks = v.records(input.deadlines, "Deadline cũ", 1000).map((value, index) => {
+    const row = v.object(value);
+    const due = v.dateTime(row.due);
+    const checklist = v.records(row.checklist ?? [], 'Checklist').map(value => {
+      const step = v.object(value);
+      return { text: v.string(step.text, 'Bước checklist', 180), done: v.boolean(step.done, 'Trạng thái checklist') };
+    });
+    const calculated = checklist.length ? Math.round(100 * checklist.filter(step => step.done).length / checklist.length) : 0;
+    const progress = v.number(row.progress ?? calculated, 'Tiến độ', 0, 100);
+    const fail = (field: string, message: string): never => {
+      const text = `Deadline số ${index + 1}: ${message}`;
+      throw new v.ApiError(400, text, 'LEGACY_IMPORT_INVALID', { [`deadlines.${index}.${field}`]: [message] });
+    };
+    if (checklist.length && progress !== calculated)
+      fail('progress', `tiến độ ${progress}% không khớp checklist (${calculated}%). Vui lòng sửa tệp trước khi nhập.`);
+    const completedAt = row.completedAt == null || row.completedAt === '' ? null : v.dateTime(row.completedAt);
+    if (progress === 100 && !completedAt)
+      fail('completedAt', 'deadline hoàn thành cần ngày hoàn thành gốc để giữ đúng lịch sử.');
+    if (progress !== 100 && completedAt)
+      fail('completedAt', 'deadline chưa hoàn thành không được có ngày hoàn thành.');
+    return Object.assign({}, row, { due, progress, checklist, completedAt });
+  });
   const courses = v.records(input.subjects, "Môn học cũ", 50).map(v.object);
   if (!tasks.length) v.reject("Không tìm thấy deadline trong bản cũ.");
   const dates = tasks
@@ -239,18 +260,8 @@ export async function importBrowser(
         estimatedHours: row.hours,
         reminderDays: row.reminder,
         resourceUrl: row.resourceUrl,
+        checklist: row.checklist,
       });
-      const steps = v.records(row.checklist ?? [], "Checklist");
-      for (const [index, value] of steps.entries()) {
-        const step = v.object(value);
-        await db.run(
-          "INSERT INTO checklist_items VALUES (?,?,?,?)",
-          item.id,
-          index + 1,
-          v.string(step.text, "Bước checklist", 180),
-          v.boolean(step.done, "Trạng thái checklist"),
-        );
-      }
       if (item.progress === 100 && row.completedAt)
         await db.run(
           "UPDATE deadlines SET completed_at=? WHERE id=?",
