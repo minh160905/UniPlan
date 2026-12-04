@@ -10,11 +10,17 @@ NV-01/NV-02 đã merge [PR #3](https://github.com/minh160905/UniPlan/pull/3), ma
 
 ## Bổ sung NV-03
 
+Đã merge [PR #4](https://github.com/minh160905/UniPlan/pull/4) vào main (`6dacc98`) theo yêu cầu chủ dự án. [CI nhánh](https://github.com/minh160905/UniPlan/actions/runs/47316598647) và [CI PR](https://github.com/minh160905/UniPlan/actions/runs/47316607988) đều xanh cả checks và docker trước merge.
+
 Nhánh `codex/json-snapshot-restore` bổ sung phục hồi JSON version 1 theo lựa chọn của chủ dự án: **nhập thêm vào cả tài khoản đã có dữ liệu**. Có xem trước số lượng, tên/kỳ current sẽ đổi, xác nhận, lịch sử nhập; tạo ID mới và giữ UTC/completedAt/checklist. Token xem trước gắn owner/nội dung/kế hoạch, hết hạn 10 phút; chặn nhập lặp và rollback toàn bộ khi lỗi. Không nhập profile/credentials/Google/session/settings. Migration 0003 chỉ thêm hai bảng preview/receipt. Hợp đồng, sơ đồ, giới hạn và cách test ở [20](20-NV03-PHUC-HOI-JSON.md).
 
 Build/typecheck toàn workspace và E2E đạt; 30 frontend, 32 API source + 32 dist và HTTP smoke đạt. Kiểm thử phát hiện và đã sửa lỗi chọn lại cùng tệp sau phục hồi; đã chạy lại typecheck web, 30 frontend và toàn bộ 18 E2E desktop, đều đạt. Docker build/migrate healthy; phục hồi JSON qua Caddy HTTP/HTTPS, chống trùng, Secure cookie, restart và backup/restore khớp 17 bảng/view đạt. Runtime audit 0 lỗ hổng. Backup trước migration khớp 15 bảng/view, dump giữ trong data/backups (gitignore). Đã trả Docker về HTTP localhost:8080. CI/PR của thay đổi mới theo GitHub; CI cũ không thay cho kiểm chứng NV-03.
 
 ## Trạng thái thực tế
+
+M7.4 thực hiện trên nhánh `codex/business-regression-coverage` từ main `6dacc98`: bổ sung 5 nhóm API và 6 E2E desktop cho nhắc việc, xóa dây chuyền và biên lịch/ICS. Tái hiện lỗi quyền khi dọn DB ở test-build: bỏ DROP FORCE không cần thiết, dispose idempotent và đóng pool trong finally; thêm 2 nhóm kiểm dọn DB/client còn hoạt động/nhiều pool. Tài liệu [21](21-M74-KIEM-THU-NGHIEP-VU.md) ghi quy tắc, cách chạy và giới hạn oracle ICS. Không có migration, dependency hay thay đổi hành vi sản phẩm trong mốc này.
+
+Local `npm.cmd run verify` sau sửa fixture đạt toàn bộ: build/typecheck các workspace và E2E, 30 frontend, 39 API source + 39 API dist, HTTP smoke HTML/JS/CSS và 24 E2E desktop. Teardown hoàn tất không cần tăng quyền test/app. CI/PR của nhánh mới theo GitHub; không dùng kết quả CI NV-03 thay cho M7.4.
 
 | Mốc | Kết quả |
 | --- | --- |
@@ -78,7 +84,7 @@ Trước M4, theo yêu cầu mới đã thống nhất font toàn ứng dụng s
 
 ## Giới hạn cần nhớ
 
-Bước tiếp theo hiện tại: chủ dự án thử giao diện NV-03 theo tài liệu 20, xem PR/CI rồi quyết định merge. Sau đó bổ sung kiểm thử nhắc việc/cascade/biên lịch theo M7.4 trong tài liệu 17; DB online/Vercel vẫn để sau khi nghiệp vụ ổn định.
+Bước tiếp theo hiện tại: hoàn tất kiểm chứng M7.4 theo tài liệu 21, rồi chốt danh sách chức năng phát hành với chủ dự án. DB online/Vercel vẫn để sau khi nghiệp vụ ổn định; chưa cần tạo dịch vụ ngoài trong mốc kiểm thử này.
 
 Database chuyển lần này là DB demo đang phục vụ trước đó, không phải mọi SQLite trên máy. Bản ghi mới sau cutover chỉ nằm trong PostgreSQL; không quay lại SQLite cũ để sửa lỗi. Đã có version chống form cũ ghi đè và phục hồi JSON bổ sung; mỗi graph snapshot nhập tối đa một lần/tài khoản, chưa có ghi đè/hoàn tác/import chọn lọc. Chưa có limiter chia sẻ nhiều replica hoặc phân trang API. Domain, proxy production và lịch lưu backup sẽ chốt khi có môi trường thật.
 

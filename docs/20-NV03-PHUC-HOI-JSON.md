@@ -2,6 +2,8 @@
 
 Cập nhật 2026-12-04, giờ Việt Nam. Nhánh `codex/json-snapshot-restore`, nền main đã merge NV-01/NV-02 ở `ebb7aa8`. Theo lựa chọn của chủ dự án, phục hồi **nhập thêm vào cả tài khoản đã có dữ liệu**, có xem trước và xác nhận. Không ghi đè hoặc tự gộp dữ liệu theo tên.
 
+Đã merge [PR #4](https://github.com/minh160905/UniPlan/pull/4) vào main tại `6dacc98`; CI checks/docker của cả nhánh và PR đều xanh trước merge. Chi tiết bàn giao ở [10](10-TIEN-DO-VA-BAN-GIAO.md).
+
 ## Hành vi sản phẩm
 
 Trong **Hồ sơ & cài đặt → Phục hồi từ JSON UniPlan**, chọn tệp tải bằng **Xuất dữ liệu → Tải JSON**, bấm **Xem trước phục hồi**, kiểm số lượng và tên/trạng thái học kỳ sau nhập, rồi **Xác nhận phục hồi**. Hủy hoặc chỉ xem trước không tạo dữ liệu học tập.

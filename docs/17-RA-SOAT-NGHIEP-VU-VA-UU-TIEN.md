@@ -2,7 +2,7 @@
 
 Cập nhật 2026-12-04, giờ Việt Nam. Đối chiếu code tại `main` / merge commit `2836f93` với README sản phẩm, tài liệu 04–06 và tests hiện có. Đây là kết quả rà soát, chưa triển khai các đề xuất bên dưới.
 
-**Cập nhật sau rà soát:** NV-01/NV-02 đã sửa và merge PR #3 (`ebb7aa8`); xem [19](19-NV01-NV02-TOAN-VEN-VA-XUNG-DOT.md). Google đã merge PR #2 và người dùng test local thành công. NV-03 được triển khai trên nhánh `codex/json-snapshot-restore`, chế độ thêm vào tài khoản đã có dữ liệu, preview/xác nhận/chống trùng; xem [20](20-NV03-PHUC-HOI-JSON.md) và trạng thái kiểm chứng ở [10](10-TIEN-DO-VA-BAN-GIAO.md). Các phát hiện bên dưới lưu baseline trước sửa.
+**Cập nhật sau rà soát:** NV-01/NV-02 đã sửa và merge PR #3 (`ebb7aa8`); xem [19](19-NV01-NV02-TOAN-VEN-VA-XUNG-DOT.md). Google đã merge PR #2 và người dùng test local thành công. NV-03 đã merge PR #4 (`6dacc98`), chế độ thêm vào tài khoản đã có dữ liệu, preview/xác nhận/chống trùng; xem [20](20-NV03-PHUC-HOI-JSON.md). M7.4 bổ sung kiểm thử nhắc việc, cascade và biên lịch/xuất trên nhánh `codex/business-regression-coverage`; xem [21](21-M74-KIEM-THU-NGHIEP-VU.md) và trạng thái kiểm chứng ở [10](10-TIEN-DO-VA-BAN-GIAO.md). Các phát hiện/bảng kiểm bên dưới lưu baseline trước sửa.
 
 ## Kết luận
 

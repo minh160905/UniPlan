@@ -14,13 +14,20 @@ export async function testDatabase() {
     throw Error("Test and application DB must differ");
   const admin = new pg.Pool({ connectionString: base });
   const name = "uniplan_test_" + randomUUID().replaceAll("-", "");
-  await admin.query(`CREATE DATABASE "${name}"`);
+  try { await admin.query(`CREATE DATABASE "${name}"`); }
+  catch (error) { await admin.end(); throw error; }
   parsed.pathname = "/" + name;
+  let disposal;
   return {
     url: parsed.href,
-    async dispose() {
-      await admin.query(`DROP DATABASE "${name}" WITH (FORCE)`);
-      await admin.end();
+    dispose() {
+      // Fixtures must close their pools first. FORCE unnecessarily requests backend
+      // termination privileges and can race a backend that is still exiting.
+      // Plain DROP waits for exiting backends and reports genuinely leaked sessions.
+      return disposal ??= (async () => {
+        try { await admin.query(`DROP DATABASE "${name}"`); }
+        finally { await admin.end(); }
+      })();
     },
   };
 }
