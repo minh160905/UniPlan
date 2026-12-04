@@ -6,7 +6,7 @@ UniPlan giúp sinh viên quản lý học kỳ, môn học, lịch học, deadli
 
 ## Trạng thái cần hiểu trước
 
-**M1–M5 đã hoàn thành; M6 đã triển khai và kiểm chứng local.** Web/API TypeScript strict, Express/Zod/CSRF, PostgreSQL/Drizzle, Router/Query/RHF, Tailwind/Lucide và Open Sans đã chạy. Vitest, Testing Library, Playwright desktop và Docker/Compose/Caddy đã kiểm chứng; workflow GitHub Actions đã có, trạng thái chạy CI xem [10](10-TIEN-DO-VA-BAN-GIAO.md). Xem [13](13-BACKEND-POSTGRESQL.md) cho DB local cũ, [15](15-M5-TAILWIND-VA-LUCIDE.md) cho UI và [16](16-M6-KIEM-THU-CI-VA-DOCKER.md) cho test/CI/Docker. Chưa đưa DB online hoặc deploy Vercel.
+**M1–M6 đã hoàn thành và kiểm chứng; CI xanh cả checks và docker.** Web/API TypeScript strict, Express/Zod/CSRF, PostgreSQL/Drizzle, Router/Query/RHF, Tailwind/Lucide và Open Sans đã chạy. Vitest, Testing Library, Playwright desktop và Docker/Compose/Caddy đã kiểm chứng; link run/commit CI xem [10](10-TIEN-DO-VA-BAN-GIAO.md). Xem [13](13-BACKEND-POSTGRESQL.md) cho DB local cũ, [15](15-M5-TAILWIND-VA-LUCIDE.md) cho UI và [16](16-M6-KIEM-THU-CI-VA-DOCKER.md) cho test/CI/Docker. Chưa đưa DB online hoặc deploy Vercel.
 
 Phạm vi kiểm tra giao diện của đợt chuyển đổi là **desktop**. Không mở rộng sang thiết kế hay kiểm thử mobile. Không sử dụng shadcn/ui. Không mang chức năng workspace/thành viên/phân quyền nhóm của TeamBoard sang UniPlan.
 

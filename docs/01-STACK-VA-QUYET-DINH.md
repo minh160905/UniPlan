@@ -1,6 +1,6 @@
 # 01 — Stack và quyết định
 
-Trạng thái: **M1–M5 hoàn thành; M6 đã kiểm chứng local**, trạng thái CI xem [tiến độ](10-TIEN-DO-VA-BAN-GIAO.md). Tailwind/Lucide ở [15](15-M5-TAILWIND-VA-LUCIDE.md); Vitest/Testing Library/Playwright/Compose/Caddy và CI ở [16](16-M6-KIEM-THU-CI-VA-DOCKER.md). Chưa deploy online.
+Trạng thái: **M1–M6 hoàn thành, kiểm chứng local và CI xanh**, bằng chứng xem [tiến độ](10-TIEN-DO-VA-BAN-GIAO.md). Tailwind/Lucide ở [15](15-M5-TAILWIND-VA-LUCIDE.md); Vitest/Testing Library/Playwright/Compose/Caddy và CI ở [16](16-M6-KIEM-THU-CI-VA-DOCKER.md). Chưa deploy online.
 
 ## Danh sách công nghệ
 

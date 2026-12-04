@@ -2,6 +2,8 @@
 
 Cập nhật 2026-12-04, giờ Việt Nam. M1–M4 và font đã commit/push ở phiên trước. M5–M6 thực hiện trên nhánh `codex/m5-m6-tailwind-tests-docker`.
 
+**M5–M6 hoàn thành và đã push nhánh riêng.** [GitHub Actions run 47288822583](https://github.com/minh160905/UniPlan/actions/runs/47288822583) xanh cả `checks` và `docker` trên commit code `17a40d1`. Commit tài liệu sau đó chỉ ghi nhận bằng chứng, không đổi code. Chưa merge main.
+
 ## Trạng thái thực tế
 
 | Mốc | Kết quả |
@@ -14,7 +16,7 @@ Cập nhật 2026-12-04, giờ Việt Nam. M1–M4 và font đã commit/push ở
 | M3 | Đã dùng PostgreSQL/pg/Drizzle, SQL migrations, service async, transfer có backup/đối chiếu |
 | M4 | Đã triển khai React Router, TanStack Query, React Hook Form/Zod resolver; URL/bộ lọc, cache theo tài khoản và form giữ bản nháp |
 | M5 | Đã chuyển Tailwind/Lucide, giữ Open Sans/bố cục demo desktop; 32 trạng thái đối chiếu không lệch thuộc tính/layout |
-| M6 | Đã có Vitest/Testing Library/Playwright, workflow CI và Docker/Compose/Caddy; kiểm chứng local đạt, chờ xác minh run GitHub Actions |
+| M6 | Vitest/Testing Library/Playwright, workflow CI và Docker/Compose/Caddy đã kiểm chứng local; GitHub Actions checks + docker đều xanh |
 
 Giữ phạm vi desktop, không dùng shadcn/ui và không mang phân quyền nhóm TeamBoard sang UniPlan. Readiness/graceful shutdown đã làm trong M2/M3, trước khi triển khai hạ tầng M6.
 
@@ -26,7 +28,7 @@ Giữ phạm vi desktop, không dùng shadcn/ui và không mang phân quyền nh
 - Docker Linux images build được, PostgreSQL → migrate → API → Caddy healthy. HTTP 8080 ghi dữ liệu, restart DB/API vẫn giữ session/deadline/checklist. Role app không có SUPERUSER/CREATEDB/CREATEROLE.
 - Dump custom format ra host, restore sang DB tên ngẫu nhiên dưới role app: count/hash nội dung 13 bảng/view gồm migration journal khớp; xóa DB phục hồi, giữ dump/report trong `data/`.
 - HTTPS local 8443 qua Caddy internal CA: cookie Secure/HttpOnly/SameSite, CSRF thiếu trả 403, đăng xuất/đăng nhập và deep link/asset/API 404 đúng. Đã trả cấu hình về HTTP cho người dùng test.
-- Workflow GitHub Actions có job ứng dụng (PG test riêng, Vitest/build/desktop E2E/audit) và job Docker (restart/restore/TLS). Chưa ghi nhận CI xanh cho tới khi có run thực tế thành công.
+- Workflow GitHub Actions có job ứng dụng (PG test riêng, Vitest/build/desktop E2E/audit) và job Docker (restart/restore/TLS). Run 47288822583 đã hoàn tất success cả hai job trên Ubuntu; bước E2E, test:build, docker:verify và docker:tls:verify đều success. Runtime audit local và CI: 0 lỗ hổng; 4 moderate của dependency dev Drizzle Kit vẫn giữ như trước, không force upgrade.
 - Hướng dẫn chi tiết: [15](15-M5-TAILWIND-VA-LUCIDE.md), [16](16-M6-KIEM-THU-CI-VA-DOCKER.md). Chưa có ESLint/Prettier, DB online/Vercel hay backup theo lịch ngoài máy.
 
 ## Bằng chứng M4
@@ -56,7 +58,7 @@ Chi tiết công nghệ, lệnh, giới hạn và báo cáo: **[13 — Backend v
 
 Trước M4, theo yêu cầu mới đã thống nhất font toàn ứng dụng sang **Open Sans**, thay Be Vietnam Pro và font riêng Georgia. Font WOFF2 được lưu trong repo, phục vụ cùng web và có giấy phép OFL; đây là thay đổi CSS chủ đích sau mốc M3. Giữ nguyên phân cấp cỡ chữ/độ đậm. Build web và kiểm tra font/tiếng Việt trên các trang desktop đạt; trình duyệt được trả về kích thước cửa sổ bình thường.
 
-1. Xác minh run CI xanh trên nhánh M5–M6; mở HTTP 8080 và test theo [16](16-M6-KIEM-THU-CI-VA-DOCKER.md).
+1. Người dùng mở HTTP 8080 và test theo [16](16-M6-KIEM-THU-CI-VA-DOCKER.md); xem diff nhánh M5–M6 trước khi merge main.
 2. Hoàn thiện nghiệp vụ còn thiếu theo ưu tiên sản phẩm, cập nhật contract/test cùng mỗi tính năng.
 3. Khi chức năng ổn định mới chuyển DB online và thiết kế deploy Vercel/API; chưa thực hiện ở đợt này.
 

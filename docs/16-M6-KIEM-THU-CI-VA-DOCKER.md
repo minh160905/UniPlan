@@ -1,6 +1,6 @@
 # 16 — M6: Kiểm thử, CI và Docker
 
-Cập nhật 2026-12-04, giờ Việt Nam. Test/Compose/Caddy đã triển khai và kiểm chứng local. Trạng thái chạy GitHub Actions được ghi riêng ở [10](10-TIEN-DO-VA-BAN-GIAO.md). Chưa triển khai DB online, domain hoặc Vercel.
+Cập nhật 2026-12-04, giờ Việt Nam. Test/Compose/Caddy đã kiểm chứng local và GitHub Actions đã xanh cả hai job trên Ubuntu. Link run và commit được ghi ở [10](10-TIEN-DO-VA-BAN-GIAO.md). Chưa triển khai DB online, domain hoặc Vercel.
 
 ## Các lớp kiểm thử
 

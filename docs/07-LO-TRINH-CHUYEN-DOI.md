@@ -1,6 +1,6 @@
 # 07 — Lộ trình chuyển đổi và dữ liệu
 
-Trạng thái: **M1–M5 hoàn thành; M6 đã triển khai và kiểm chứng local**. Xem [15](15-M5-TAILWIND-VA-LUCIDE.md) và [16](16-M6-KIEM-THU-CI-VA-DOCKER.md); điều kiện CI xanh theo dõi ở [10](10-TIEN-DO-VA-BAN-GIAO.md). Hướng tiếp theo đã thống nhất: ổn định CI/Docker → hoàn thiện nghiệp vụ → DB online/Vercel. Các mục production trong tài liệu này là thiết kế khi chưa có bằng chứng triển khai.
+Trạng thái: **M1–M6 hoàn thành, kiểm chứng local và CI xanh**. Xem [15](15-M5-TAILWIND-VA-LUCIDE.md), [16](16-M6-KIEM-THU-CI-VA-DOCKER.md) và bằng chứng run/commit ở [10](10-TIEN-DO-VA-BAN-GIAO.md). Hướng tiếp theo đã thống nhất: ổn định CI/Docker → hoàn thiện nghiệp vụ → DB online/Vercel. Các mục production trong tài liệu này là thiết kế khi chưa có bằng chứng triển khai.
 
 ```mermaid
 flowchart LR

@@ -19,7 +19,7 @@
 
 Bắt đầu tại **[docs/README.md](docs/README.md)** để xem stack đã thống nhất, kiến trúc và các sơ đồ phối hợp, cấu trúc thư mục đích, dữ liệu/nghiệp vụ, hợp đồng API, xác thực, kế hoạch chuyển đổi và hướng dẫn tham gia dự án.
 
-**M1–M5 hoàn thành; M6 đã kiểm chứng local:** web/API TypeScript strict, Express/Zod/session/CSRF, PostgreSQL/Drizzle, Router/Query/RHF, Tailwind/Lucide và Open Sans. Đã có Vitest, Testing Library, Playwright desktop và Docker/Compose/Caddy; workflow CI và trạng thái chạy xem [tiến độ](docs/10-TIEN-DO-VA-BAN-GIAO.md). Giữ giao diện desktop demo làm chuẩn, không dùng shadcn/ui. Xem [M5](docs/15-M5-TAILWIND-VA-LUCIDE.md) và [hướng dẫn test/CI/Docker](docs/16-M6-KIEM-THU-CI-VA-DOCKER.md). Chưa đưa DB online hoặc deploy Vercel.
+**M1–M6 hoàn thành, CI xanh:** web/API TypeScript strict, Express/Zod/session/CSRF, PostgreSQL/Drizzle, Router/Query/RHF, Tailwind/Lucide và Open Sans. Đã kiểm chứng Vitest, Testing Library, Playwright desktop và Docker/Compose/Caddy; link run/commit CI xem [tiến độ](docs/10-TIEN-DO-VA-BAN-GIAO.md). Giữ giao diện desktop demo làm chuẩn, không dùng shadcn/ui. Xem [M5](docs/15-M5-TAILWIND-VA-LUCIDE.md) và [hướng dẫn test/CI/Docker](docs/16-M6-KIEM-THU-CI-VA-DOCKER.md). Chưa đưa DB online hoặc deploy Vercel.
 
 Chạy nhanh Docker: `npm.cmd ci` → `npm.cmd run docker:init` → `npm.cmd run docker:up`, mở http://127.0.0.1:8080 và đăng ký tài khoản thử. Kiểm thử: `npm.cmd run docker:verify`. DB Docker độc lập với demo local 3101; `docker:down` giữ volume dữ liệu.
 
