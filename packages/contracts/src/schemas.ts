@@ -11,6 +11,10 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(128),
   remember: z.boolean().optional(),
 });
+export const googleLoginSchema = z.object({
+  credential: z.string().min(1).max(16000),
+  remember: z.boolean().optional(),
+});
 export const profileSchema = z.object({
   name: text(100).optional(),
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)).optional(),

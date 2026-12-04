@@ -16,6 +16,10 @@ Tất cả đường dẫn bên dưới có tiền tố `/api`.
 | Readiness | GET /ready | Public, thử truy vấn students; 200 hoặc 503 |
 | CSRF | GET /auth/csrf | Có phiên, 200 `{token}`, no-store |
 | Auth | POST /auth/register, /auth/login | Public, 201 / 200, đặt cookie |
+| Google config | GET /auth/google/config | Public, enabled/clientId/nonce khi được cấu hình; cookie challenge HttpOnly |
+| Google login | POST /auth/google | Public, JSON credential/remember; kiểm ID token + nonce, 200 Profile/cookie |
+| Auth methods | GET /users/me/auth-methods | Có phiên, 200 `{password,google}` |
+| Google link | POST /users/me/google | Có phiên + CSRF + Google challenge/token; 200 Profile |
 | Logout | POST /auth/logout | Thu hồi cookie hiện tại, 204 |
 | Profile | GET/PATCH/PUT /users/me | Có phiên, 200 |
 | Password | PUT /users/me/password | Có phiên, 200, thu hồi phiên cũ và tạo phiên mới |
@@ -33,7 +37,7 @@ Tất cả đường dẫn bên dưới có tiền tố `/api`.
 
 CRUD tạo trả 201; đọc/sửa trả 200; xóa trả 204. PUT hiện có hành vi cập nhật từng trường tương tự PATCH; giữ tương thích khi port, chưa tự chuyển sang semantics thay thế toàn bộ.
 
-**Đã triển khai:** GET /auth/csrf và header X-CSRF-Token cho request ghi có phiên (trừ login/register). Client tự bootstrap token và xóa khi đổi phiên; xem [13](13-BACKEND-POSTGRESQL.md).
+**Đã triển khai:** GET /auth/csrf và header X-CSRF-Token cho request ghi có phiên (trừ login/register và Google login dùng challenge nonce riêng). Client tự bootstrap token và xóa khi đổi phiên; xem [13](13-BACKEND-POSTGRESQL.md). Google login/linking, lỗi trùng email, cấu hình Client ID và sơ đồ ở [18](18-DANG-NHAP-GOOGLE-VA-API.md); chưa có Client ID thật nên tính năng mặc định tắt.
 
 ## Ví dụ request/response
 

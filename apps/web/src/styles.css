@@ -1545,4 +1545,11 @@
     font-size: 0.8rem;
     line-height: 1.5;
   }
+  .google-sign-in { display: grid; justify-items: center; gap: 8px; }
+  .google-sign-in p { font-size: 0.85rem; margin: 0; text-align: center; }
+  .google-sign-in .muted { color: var(--muted); }
+  .google-account { display: grid; gap: 12px; margin-top: 16px; }
+  .google-account p { margin: 0; }
+  .auth-divider { display: flex; align-items: center; gap: 12px; color: var(--muted); margin: 20px 0; font-size: 0.85rem; }
+  .auth-divider::before, .auth-divider::after { content: ''; height: 1px; flex: 1; background: var(--line); }
 }

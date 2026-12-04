@@ -100,6 +100,8 @@ export function createAuth(db: Database, secureCookie: boolean) {
   return {
     profile,
     session,
+    newSession,
+    throttle,
     async register(
       input: Record<string, unknown>,
       req: Request,
@@ -189,7 +191,7 @@ export function createAuth(db: Database, secureCookie: boolean) {
         "SELECT password_hash FROM credentials WHERE student_id=?",
         id,
       );
-      if (!old) v.reject("Vui lòng đăng nhập.", 401);
+      if (!old) v.reject("Tài khoản này dùng Google và chưa có mật khẩu UniPlan.", 409);
       const success = throttle(req, "password:" + id);
       const next = v.password(input.newPassword);
       if (

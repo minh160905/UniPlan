@@ -4,13 +4,13 @@ import { openDatabase, migrateDatabase } from '../../apps/api/dist/storage.js';
 import { testDatabase } from '../../apps/api/tests/database.mjs';
 
 // Each worker receives its own migrated PostgreSQL database, never the demo DB.
-export async function reviewServer() {
+export async function reviewServer(options = {}) {
   const target = await testDatabase();
   const database = openDatabase(target.url);
   let server;
   try {
     await migrateDatabase(database);
-    server = createApp({ database });
+    server = createApp({ database, ...options });
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     return {

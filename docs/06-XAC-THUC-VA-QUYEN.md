@@ -2,6 +2,8 @@
 
 ## Hiện tại sau M2/M3
 
+Bổ sung 2026-12-04: đã có code đăng nhập/liên kết Google với nonce chống replay, cấp cùng session UniPlan; mặc định tắt tới khi cấu hình Client ID. Tài khoản Google-only không có password_hash. Chi tiết API, chính sách không tự gộp email và test ở [18](18-DANG-NHAP-GOOGLE-VA-API.md).
+
 | Phần | Triển khai |
 | --- | --- |
 | Mật khẩu | scrypt, salt ngẫu nhiên, timingSafeEqual; giữ hash legacy đã test đăng nhập |

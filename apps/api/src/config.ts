@@ -13,6 +13,7 @@ export function config() {
       UNIPLAN_SECURE_COOKIE: z.enum(["0", "1"]).default("0"),
       APP_ORIGINS: z.string().default(""),
       TRUST_PROXY: z.enum(["false", "loopback"]).default("false"),
+      GOOGLE_CLIENT_ID: z.string().default("").refine(value => value === "" || /^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(value), "Google Web Client ID không hợp lệ"),
     })
     .parse(process.env);
 }

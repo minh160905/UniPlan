@@ -45,7 +45,7 @@ export const sessions = pgTable(
     token_hash: text().primaryKey(),
     student_id: integer()
       .notNull()
-      .references(() => credentials.student_id, { onDelete: "cascade" }),
+      .references(() => students.id, { onDelete: "cascade" }),
     expires_at: timestamp({ withTimezone: true, mode: "string" }).notNull(),
     csrf_token: text().notNull(),
   },
@@ -54,6 +54,16 @@ export const sessions = pgTable(
     index("sessions_by_expiry").on(t.expires_at),
   ],
 );
+export const googleIdentities = pgTable("google_identities", {
+  subject: text().primaryKey(),
+  student_id: integer().notNull().unique().references(() => students.id, { onDelete: "cascade" }),
+  email: text().notNull(),
+  created_at: timestamp({ withTimezone: true, mode: "string" }).notNull().defaultNow(),
+});
+export const googleChallenges = pgTable("google_challenges", {
+  nonce_hash: text().primaryKey(),
+  expires_at: timestamp({ withTimezone: true, mode: "string" }).notNull(),
+}, t => [index("google_challenges_by_expiry").on(t.expires_at)]);
 export const semesters = pgTable(
   "semesters",
   {

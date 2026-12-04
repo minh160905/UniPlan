@@ -11,17 +11,20 @@ import { authFormSchema, serverErrors } from "../../lib/forms";
 import type { AuthForm } from "../../lib/forms";
 import { clearPrivateCache, sessionKey } from "../../lib/query-cache";
 import { safeReturnPath } from "../../lib/routes";
+import { GoogleSignIn } from './GoogleSignIn';
 
 export function AuthScreen({ registering }: { registering: boolean }) {
   const navigate = useNavigate(),
     location = useLocation(),
     client = useQueryClient();
   const [visible, setVisible] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
   const {
     register,
     handleSubmit,
     setError,
     clearErrors,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<AuthForm>({
     resolver: zodResolver(authFormSchema(registering)),
@@ -40,16 +43,16 @@ export function AuthScreen({ registering }: { registering: boolean }) {
         data: values,
       }),
   });
+  const signedIn = async (user: Profile) => {
+    await clearPrivateCache(client);
+    client.setQueryData(sessionKey, user);
+    navigate(safeReturnPath(isRecord(location.state) ? location.state.from : null), { replace: true });
+  };
   const submit = handleSubmit(async (values) => {
     clearErrors("root");
     try {
       const user = await mutation.mutateAsync(values);
-      await clearPrivateCache(client);
-      client.setQueryData(sessionKey, user);
-      navigate(
-        safeReturnPath(isRecord(location.state) ? location.state.from : null),
-        { replace: true },
-      );
+      await signedIn(user);
     } catch (error) {
       serverErrors(error, setError);
     }
@@ -140,18 +143,20 @@ export function AuthScreen({ registering }: { registering: boolean }) {
               {errors.root.server.message}
             </p>
           )}
-          <button className="primary-btn auth-submit" disabled={isSubmitting}>
+          <button className="primary-btn auth-submit" disabled={isSubmitting || googleBusy}>
             {isSubmitting
               ? "Đang xử lý…"
               : registering
                 ? "Tạo tài khoản"
                 : "Đăng nhập"}
           </button>
+          <div className="auth-divider"><span>hoặc</span></div>
+          <GoogleSignIn onSuccess={signedIn} remember={watch('remember')} disabled={isSubmitting} onBusy={setGoogleBusy} />
           <div className="auth-switch">
             {registering ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
             <button
               type="button"
-              disabled={isSubmitting}
+              disabled={isSubmitting || googleBusy}
               onClick={() =>
                 navigate(registering ? "/login" : "/register", {
                   state: location.state,

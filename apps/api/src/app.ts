@@ -13,6 +13,7 @@ import { ZodError, type ZodType } from "zod";
 import {
   registerSchema,
   loginSchema,
+  googleLoginSchema,
   profileSchema,
   passwordSchema,
   semesterSchema,
@@ -24,6 +25,7 @@ import {
   legacySchema,
 } from "@uniplan/contracts";
 import { createAuth } from "./auth.js";
+import { createGoogleAuth, type GoogleVerifier } from "./google-auth.js";
 import { createPlanner } from "./planner.js";
 import { importBrowser, importDemo } from "./imports.js";
 import { exportData, markReminders, reminders, statistics } from "./reports.js";
@@ -36,6 +38,8 @@ interface Options {
   secureCookie?: boolean;
   origins?: string[];
   trustProxy?: false | "loopback";
+  googleClientId?: string;
+  googleVerifier?: GoogleVerifier;
 }
 interface Context {
   uid: number;
@@ -54,17 +58,21 @@ export function createApp({
   secureCookie = false,
   origins = [],
   trustProxy = false,
+  googleClientId = '',
+  googleVerifier,
 }: Options) {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", trustProxy);
   const auth = createAuth(db, secureCookie),
     planner = createPlanner(db);
+  const google = createGoogleAuth(db, auth, { clientId: googleClientId, secureCookie, verify: googleVerifier });
   app.use((req, res, next) => {
     res.set({
       "X-Content-Type-Options": "nosniff",
       "X-Frame-Options": "DENY",
-      "Referrer-Policy": "same-origin",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
     });
     next();
   });
@@ -100,7 +108,7 @@ export function createApp({
       if (
         session &&
         !["GET", "HEAD"].includes(req.method) &&
-        !["/auth/login", "/auth/register"].includes(path)
+        !["/auth/login", "/auth/register", "/auth/google"].includes(path)
       ) {
         const supplied = req.headers["x-csrf-token"];
         const actual = session.csrf_token;
@@ -209,6 +217,10 @@ export function createApp({
     ({ input, req, res }) => auth.login(input, req, res),
     { publicRoute: true, body: loginSchema },
   );
+  route('get', '/auth/google/config', ({ req, res }) => google.configuration(req, res), { publicRoute: true });
+  route('post', '/auth/google', ({ input, req, res }) => google.authenticate(input, req, res), { publicRoute: true, body: googleLoginSchema });
+  route('get', '/users/me/auth-methods', ({ uid }) => google.methods(uid));
+  route('post', '/users/me/google', ({ uid, input, req, res }) => google.authenticate(input, req, res, uid), { body: googleLoginSchema });
   route("post", "/auth/logout", ({ req, res }) => auth.logout(req, res), {
     publicRoute: true,
     status: 204,

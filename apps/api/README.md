@@ -25,6 +25,7 @@ Các đường dẫn dưới đây có tiền tố `/api`. Yêu cầu ghi có d�
 | Khởi động | `GET /health`, `GET /ready` |
 | CSRF | `GET /auth/csrf` → token; request ghi có phiên gửi X-CSRF-Token |
 | Tài khoản | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout` |
+| Google | `GET /auth/google/config`, `POST /auth/google`, `GET /users/me/auth-methods`, `POST /users/me/google` |
 | Hồ sơ | `GET/PATCH /users/me`, `PUT /users/me/password` |
 | Học kỳ | `GET/POST /semesters`, `GET/PATCH/DELETE /semesters/:id` |
 | Môn học và lịch tuần | `GET/POST /subjects`, `GET/PATCH/DELETE /subjects/:id`. Gửi lịch trong mảng `slots` |
@@ -46,6 +47,8 @@ Thống kê theo khoảng ngày dùng ngày hoàn thành (UTC+7) cho deadline đ
 
 ## Kiểm thử
 
-npm.cmd test chạy 19 test frontend và 11 nhóm API/DB sau M4. npm.cmd run build kiểm strict và build; npm.cmd run test:build chạy 11 nhóm trên API biên dịch và HTTP smoke HTML/JS/CSS. Tests yêu cầu TEST_DATABASE_URL riêng, tên DB bắt đầu uniplan_test, role có CREATEDB; mỗi fixture tạo/xóa DB ngẫu nhiên. Không có fallback SQLite cho integration.
+npm.cmd test hiện chạy 26 test frontend và 18 nhóm API/DB sau bổ sung Google. npm.cmd run build kiểm strict và build; npm.cmd run test:build chạy 18 nhóm trên API biên dịch và HTTP smoke HTML/JS/CSS. Tests yêu cầu TEST_DATABASE_URL riêng, tên DB bắt đầu uniplan_test, role có CREATEDB; mỗi fixture tạo/xóa DB ngẫu nhiên. Không có fallback SQLite cho integration.
+
+Google sign-in dùng GOOGLE_CLIENT_ID, mặc định tắt khi chưa cấu hình. Luồng popup GIS không cần Client Secret; backend kiểm token/nonce và tạo cùng cookie session UniPlan. Cấu hình, linking và API ở [18](../../docs/18-DANG-NHAP-GOOGLE-VA-API.md).
 
 Request body được kiểm bằng Zod, mặc định 96 KiB và import browser 1 MiB. Origin/CSRF bảo vệ thao tác ghi. Response lỗi giữ message, có code/fieldErrors khi phù hợp. /health chỉ kiểm HTTP, /ready kiểm truy vấn bảng students. Xem [hợp đồng API](../../docs/05-HOP-DONG-API.md) và [xác thực](../../docs/06-XAC-THUC-VA-QUYEN.md).

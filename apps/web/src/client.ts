@@ -88,7 +88,7 @@ export async function api<T = void>(
     data === undefined ? {} : { "Content-Type": "application/json" };
   if (
     !["GET", "HEAD"].includes(method) &&
-    !["/auth/register", "/auth/login"].includes(path)
+    !["/auth/register", "/auth/login", "/auth/google"].includes(path)
   ) {
     headers["X-CSRF-Token"] = await csrfToken(signal);
     if (epoch !== sessionEpoch)
@@ -145,7 +145,7 @@ export async function api<T = void>(
         : {},
     );
   }
-  if (["/auth/register", "/auth/login", "/users/me/password"].includes(path))
+  if (["/auth/register", "/auth/login", "/auth/google", "/users/me/password"].includes(path))
     clearSessionToken();
   // Public DTO boundary; request schemas and CSRF responses use shared Zod schemas.
   return json as T;

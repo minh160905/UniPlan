@@ -30,6 +30,8 @@ Phạm vi kiểm tra giao diện của đợt chuyển đổi là **desktop**. K
 | [14 — M4: Router, Query và form](14-M4-ROUTER-QUERY-VA-FORM.md) | URL, cache theo tài khoản, form và cách test M4? |
 | [15 — M5: Tailwind và Lucide](15-M5-TAILWIND-VA-LUCIDE.md) | Cách viết CSS/icon và bằng chứng giữ giao diện desktop? |
 | [16 — M6: Kiểm thử, CI và Docker](16-M6-KIEM-THU-CI-VA-DOCKER.md) | Chạy test/Compose, thử HTTPS, restart và backup/restore ra sao? |
+| [17 — Rà soát nghiệp vụ và ưu tiên](17-RA-SOAT-NGHIEP-VU-VA-UU-TIEN.md) | Chức năng nào đã có, vấn đề nào đã tái hiện và nên hoàn thiện gì tiếp? |
+| [18 — Đăng nhập Google và API](18-DANG-NHAP-GOOGLE-VA-API.md) | Cấu hình Client ID, đăng nhập/liên kết Google, nonce/session và migration ra sao? |
 
 Người làm frontend ưu tiên 01–03, 05, 08. Người làm backend/database đọc thêm 04, 06, 07, 09. Mọi thành viên đọc 10 trước khi bắt đầu công việc.
 
