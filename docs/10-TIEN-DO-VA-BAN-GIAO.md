@@ -56,6 +56,10 @@ Chi tiết công nghệ, lệnh, giới hạn và báo cáo: **[13 — Backend v
 
 ## Bước tiếp theo
 
+Theo yêu cầu bổ sung sau rà soát, nhánh `codex/google-sign-in` đã có Google Identity Services, xác minh ID token/nonce phía backend, tạo tài khoản Google-only và liên kết chủ động cho tài khoản local. Tài liệu API/cấu hình ở [18](18-DANG-NHAP-GOOGLE-VA-API.md). Local verify đạt 26 frontend, 18 API source + 18 dist, 10 E2E desktop; migration nâng cấp từ 0000 giữ credential/session đã có. Docker build/healthy, backup trước migration và verify sau migration đạt, phục hồi khớp 15 bảng/view; runtime audit 0. **Đã cấu hình Client ID local/Docker và chủ dự án xác nhận đăng nhập Google thật thành công trên localhost sau khi sửa origin**. Người dùng đã xác nhận thử tạo dữ liệu, đăng xuất/đăng nhập Google lại ổn trên localhost. Xác nhận live này tách biệt với provider giả lập trong test; chưa nghiệm thu domain online. Bản Google được bàn giao trên nhánh riêng; trạng thái commit/CI/PR được ghi ở mục bàn giao Google khi có kết quả thực tế. CI xanh của M5–M6 không thay cho CI của thay đổi Google. Các phát hiện NV-01/NV-02/NV-03 ở tài liệu 17 chưa được sửa trong mốc Google.
+
+Đã rà soát nghiệp vụ trên main sau merge M5–M6 (2026-12-04): [17 — Rà soát và ưu tiên](17-RA-SOAT-NGHIEP-VU-VA-UU-TIEN.md). Đã tái hiện lệch checklist/progress khi import legacy và ghi đè trạng thái từ form cũ; JSON export hiện chưa có luồng import trở lại. Đây là kết quả rà, chưa triển khai M7.
+
 Trước M4, theo yêu cầu mới đã thống nhất font toàn ứng dụng sang **Open Sans**, thay Be Vietnam Pro và font riêng Georgia. Font WOFF2 được lưu trong repo, phục vụ cùng web và có giấy phép OFL; đây là thay đổi CSS chủ đích sau mốc M3. Giữ nguyên phân cấp cỡ chữ/độ đậm. Build web và kiểm tra font/tiếng Việt trên các trang desktop đạt; trình duyệt được trả về kích thước cửa sổ bình thường.
 
 1. Người dùng mở HTTP 8080 và test theo [16](16-M6-KIEM-THU-CI-VA-DOCKER.md); xem diff nhánh M5–M6 trước khi merge main.

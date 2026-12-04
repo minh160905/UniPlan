@@ -26,6 +26,8 @@ export interface Profile {
   notificationsEnabled: boolean;
 }
 export type ProfilePatch = Partial<Omit<Profile, 'id'>>;
+export interface AuthMethods { password: boolean; google: boolean }
+export type GoogleSignInConfig = { enabled: false } | { enabled: true; clientId: string; nonce: string };
 
 export interface Semester {
   id: number;

@@ -2,7 +2,8 @@ encode zstd gzip
 header {
   X-Content-Type-Options nosniff
   X-Frame-Options DENY
-  Referrer-Policy same-origin
+  Referrer-Policy strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy same-origin-allow-popups
 }
 handle /api/* {
   reverse_proxy api:3000

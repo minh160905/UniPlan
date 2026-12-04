@@ -9,6 +9,7 @@ const server = createApp({
   secureCookie: env.UNIPLAN_SECURE_COOKIE === "1",
   origins: env.APP_ORIGINS.split(",").filter(Boolean),
   trustProxy: env.TRUST_PROXY === "loopback" ? "loopback" : false,
+  googleClientId: env.GOOGLE_CLIENT_ID,
 });
 server.listen(env.UNIPLAN_PORT, env.UNIPLAN_HOST, () =>
   console.log(

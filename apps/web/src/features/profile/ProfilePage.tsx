@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ChangeEvent } from "react";
 import type {
   ImportSource,
+  AuthMethods,
   LegacySnapshot,
   Profile,
   ProfilePatch,
@@ -12,6 +13,7 @@ import { Heading } from "../../Pages";
 import { errorMessage, isRecord, reminderDays } from "../../client";
 import { useApiQuery } from "../../lib/queries";
 import demo from "../../../../../database/demo.json";
+import { GoogleSignIn } from '../auth/GoogleSignIn';
 const initials = (name: string) =>
   name
     .trim()
@@ -50,6 +52,7 @@ export function ProfilePage({
   onError: (message: string) => void;
 }) {
   const imports = useApiQuery<ImportSource[]>("/imports");
+  const methods = useApiQuery<AuthMethods>('/users/me/auth-methods');
   const [busy, setBusy] = useState(false);
   const [snapshot, setSnapshot] = useState<LegacySnapshot | null>(
     browserSnapshot,
@@ -103,9 +106,15 @@ export function ProfilePage({
           <button className="secondary-btn" onClick={() => onEdit("profile")}>
             Chỉnh sửa hồ sơ
           </button>
-          <button className="secondary-btn" onClick={() => onEdit("password")}>
+          {methods.data?.password && <button className="secondary-btn" onClick={() => onEdit("password")}>
             Đổi mật khẩu
-          </button>
+          </button>}
+          {methods.data && <div className="google-account">
+            <p>{methods.data.google ? 'Đã liên kết tài khoản Google' : 'Liên kết Google để đăng nhập nhanh hơn.'}</p>
+            {!methods.data.google && <GoogleSignIn linking onSuccess={async () => { await methods.refetch(); }} />}
+            {!methods.data.password && <p>Bạn đang đăng nhập bằng Google.</p>}
+          </div>}
+          {methods.error && <p className="form-error" role="alert">{methods.error}</p>}
         </section>
         <div className="settings-stack">
           <section className="panel data-panel">

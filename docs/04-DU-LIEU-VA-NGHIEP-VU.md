@@ -6,7 +6,8 @@ ERD dưới đây phản ánh mô hình đã chuyển sang PostgreSQL. Nguồn s
 erDiagram
   STUDENTS ||--o{ SEMESTERS : owns
   STUDENTS ||--o| CREDENTIALS : authenticates
-  CREDENTIALS ||--o{ SESSIONS : has
+  STUDENTS ||--o{ SESSIONS : has
+  STUDENTS ||--o| GOOGLE_IDENTITIES : links
   SEMESTERS ||--o{ SUBJECTS : contains
   SUBJECTS ||--o{ CLASS_SLOTS : schedules
   SUBJECTS ||--o{ DEADLINES : assigns
@@ -52,6 +53,8 @@ erDiagram
 ```
 
 Một số bảng có quan hệ trực tiếp với student qua khóa ngoại ghép dù sơ đồ chỉ vẽ đường cha/con để dễ đọc. Bản ghi mẫu SQLite có thể chưa có credentials; tài khoản được đăng ký qua API có credentials.
+
+Sau bổ sung Google, chỉ đăng ký bằng mật khẩu mới có credentials; Google-only có google_identities và session tham chiếu trực tiếp students. google_challenges lưu hash nonce tạm, không phải dữ liệu học tập. Migration/luồng liên kết ở [18](18-DANG-NHAP-GOOGLE-VA-API.md).
 
 ## Ràng buộc phải bảo toàn
 

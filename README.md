@@ -23,6 +23,8 @@ Bắt đầu tại **[docs/README.md](docs/README.md)** để xem stack đã th�
 
 Chạy nhanh Docker: `npm.cmd ci` → `npm.cmd run docker:init` → `npm.cmd run docker:up`, mở http://127.0.0.1:8080 và đăng ký tài khoản thử. Kiểm thử: `npm.cmd run docker:verify`. DB Docker độc lập với demo local 3101; `docker:down` giữ volume dữ liệu.
 
+Đã bổ sung code **đăng nhập và liên kết Google**, dùng chung phiên UniPlan; cần chủ dự án tạo/cấu hình Google Web Client ID để bật đăng nhập thật. Hướng dẫn cơ chế API, migration và Google Cloud ở [tài liệu 18](docs/18-DANG-NHAP-GOOGLE-VA-API.md).
+
 ---
 
 ## 📖 1. Giới Thiệu Sản Phẩm
