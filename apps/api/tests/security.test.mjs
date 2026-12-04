@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { start } from "./http.mjs";
 import { localDay, shiftDay } from "./runtime.mjs";
 const account = {

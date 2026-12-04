@@ -1,6 +1,6 @@
 # 13 — Backend TypeScript, Express/Zod và PostgreSQL/Drizzle
 
-> Bổ sung 2026-12-03: M4 đã chuyển Router/Query/RHF ở frontend, xem [14](14-M4-ROUTER-QUERY-VA-FORM.md). Cấu hình PostgreSQL và các lệnh backend dưới đây vẫn dùng được; số test frontend hiện tại là 19. Phần bằng chứng và CSS hash trong tài liệu này lưu kết quả lúc hoàn thành M3.
+> Bổ sung 2026-12-04: M4 Router/Query/RHF ở [14](14-M4-ROUTER-QUERY-VA-FORM.md), M5 Tailwind/Lucide ở [15](15-M5-TAILWIND-VA-LUCIDE.md), M6 Vitest/Playwright/CI/Docker ở [16](16-M6-KIEM-THU-CI-VA-DOCKER.md) đã triển khai. Cấu hình PG/lệnh local dưới đây vẫn dùng được. Các số test, CSS hash và mục chưa làm bên dưới lưu kết quả lịch sử lúc hoàn thành M3; trạng thái mới nhất xem [10](10-TIEN-DO-VA-BAN-GIAO.md).
 
 Cập nhật 2026-12-01. M1.3, M2 và M3 đã triển khai. Giao diện desktop, CSS, URL hash và nghiệp vụ demo được giữ làm chuẩn. Router/Query/RHF, Tailwind/Lucide và hạ tầng M6 vẫn là các mốc tiếp theo.
 

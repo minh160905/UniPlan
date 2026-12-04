@@ -79,7 +79,7 @@ export function Heading({
         <h2>{title}</h2>
         {text && <p>{text}</p>}
       </div>
-      <div className="record-actions">{children}</div>
+      <div className="record-actions flex items-center gap-2 flex-wrap">{children}</div>
     </div>
   );
 }
@@ -610,7 +610,7 @@ export function SubjectPage({
                 </li>
               ))}
             </ul>
-            <div className="record-actions">
+            <div className="record-actions flex items-center gap-2 flex-wrap">
               <button
                 className="secondary-btn"
                 onClick={() => onAdd("subjects", course)}
@@ -682,7 +682,7 @@ export function SemesterPage({
                   {term.completedCount}/{term.deadlineCount} deadline
                 </strong>
               </div>
-              <div className="record-actions">
+              <div className="record-actions flex items-center gap-2 flex-wrap">
                 <button
                   className="secondary-btn"
                   onClick={() => onPick(term.id)}
@@ -811,7 +811,7 @@ export function CalendarPage({
         </button>
       </Heading>
       <div className="calendar-controls">
-        <div className="record-actions">
+        <div className="record-actions flex items-center gap-2 flex-wrap">
           <button
             className="secondary-btn"
             onClick={() => changePeriod(-1)}
@@ -921,7 +921,7 @@ export function CalendarPage({
           <p>Kết thúc {formatDateTime(selected.end)}</p>
           {selected.location && <p>{selected.location}</p>}
           {selected.category === "event" && (
-            <div className="record-actions">
+            <div className="record-actions flex items-center gap-2 flex-wrap">
               <button
                 className="secondary-btn"
                 onClick={() => {
@@ -1063,7 +1063,7 @@ function DeadlineBody({
         Hạn nộp {formatDateTime(item.due)} · Ưu tiên{" "}
         {labels.priority[item.priority]} · {item.estimatedHours} giờ dự kiến
       </p>
-      {item.description && <p className="preserve-lines">{item.description}</p>}
+      {item.description && <p className="preserve-lines whitespace-pre-wrap">{item.description}</p>}
       {item.resourceUrl && (
         <p>
           <a href={item.resourceUrl} target="_blank" rel="noreferrer">
@@ -1071,7 +1071,7 @@ function DeadlineBody({
           </a>
         </p>
       )}
-      <div className="record-actions">
+      <div className="record-actions flex items-center gap-2 flex-wrap">
         <strong>Tiến độ {item.progress}%</strong>
         <Meter value={item.progress} color={item.color} />
       </div>
@@ -1142,7 +1142,7 @@ function DeadlineBody({
           {errors.root.server.message}
         </p>
       )}
-      <div className="record-actions">
+      <div className="record-actions flex items-center gap-2 flex-wrap">
         <button
           className="primary-btn"
           disabled={busy}

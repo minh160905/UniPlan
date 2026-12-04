@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.tools.json",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
-    "test": "node --import tsx --test tests/*.test.mjs",
+    "test": "vitest run --config vitest.config.ts",
     "test:build": "node --import tsx scripts/test-build.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",

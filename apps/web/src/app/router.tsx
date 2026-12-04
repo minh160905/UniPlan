@@ -26,10 +26,10 @@ function SessionBoundary({
   const session = useSession();
   const location = useLocation();
   if (session.isPending)
-    return <div className="startup-state">Đang tải UniPlan…</div>;
+    return <div className="startup-state min-h-screen grid place-content-center justify-items-center p-4 text-center">Đang tải UniPlan…</div>;
   if (session.isError)
     return (
-      <div className="startup-state">
+      <div className="startup-state min-h-screen grid place-content-center justify-items-center p-4 text-center">
         <p role="alert">{errorMessage(session.error)}</p>
         <button className="primary-btn" onClick={() => session.refetch()}>
           Thử lại
@@ -94,7 +94,7 @@ export function AppRouter() {
       ? (candidate as unknown as Location)
       : null;
   return (
-    <Suspense fallback={<div className="startup-state">Đang tải UniPlan…</div>}><Routes location={background ?? location}>
+    <Suspense fallback={<div className="startup-state min-h-screen grid place-content-center justify-items-center p-4 text-center">Đang tải UniPlan…</div>}><Routes location={background ?? location}>
       <Route path="/login" element={<SessionBoundary publicRoute />} />
       <Route
         path="/register"

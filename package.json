@@ -29,9 +29,23 @@
     "db:local": "node scripts/local-postgres.mjs",
     "db:generate": "npm run db:generate --workspace=@uniplan/api",
     "db:migrate": "npm run db:migrate --workspace=@uniplan/api",
-    "db:transfer": "npm run db:transfer --workspace=@uniplan/api --"
+    "db:transfer": "npm run db:transfer --workspace=@uniplan/api --",
+    "test:e2e": "node --import tsx node_modules/@playwright/test/cli.js test",
+    "test:e2e:install": "playwright install chromium",
+    "typecheck:e2e": "tsc -p tsconfig.e2e.json",
+    "verify": "npm run build && npm run typecheck:e2e && npm test && npm run test:build && npm run test:e2e",
+    "docker:init": "node scripts/docker-init.mjs",
+    "docker:up": "docker compose --env-file .env.docker.local up -d --build --wait",
+    "docker:down": "docker compose --env-file .env.docker.local down",
+    "docker:verify": "node scripts/docker-check.mjs verify",
+    "docker:backup": "node scripts/docker-check.mjs backup",
+    "docker:tls:up": "docker compose --env-file .env.docker.local -f compose.yaml -f compose.https.yaml up -d --wait",
+    "docker:tls:verify": "node scripts/docker-check.mjs tls"
   },
   "devDependencies": {
-    "typescript": "7.0.2"
+    "@playwright/test": "1.65.2",
+    "jsdom": "29.1.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   }
 }

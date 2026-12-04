@@ -1,12 +1,12 @@
 # Tài liệu kỹ thuật UniPlan
 
-Cập nhật: **2026-12-03**, giờ Việt Nam.
+Cập nhật: **2026-12-04**, giờ Việt Nam.
 
 UniPlan giúp sinh viên quản lý học kỳ, môn học, lịch học, deadline, checklist và tiến độ. Tài liệu này là điểm bắt đầu cho thành viên mới và kế hoạch chuyển ứng dụng hiện tại sang stack đã thống nhất.
 
 ## Trạng thái cần hiểu trước
 
-**Đã hoàn thành M1–M4.** Web/API đều TypeScript strict. Backend đã chạy Express/Zod/CSRF và PostgreSQL/Drizzle, có scripts migration/chuyển dữ liệu. Đã chuyển 527 bản ghi của DB demo đang chạy, giữ credential và buộc đăng nhập lại. Xem [13 — Backend và PostgreSQL](13-BACKEND-POSTGRESQL.md) để chạy đúng cấu hình mới. M4 đã dùng React Router, TanStack Query, React Hook Form/Zod resolver; xem [14](14-M4-ROUTER-QUERY-VA-FORM.md). Tailwind/Lucide và hạ tầng M6 vẫn chưa triển khai.
+**M1–M6 đã hoàn thành và kiểm chứng; CI xanh cả checks và docker.** Web/API TypeScript strict, Express/Zod/CSRF, PostgreSQL/Drizzle, Router/Query/RHF, Tailwind/Lucide và Open Sans đã chạy. Vitest, Testing Library, Playwright desktop và Docker/Compose/Caddy đã kiểm chứng; link run/commit CI xem [10](10-TIEN-DO-VA-BAN-GIAO.md). Xem [13](13-BACKEND-POSTGRESQL.md) cho DB local cũ, [15](15-M5-TAILWIND-VA-LUCIDE.md) cho UI và [16](16-M6-KIEM-THU-CI-VA-DOCKER.md) cho test/CI/Docker. Chưa đưa DB online hoặc deploy Vercel.
 
 Phạm vi kiểm tra giao diện của đợt chuyển đổi là **desktop**. Không mở rộng sang thiết kế hay kiểm thử mobile. Không sử dụng shadcn/ui. Không mang chức năng workspace/thành viên/phân quyền nhóm của TeamBoard sang UniPlan.
 
@@ -28,6 +28,8 @@ Phạm vi kiểm tra giao diện của đợt chuyển đổi là **desktop**. K
 | [12 — M1.2: Frontend TypeScript](12-M1-2-FRONTEND-TYPESCRIPT.md) | Frontend đã kiểm kiểu đến đâu, cách tự test giao diện desktop? |
 | [13 — Backend và PostgreSQL](13-BACKEND-POSTGRESQL.md) | Chạy DB, migration/transfer, CSRF và test desktop? |
 | [14 — M4: Router, Query và form](14-M4-ROUTER-QUERY-VA-FORM.md) | URL, cache theo tài khoản, form và cách test M4? |
+| [15 — M5: Tailwind và Lucide](15-M5-TAILWIND-VA-LUCIDE.md) | Cách viết CSS/icon và bằng chứng giữ giao diện desktop? |
+| [16 — M6: Kiểm thử, CI và Docker](16-M6-KIEM-THU-CI-VA-DOCKER.md) | Chạy test/Compose, thử HTTPS, restart và backup/restore ra sao? |
 
 Người làm frontend ưu tiên 01–03, 05, 08. Người làm backend/database đọc thêm 04, 06, 07, 09. Mọi thành viên đọc 10 trước khi bắt đầu công việc.
 

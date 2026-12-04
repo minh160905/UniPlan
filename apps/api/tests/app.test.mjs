@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { once } from "node:events";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import test from "node:test";
+import { test } from "vitest";
 import { createApp, localDay, shiftDay } from "./runtime.mjs";
 
 import { start } from "./http.mjs";

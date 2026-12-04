@@ -1,0 +1,73 @@
+name: UniPlan CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+        env:
+          POSTGRES_USER: uniplan_test
+          POSTGRES_PASSWORD: ci-test-only
+          POSTGRES_DB: uniplan_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U uniplan_test -d uniplan_test"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://uniplan_test:ci-test-only@127.0.0.1:5432/uniplan_test
+      DATABASE_URL: postgresql://unused:unused@127.0.0.1:5432/uniplan_unused
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.14.0
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck:e2e
+      - run: npm test
+      - run: npm run test:build
+      - run: npm audit --omit=dev
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !cancelled() }}
+        with:
+          name: desktop-playwright
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: uniplan-ci-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.14.0
+          cache: npm
+      - run: npm ci
+      - run: npm run docker:init
+      - run: npm run docker:up
+      - run: npm run docker:verify
+      - run: npm run docker:tls:up
+      - run: npm run docker:tls:verify
+      - name: Container diagnostics
+        if: failure()
+        run: docker compose --env-file .env.docker.local ps -a
+      - name: Remove this CI stack
+        if: always()
+        run: docker compose --env-file .env.docker.local -f compose.yaml -f compose.https.yaml down -v --remove-orphans

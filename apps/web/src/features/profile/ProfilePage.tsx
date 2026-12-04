@@ -145,7 +145,7 @@ export function ProfilePage({
           </section>
           <section className="panel data-panel">
             <h3>Xuất dữ liệu</h3>
-            <div className="record-actions">
+            <div className="record-actions flex items-center gap-2 flex-wrap">
               {["csv", "json", "ics"].map((format) => (
                 <a
                   href={"/api/exports/" + format}
