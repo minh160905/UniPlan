@@ -1,6 +1,6 @@
 # 01 — Stack và quyết định
 
-Trạng thái: **M1–M4 đã triển khai và kiểm chứng**. Web/API strict, Express/Zod/CSRF và PostgreSQL/Drizzle đã chạy. Router/Query/RHF và resolver đã triển khai ở [14](14-M4-ROUTER-QUERY-VA-FORM.md); M5 và hạ tầng M6 trong bảng vẫn là đích. Xem [13](13-BACKEND-POSTGRESQL.md) và [tiến độ](10-TIEN-DO-VA-BAN-GIAO.md).
+Trạng thái: **M1–M5 hoàn thành; M6 đã kiểm chứng local**, trạng thái CI xem [tiến độ](10-TIEN-DO-VA-BAN-GIAO.md). Tailwind/Lucide ở [15](15-M5-TAILWIND-VA-LUCIDE.md); Vitest/Testing Library/Playwright/Compose/Caddy và CI ở [16](16-M6-KIEM-THU-CI-VA-DOCKER.md). Chưa deploy online.
 
 ## Danh sách công nghệ
 
@@ -11,8 +11,8 @@ Trạng thái: **M1–M4 đã triển khai và kiểm chứng**. Web/API strict,
 | Điều hướng | React Router, Declarative | Đã dùng BrowserRouter, Routes/Outlet; chuyển tiếp link hash cũ |
 | Dữ liệu frontend | TanStack Query + fetch wrapper | Đã thay useResource/version bằng query key theo user/phạm vi và invalidation |
 | Form | React Hook Form + Zod + @hookform/resolvers | Đã dùng cho auth, editor, hồ sơ/mật khẩu và checklist |
-| Styling | Tailwind CSS qua plugin Vite | Chuyển dần CSS, giữ giao diện desktop và sáng/tối |
-| Icon | Lucide React | Thay icon tự viết theo từng màn hình |
+| Styling | Tailwind CSS qua plugin Vite | Đã chuyển utility/recipe @apply, giữ CSS đặc thù và desktop sáng/tối; không dùng Preflight |
+| Icon | Lucide React | Đã thay icon tự viết bằng static imports và adapter tên cũ |
 | Backend | Node.js + Express + TypeScript | Đã dùng Express; dev bằng tsx, build bằng tsc |
 | Database | PostgreSQL | Đã thay DB vận hành SQLite, chuyển dữ liệu demo có đối chiếu |
 | Truy cập DB | Drizzle ORM + driver pg | Đã dùng một pool pg, typed schema/insert; SQL tham số hóa qua Drizzle |
@@ -20,11 +20,11 @@ Trạng thái: **M1–M4 đã triển khai và kiểm chứng**. Web/API strict,
 | Contracts | Package TypeScript/Zod dùng chung | Đã có DTO/enum và Zod schemas request; API kiểm runtime, client kiểm CSRF response |
 | Xác thực | Cookie session lưu DB, scrypt | Đã giữ session/scrypt và bổ sung CSRF token |
 | Monorepo | npm workspaces | apps/web, apps/api, packages/contracts; một lockfile |
-| Unit/integration | Vitest | Chuyển các test node:test hiện tại, giữ assertion hành vi |
-| Component | Testing Library + user-event + jsdom | Kiểm thử giao diện theo hành vi |
-| E2E | Playwright | Luồng frontend → API → PostgreSQL trên desktop |
-| Chất lượng | ESLint + Prettier + CI | Kiểm kiểu, lint, test và build |
-| Triển khai | Docker + Docker Compose + Caddy | Reverse proxy cùng origin, HTTPS, volume PostgreSQL |
+| Unit/integration | Vitest | Đã chuyển runner, giữ assertion; 22 frontend và 11 nhóm API |
+| Component | Testing Library + user-event + jsdom | Đã kiểm modal, form và checklist qua refetch |
+| E2E | Playwright | Đã có 8 bài desktop frontend → API → PostgreSQL tạm |
+| Chất lượng | TypeScript strict + GitHub Actions | CI build/test/audit; ESLint và Prettier chưa triển khai |
+| Triển khai | Docker + Docker Compose + Caddy | Đã kiểm local: proxy, TLS, volume, restart và restore; chưa deploy online |
 
 PostgreSQL là database; `psql` chỉ là công cụ dòng lệnh để truy vấn/quản trị. Drizzle đã là ORM, không cài thêm một ORM khác. Driver `pg` là lựa chọn triển khai cho kết nối và pool, không phải database thứ hai.
 

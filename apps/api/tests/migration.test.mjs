@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { DatabaseSync } from "node:sqlite";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -21,7 +21,7 @@ async function fixture(t) {
   const db = openDatabase(target.url);
   const dir = await mkdtemp(join(tmpdir(), "uniplan-transfer-"));
   const path = join(dir, "source.sqlite");
-  t.after(async () => {
+  t.onTestFinished(async () => {
     await db.close();
     await target.dispose();
     await rm(dir, { recursive: true, force: true });

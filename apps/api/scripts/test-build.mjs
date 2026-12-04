@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createApp } from "../dist/app.js";
@@ -8,12 +7,9 @@ import { openDatabase, migrateDatabase } from "../dist/storage.js";
 import { testDatabase } from "../tests/database.mjs";
 
 const cwd = fileURLToPath(new URL("../", import.meta.url));
-const tests = readdirSync(new URL("../tests/", import.meta.url))
-  .filter((name) => name.endsWith(".test.mjs"))
-  .map((name) => "tests/" + name);
 const result = spawnSync(
   process.execPath,
-  ["--import", "tsx", "--test", ...tests],
+  ["--import", "tsx", fileURLToPath(new URL("../../../node_modules/vitest/vitest.mjs", import.meta.url)), "run", "--config", "vitest.config.ts"],
   {
     cwd,
     stdio: "inherit",

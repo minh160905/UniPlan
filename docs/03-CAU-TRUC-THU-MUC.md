@@ -6,12 +6,21 @@
 UniPlan/
 ├── apps/
 │   ├── web/             Vite/TSX strict; Router, Query, RHF, Open Sans và tests
-│   └── api/             Express, module TS strict, db/schema.ts, drizzle và node:test
+│   └── api/             Express, module TS strict, db/schema.ts, drizzle và Vitest
 ├── packages/
 │   └── contracts/       DTO/enum TypeScript và Zod schemas, build JS/declaration
 ├── database/            Schema legacy, seed và dữ liệu mẫu SQLite chỉ đọc
 ├── data/                Cluster PG local, backup/report; được gitignore
 ├── docs/                Tài liệu kỹ thuật
+├── tests/e2e/           Playwright desktop, fixture API/PG tạm
+├── deploy/              Caddy HTTP/HTTPS local và init role PostgreSQL
+├── scripts/             Local PG, Docker init/check/backup, visual review
+├── .github/workflows/   CI checks và Docker
+├── Dockerfile           Multi-stage API runtime và Caddy/web
+├── compose.yaml         PostgreSQL → migrate → API → Caddy
+├── compose.https.yaml   Overlay HTTPS local
+├── playwright.config.ts
+├── tsconfig.e2e.json
 ├── package.json
 ├── package-lock.json
 └── tsconfig.base.json

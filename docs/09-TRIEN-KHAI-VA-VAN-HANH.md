@@ -1,6 +1,6 @@
 # 09 — Triển khai và vận hành
 
-Trạng thái: PostgreSQL/Express/Drizzle, readiness và graceful shutdown đã có; Docker/Compose/Caddy vẫn là **thiết kế đích M6**. Lệnh thực tế ở [13](13-BACKEND-POSTGRESQL.md). Chạy hiện tại xem [08](08-THAM-GIA-VA-KIEM-THU.md) và [server README](../apps/api/README.md).
+Trạng thái: **Docker/Compose/Caddy đã triển khai và kiểm chứng local**, gồm restart persistence, backup/restore sang DB tạm và HTTPS/Secure cookie. Lệnh thực tế hiện tại, giới hạn và cách chạy ở [16](16-M6-KIEM-THU-CI-VA-DOCKER.md); DB local ngoài Docker ở [13](13-BACKEND-POSTGRESQL.md). Phần production/domain/backup ngoài máy bên dưới vẫn là thiết kế đích, chưa deploy online.
 
 M4 đã dùng BrowserRouter với URL không có hash. Express/Vite hiện xử lý SPA fallback; môi trường static/proxy khác phải fallback frontend routes về index.html, giữ /api và file assets ngoài fallback.
 

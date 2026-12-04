@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import {
   createPlanner,
   statistics,
@@ -13,7 +13,7 @@ async function fixture(t) {
   const target = await testDatabase();
   const db = openDatabase(target.url);
   await migrateDatabase(db);
-  t.after(async () => {
+  t.onTestFinished(async () => {
     await db.close();
     await target.dispose();
   });

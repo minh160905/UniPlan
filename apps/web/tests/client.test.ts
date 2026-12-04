@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test, beforeEach, afterEach, vi } from "vitest";
 import type { Profile } from "@uniplan/contracts";
 import {
   api,
@@ -11,7 +11,7 @@ import {
   today,
 } from "../src/client.ts";
 const token = "a".repeat(64);
-test.beforeEach(() => clearSessionToken());
+beforeEach(() => clearSessionToken());
 
 test("API sends same-origin credentials, JSON and cancellation signal without changing DTOs", async (t) => {
   const abort = new AbortController();
@@ -24,9 +24,7 @@ test("API sends same-origin credentials, JSON and cancellation signal without ch
     reminderDays: 3,
     notificationsEnabled: true,
   };
-  t.mock.method(
-    globalThis,
-    "fetch",
+  vi.spyOn(globalThis, "fetch").mockImplementation(
     async (input: RequestInfo | URL, options?: RequestInit) => {
       if (input === "/api/auth/csrf") return Response.json({ token });
       assert.equal(input, "/api/users/me");
@@ -52,16 +50,14 @@ test("API sends same-origin credentials, JSON and cancellation signal without ch
 });
 
 test("API accepts empty 204 and preserves server validation/auth errors", async (t) => {
-  const mocked = t.mock.method(
-    globalThis,
-    "fetch",
+  const mocked = vi.spyOn(globalThis, "fetch").mockImplementation(
     async (input: RequestInfo | URL) =>
       input === "/api/auth/csrf"
         ? Response.json({ token })
         : new Response(null, { status: 204 }),
   );
   assert.equal(await api("/auth/logout", { method: "POST" }), undefined);
-  mocked.mock.mockImplementation(async () =>
+  mocked.mockImplementation(async () =>
     Response.json(
       { message: "Email hoặc mật khẩu không đúng." },
       { status: 401 },
@@ -76,7 +72,7 @@ test("API accepts empty 204 and preserves server validation/auth errors", async 
       return true;
     },
   );
-  mocked.mock.mockImplementation(
+  mocked.mockImplementation(
     async () =>
       new Response("Upstream unavailable", {
         status: 503,
@@ -93,14 +89,14 @@ test("API accepts empty 204 and preserves server validation/auth errors", async 
 
 test("API distinguishes cancellation from connection failure and normalizes unknown errors", async (t) => {
   const cancelled = new DOMException("Cancelled", "AbortError");
-  const mocked = t.mock.method(globalThis, "fetch", async () => {
+  const mocked = vi.spyOn(globalThis, "fetch").mockImplementation( async () => {
     throw cancelled;
   });
   await assert.rejects(
     api("/deadlines"),
     (error: unknown) => error === cancelled,
   );
-  mocked.mock.mockImplementation(async () => {
+  mocked.mockImplementation(async () => {
     throw new TypeError("Failed to fetch");
   });
   await assert.rejects(api("/deadlines"), (error: unknown) => {
@@ -127,7 +123,7 @@ test("filters retain false/zero and Vietnam dates cross UTC midnight and month b
     }),
     "/deadlines?semesterId=0&enabled=false",
   );
-  t.mock.method(Date, "now", () => Date.parse("2026-12-31T17:00:00Z"));
+  vi.spyOn(Date, "now").mockImplementation( () => Date.parse("2026-12-31T17:00:00Z"));
   assert.equal(today(), "2027-01-01");
   assert.equal(shiftDate("2027-01-01", -1), "2026-12-31");
   assert.equal(shiftDate("2028-02-28", 1), "2028-02-29");
@@ -136,9 +132,7 @@ test("filters retain false/zero and Vietnam dates cross UTC midnight and month b
 test("concurrent writes share CSRF bootstrap and login invalidates the cached token", async (t) => {
   let bootstraps = 0;
   const headers: string[] = [];
-  t.mock.method(
-    globalThis,
-    "fetch",
+  vi.spyOn(globalThis, "fetch").mockImplementation(
     async (input: RequestInfo | URL, options?: RequestInit) => {
       if (input === "/api/auth/csrf") {
         bootstraps++;
@@ -167,7 +161,7 @@ test("concurrent writes share CSRF bootstrap and login invalidates the cached to
 test("an old CSRF response cannot authorize a write after the session changes", async (t) => {
   let finish: ((response: Response) => void) | undefined;
   let writes = 0;
-  t.mock.method(globalThis, "fetch", async (input: RequestInfo | URL) => {
+  vi.spyOn(globalThis, "fetch").mockImplementation( async (input: RequestInfo | URL) => {
     if (input === "/api/auth/csrf")
       return new Promise<Response>((resolve) => {
         finish = resolve;
@@ -193,7 +187,7 @@ test("successful responses from an old session are discarded even while JSON is 
   const decoding = new Promise<void>((resolve) => {
     started = resolve;
   });
-  t.mock.method(globalThis, "fetch", async () => {
+  vi.spyOn(globalThis, "fetch").mockImplementation( async () => {
     const response = Response.json({});
     response.json = () => {
       started();
@@ -215,7 +209,7 @@ test("successful responses from an old session are discarded even while JSON is 
 });
 
 test("server field errors are preserved for RHF and malformed fields are ignored", async (t) => {
-  t.mock.method(globalThis, "fetch", async () =>
+  vi.spyOn(globalThis, "fetch").mockImplementation( async () =>
     Response.json(
       {
         message: "Invalid",
@@ -233,3 +227,5 @@ test("server field errors are preserved for RHF and malformed fields are ignored
     },
   );
 });
+
+afterEach(() => vi.restoreAllMocks());

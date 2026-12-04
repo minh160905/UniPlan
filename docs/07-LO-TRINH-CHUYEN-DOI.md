@@ -1,6 +1,6 @@
 # 07 — Lộ trình chuyển đổi và dữ liệu
 
-Trạng thái: **M1–M4 đã triển khai và kiểm chứng**. TypeScript strict cả web/API; Express/Zod/CSRF; PostgreSQL/Drizzle và chuyển 527 bản ghi của DB demo đang phục vụ. Xem [13](13-BACKEND-POSTGRESQL.md) để dùng lệnh thực tế. M4 Router/Query/RHF đã triển khai ở [14](14-M4-ROUTER-QUERY-VA-FORM.md); M5–M6 tiếp tục theo lộ trình dưới đây.
+Trạng thái: **M1–M5 hoàn thành; M6 đã triển khai và kiểm chứng local**. Xem [15](15-M5-TAILWIND-VA-LUCIDE.md) và [16](16-M6-KIEM-THU-CI-VA-DOCKER.md); điều kiện CI xanh theo dõi ở [10](10-TIEN-DO-VA-BAN-GIAO.md). Hướng tiếp theo đã thống nhất: ổn định CI/Docker → hoàn thiện nghiệp vụ → DB online/Vercel. Các mục production trong tài liệu này là thiết kế khi chưa có bằng chứng triển khai.
 
 ```mermaid
 flowchart LR
@@ -48,7 +48,7 @@ flowchart TD
   K -->|Không| M[Quay lại nguồn trước khi mở ghi đích]
 ```
 
-CLI db:migrate và db:transfer đã có. Phiên hiện tại đã dừng bản SQLite, backup cuối, dry-run/transfer đối chiếu và mở demo PostgreSQL. Quy trình production/domain và hạ tầng M6 vẫn chưa triển khai.
+CLI db:migrate và db:transfer đã có. Đã dừng bản SQLite, backup cuối, dry-run/transfer đối chiếu và mở demo PostgreSQL. Hạ tầng M6 đã kiểm local; production/domain chưa triển khai.
 
 ### Kiểm kê và bảo toàn nguồn
 

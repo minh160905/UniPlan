@@ -2,6 +2,8 @@
 
 ## Bắt đầu với mã hiện tại
 
+M6 đã có `npm.cmd run verify`, `test:e2e` và Docker. Xem [16](16-M6-KIEM-THU-CI-VA-DOCKER.md) để chạy toàn bộ kiểm thử hoặc mở stack mới tại HTTP 8080. Hướng dẫn PostgreSQL local bên dưới tiếp tục dùng cho demo 3101; hai DB độc lập.
+
 Đọc [mục lục](README.md), [tiến độ](10-TIEN-DO-VA-BAN-GIAO.md), kiểm `git status` trước khi sửa. Các thay đổi chưa commit có thể là công việc đang diễn ra; không reset hoặc ghi đè để làm sạch repo.
 
 Từ thư mục UniPlan, dùng Node.js nhánh 24, từ 24.14 trở lên (khớp engines trong package.json). Trong PowerShell dùng npm.cmd nếu npm.ps1 bị chặn:
@@ -42,11 +44,10 @@ Các script sau chưa có; bổ sung khi tới mốc triển khai tương ứng.
 | Script dự kiến | Công dụng |
 | --- | --- |
 | lint / format:check | Kiểm quy tắc code và định dạng |
-| test:integration | Alias riêng cho Vitest; hiện npm test đã dùng node:test với PostgreSQL tạm |
-| test:e2e | Playwright desktop |
+| test:integration | Chưa có alias riêng; npm test đã chạy Vitest với PostgreSQL tạm |
 | db:seed | Nạp dữ liệu giả vào đúng DB được chỉ định |
 
-Không thêm script giả hoặc ghi nhận test đã tồn tại chỉ vì tên nằm trong bảng. Script test hiện tại sẽ chuyển sang Vitest ở mốc sau.
+Không thêm script giả hoặc ghi nhận test đã tồn tại chỉ vì tên nằm trong bảng. Runner hiện tại là Vitest; Playwright desktop đã có và được mô tả trong tài liệu 16.
 
 ## Quy trình làm một tính năng
 
@@ -85,7 +86,7 @@ flowchart TB
 | Xuất/nhập | JSON/CSV/ICS đúng; CSV formula; rollback import; không nhầm DB mẫu và DB thật |
 | Vận hành | Restart giữ dữ liệu, migration từ rỗng/nâng cấp, restore DB riêng, proxy HTTPS và CSRF |
 
-Hiện tại dùng node:test: 19 test frontend (client, cache/routes, form resolver) và 11 nhóm backend (app, planner, security, migration). Fixture tạo/migrate/xóa DB PostgreSQL tạm qua TEST_DATABASE_URL, tên DB nền bắt đầu uniplan_test và khác DB ứng dụng; role test cần CREATEDB. SQLite chỉ dùng ở seed/fixture chuyển dữ liệu. Chuyển sang Vitest phải giữ các assertion đang bảo vệ nghiệp vụ. Không đổi expected chỉ để test xanh khi chưa xác định đó là thay đổi hành vi chủ đích.
+Hiện tại dùng Vitest: 22 test frontend (client, cache/routes, form resolver, component) và 11 nhóm backend (app, planner, security, migration); Playwright có 8 bài desktop. Fixture tạo/migrate/xóa DB PostgreSQL tạm qua TEST_DATABASE_URL, tên DB nền bắt đầu uniplan_test và khác DB ứng dụng; role test cần CREATEDB. SQLite chỉ dùng ở seed/fixture chuyển dữ liệu. Assertion nghiệp vụ trước khi chuyển runner được giữ. Không đổi expected chỉ để test xanh khi chưa xác định đó là thay đổi hành vi chủ đích.
 
 ## Desktop và review
 

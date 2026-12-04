@@ -1,6 +1,6 @@
 # 10 — Tiến độ và bàn giao
 
-Cập nhật 2026-12-03, giờ Việt Nam. Các mốc M1–M3 và font đã được người dùng commit/push ở phiên trước; thay đổi M4 hiện chưa commit/push.
+Cập nhật 2026-12-04, giờ Việt Nam. M1–M4 và font đã commit/push ở phiên trước. M5–M6 thực hiện trên nhánh `codex/m5-m6-tailwind-tests-docker`.
 
 ## Trạng thái thực tế
 
@@ -13,10 +13,21 @@ Cập nhật 2026-12-03, giờ Việt Nam. Các mốc M1–M3 và font đã đư
 | M2 | Đã dùng Express, Zod contracts, session CSRF và client bootstrap token |
 | M3 | Đã dùng PostgreSQL/pg/Drizzle, SQL migrations, service async, transfer có backup/đối chiếu |
 | M4 | Đã triển khai React Router, TanStack Query, React Hook Form/Zod resolver; URL/bộ lọc, cache theo tài khoản và form giữ bản nháp |
-| M5 | Tailwind/Lucide chưa chuyển; giữ CSS và icon demo |
-| M6 | Vitest/Testing Library/Playwright suite/CI/Docker/Compose/Caddy chưa triển khai |
+| M5 | Đã chuyển Tailwind/Lucide, giữ Open Sans/bố cục demo desktop; 32 trạng thái đối chiếu không lệch thuộc tính/layout |
+| M6 | Đã có Vitest/Testing Library/Playwright, workflow CI và Docker/Compose/Caddy; kiểm chứng local đạt, chờ xác minh run GitHub Actions |
 
-Giữ phạm vi desktop, không dùng shadcn/ui và không mang phân quyền nhóm TeamBoard sang UniPlan. Readiness/graceful shutdown đã làm trong M2/M3 dù hạ tầng M6 chưa có.
+Giữ phạm vi desktop, không dùng shadcn/ui và không mang phân quyền nhóm TeamBoard sang UniPlan. Readiness/graceful shutdown đã làm trong M2/M3, trước khi triển khai hạ tầng M6.
+
+## Bằng chứng M5–M6
+
+- Cài sạch `npm ci` đạt; `npm run verify` đạt gồm typecheck/build, kiểm kiểu E2E, 22 test frontend, 11 nhóm API source, 11 nhóm API dist và HTTP smoke assets, 8 bài Playwright trên desktop 1440×900/1280×720.
+- Baseline trước chuyển CSS so với bản sau chuyển: 32 trạng thái, 0 sai lệch vị trí/kích thước/thuộc tính CSS đã chọn. Có xem ảnh sáng/tối và modal; SVG Lucide thay có chủ đích. Bằng chứng local ở `data/m5-baseline`, `data/m5-compare`.
+- Modal giữ focus qua Tab/Shift+Tab, Escape đóng/trả focus. Component/E2E kiểm form giữ nháp khi lỗi, checklist giữ nháp qua refetch, đổi tài khoản, đổi mật khẩu/CSRF mới.
+- Docker Linux images build được, PostgreSQL → migrate → API → Caddy healthy. HTTP 8080 ghi dữ liệu, restart DB/API vẫn giữ session/deadline/checklist. Role app không có SUPERUSER/CREATEDB/CREATEROLE.
+- Dump custom format ra host, restore sang DB tên ngẫu nhiên dưới role app: count/hash nội dung 13 bảng/view gồm migration journal khớp; xóa DB phục hồi, giữ dump/report trong `data/`.
+- HTTPS local 8443 qua Caddy internal CA: cookie Secure/HttpOnly/SameSite, CSRF thiếu trả 403, đăng xuất/đăng nhập và deep link/asset/API 404 đúng. Đã trả cấu hình về HTTP cho người dùng test.
+- Workflow GitHub Actions có job ứng dụng (PG test riêng, Vitest/build/desktop E2E/audit) và job Docker (restart/restore/TLS). Chưa ghi nhận CI xanh cho tới khi có run thực tế thành công.
+- Hướng dẫn chi tiết: [15](15-M5-TAILWIND-VA-LUCIDE.md), [16](16-M6-KIEM-THU-CI-VA-DOCKER.md). Chưa có ESLint/Prettier, DB online/Vercel hay backup theo lịch ngoài máy.
 
 ## Bằng chứng M4
 
@@ -45,9 +56,9 @@ Chi tiết công nghệ, lệnh, giới hạn và báo cáo: **[13 — Backend v
 
 Trước M4, theo yêu cầu mới đã thống nhất font toàn ứng dụng sang **Open Sans**, thay Be Vietnam Pro và font riêng Georgia. Font WOFF2 được lưu trong repo, phục vụ cùng web và có giấy phép OFL; đây là thay đổi CSS chủ đích sau mốc M3. Giữ nguyên phân cấp cỡ chữ/độ đậm. Build web và kiểm tra font/tiếng Việt trên các trang desktop đạt; trình duyệt được trả về kích thước cửa sổ bình thường.
 
-1. Người dùng test M4 theo [14](14-M4-ROUTER-QUERY-VA-FORM.md): URL/bộ lọc, modal Back/Forward, validation, checklist, logout/login đổi tài khoản.
-2. M5 chuyển Tailwind/Lucide từng màn hình sau khi có baseline desktop sáng/tối.
-3. M6 hoàn thiện test UI/E2E, CI và hạ tầng triển khai/backup production.
+1. Xác minh run CI xanh trên nhánh M5–M6; mở HTTP 8080 và test theo [16](16-M6-KIEM-THU-CI-VA-DOCKER.md).
+2. Hoàn thiện nghiệp vụ còn thiếu theo ưu tiên sản phẩm, cập nhật contract/test cùng mỗi tính năng.
+3. Khi chức năng ổn định mới chuyển DB online và thiết kế deploy Vercel/API; chưa thực hiện ở đợt này.
 
 ## Giới hạn cần nhớ
 

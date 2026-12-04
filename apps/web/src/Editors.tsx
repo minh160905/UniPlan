@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type {
   HTMLInputTypeAttribute,
   InputHTMLAttributes,
@@ -71,13 +71,29 @@ export function Modal({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const card = useRef<HTMLElement>(null);
+  const previousFocus = useRef(document.activeElement);
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") { event.preventDefault(); close.current(); }
+      if (event.key !== 'Tab' || !card.current) return;
+      const focusable = [...card.current.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+        .filter(element => !element.hidden && getComputedStyle(element).display !== 'none' && getComputedStyle(element).visibility !== 'hidden');
+      const first = focusable[0], last = focusable.at(-1);
+      if (!first) { event.preventDefault(); card.current.focus(); }
+      else if (event.shiftKey && (document.activeElement === first || document.activeElement === card.current)) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     };
     window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [onClose]);
+    if (card.current && !card.current.contains(document.activeElement)) card.current.focus({ preventScroll: true });
+    return () => {
+      window.removeEventListener("keydown", handler);
+      const previous = previousFocus.current;
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+    };
+  }, []);
   return (
     <div
       className="modal-layer"
@@ -86,6 +102,8 @@ export function Modal({
       }}
     >
       <section
+        ref={card}
+        tabIndex={-1}
         className="modal-card backend-modal"
         role="dialog"
         aria-modal="true"

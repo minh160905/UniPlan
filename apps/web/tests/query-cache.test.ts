@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test, beforeEach, afterEach, vi } from "vitest";
 import { QueryObserver } from "@tanstack/react-query";
 import {
   createQueryClient,
@@ -152,7 +152,7 @@ test("legacy links migrate once and login redirects reject external or auth dest
 test("queued writes from an old login cannot run with the next account or a new session of the same account", async (t) => {
   const client = createQueryClient();
   let writes = 0;
-  t.mock.method(globalThis, "fetch", async () => {
+  vi.spyOn(globalThis, "fetch").mockImplementation( async () => {
     writes++;
     return Response.json({});
   });
@@ -177,3 +177,5 @@ test("queued writes from an old login cannot run with the next account or a new 
   assert.equal(writes, 0);
   client.clear();
 });
+
+afterEach(() => vi.restoreAllMocks());
