@@ -162,7 +162,15 @@ export function createApp({
     }
     app[method]("/api" + path, ...middleware, handle);
   }
-  function crud<T extends object>(
+  function checkVersion(req: Request, current: { version: number }) {
+    const supplied = req.get('X-Record-Version');
+    if (!supplied) throw new ApiError(428, 'Vui lòng tải bản mới trước khi lưu hoặc xóa.', 'VERSION_REQUIRED');
+    if (!/^[1-9]\d*$/.test(supplied) || !Number.isSafeInteger(Number(supplied)))
+      throw new ApiError(400, 'Phiên bản bản ghi không hợp lệ.', 'VERSION_INVALID');
+    if (Number(supplied) !== current.version)
+      throw new ApiError(409, 'Bản ghi đã thay đổi ở nơi khác. Bản nháp vẫn được giữ; hãy kiểm tra bản mới trước khi lưu.', 'RECORD_CONFLICT');
+  }
+  function crud<T extends { version: number }>(
     path: string,
     list: (uid: number, query: URLSearchParams) => Promise<object[]>,
     detail: (uid: number, id: string) => Promise<T>,
@@ -184,10 +192,17 @@ export function createApp({
       route(
         method,
         path + "/:id",
-        async ({ uid, id, input }) => save(uid, input, await detail(uid, id)),
+        async ({ uid, id, input, req }) => {
+          const current = await detail(uid, id);
+          checkVersion(req, current);
+          return save(uid, input, current);
+        },
         { body: schema },
       );
-    route("delete", path + "/:id", ({ uid, id }) => remove(uid, id), {
+    route("delete", path + "/:id", async ({ uid, id, req }) => {
+      checkVersion(req, await detail(uid, id));
+      return remove(uid, id);
+    }, {
       status: 204,
     });
   }
@@ -274,13 +289,19 @@ export function createApp({
   route(
     "patch",
     "/deadlines/:id/status",
-    ({ uid, id, input }) => planner.changeStatus(uid, id, input),
+    async ({ uid, id, input, req }) => {
+      checkVersion(req, await planner.deadline(uid, id));
+      return planner.changeStatus(uid, id, input);
+    },
     { body: statusSchema },
   );
   route(
     "put",
     "/deadlines/:id/checklist",
-    ({ uid, id, input }) => planner.saveChecklist(uid, id, input),
+    async ({ uid, id, input, req }) => {
+      checkVersion(req, await planner.deadline(uid, id));
+      return planner.saveChecklist(uid, id, input);
+    },
     { body: checklistSchema },
   );
   route(

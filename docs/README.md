@@ -32,6 +32,7 @@ Phạm vi kiểm tra giao diện của đợt chuyển đổi là **desktop**. K
 | [16 — M6: Kiểm thử, CI và Docker](16-M6-KIEM-THU-CI-VA-DOCKER.md) | Chạy test/Compose, thử HTTPS, restart và backup/restore ra sao? |
 | [17 — Rà soát nghiệp vụ và ưu tiên](17-RA-SOAT-NGHIEP-VU-VA-UU-TIEN.md) | Chức năng nào đã có, vấn đề nào đã tái hiện và nên hoàn thiện gì tiếp? |
 | [18 — Đăng nhập Google và API](18-DANG-NHAP-GOOGLE-VA-API.md) | Cấu hình Client ID, đăng nhập/liên kết Google, nonce/session và migration ra sao? |
+| [19 — NV-01/NV-02: Import và xung đột](19-NV01-NV02-TOAN-VEN-VA-XUNG-DOT.md) | Kiểm lịch sử import, header phiên bản, chống ghi đè nhiều tab và cách tự thử? |
 
 Người làm frontend ưu tiên 01–03, 05, 08. Người làm backend/database đọc thêm 04, 06, 07, 09. Mọi thành viên đọc 10 trước khi bắt đầu công việc.
 

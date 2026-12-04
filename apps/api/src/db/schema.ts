@@ -68,6 +68,7 @@ export const semesters = pgTable(
   "semesters",
   {
     id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    version: integer().notNull().default(1),
     student_id: integer()
       .notNull()
       .references(() => students.id, { onDelete: "cascade" }),
@@ -93,6 +94,7 @@ export const subjects = pgTable(
   "subjects",
   {
     id: text().primaryKey(),
+    version: integer().notNull().default(1),
     student_id: integer().notNull(),
     semester_id: integer().notNull(),
     code: text().notNull(),
@@ -136,6 +138,7 @@ export const deadlines = pgTable(
   "deadlines",
   {
     id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    version: integer().notNull().default(1),
     student_id: integer().notNull(),
     semester_id: integer().notNull(),
     subject_id: text().notNull(),
@@ -195,6 +198,7 @@ export const calendarEvents = pgTable(
   "calendar_events",
   {
     id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    version: integer().notNull().default(1),
     student_id: integer().notNull(),
     semester_id: integer().notNull(),
     subject_id: text().notNull(),

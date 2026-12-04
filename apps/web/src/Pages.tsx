@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -29,6 +29,7 @@ import { Icon } from "./icons";
 import { Modal, Picker } from "./Editors";
 import {
   api,
+  RequestError,
   errorMessage,
   formatDate,
   formatDateTime,
@@ -537,6 +538,7 @@ export function DeadlinePage({
                   onStatus(
                     item.id,
                     item.status === "completed" ? "in_progress" : "completed",
+                    item.version,
                   )
                 }
               >
@@ -648,7 +650,7 @@ export function SemesterPage({
   terms: Semester[];
   onAdd: AddRecord;
   onDelete: DeleteRecord;
-  onActivate: (id: number) => Promise<void>;
+  onActivate: (id: number, version: number) => Promise<void>;
   onPick: (id: number) => void;
 }) {
   return (
@@ -692,7 +694,7 @@ export function SemesterPage({
                 {term.state !== "current" && (
                   <button
                     className="secondary-btn"
-                    onClick={() => onActivate(term.id)}
+                    onClick={() => onActivate(term.id, term.version)}
                   >
                     Đặt hiện tại
                   </button>
@@ -983,6 +985,11 @@ export function DeadlineDetails({
           onDelete={onDelete}
           onStatus={onStatus}
           onChanged={onChanged}
+          onReload={async () => {
+            const fresh = await result.refetch();
+            if (fresh.error || !fresh.data) throw fresh.error ?? new Error('Không tải được bản mới.');
+            return fresh.data;
+          }}
         />
       ) : (
         <Waiting resource={result} />
@@ -995,7 +1002,11 @@ function DeadlineBody({
   onAdd,
   onDelete,
   onChanged,
-}: DetailActions & { item: DeadlineDetail }) {
+  onReload,
+}: DetailActions & { item: DeadlineDetail; onReload: () => Promise<DeadlineDetail> }) {
+  const draftVersion = useRef(item.version);
+  const [conflict, setConflict] = useState(false);
+  const [reloading, setReloading] = useState(false);
   const {
     control,
     register,
@@ -1019,15 +1030,16 @@ function DeadlineBody({
     defaultValues: { text: "" },
   });
   const mutation = useApiMutation<DeadlineDetail>();
-  const busy = isSubmitting || mutation.isPending;
+  const busy = isSubmitting || mutation.isPending || reloading;
   useEffect(() => {
+    if (!isDirty && !busy) draftVersion.current = item.version;
     if (
       !isDirty &&
       !busy &&
       JSON.stringify(getValues("checklist")) !== JSON.stringify(item.checklist)
     )
       reset({ checklist: item.checklist });
-  }, [item.checklist, isDirty, busy, getValues, reset]);
+  }, [item.checklist, item.version, isDirty, busy, getValues, reset]);
   const mutate = async (
     action: "checklist" | "duplicate" | "status",
     data: unknown,
@@ -1045,11 +1057,14 @@ function DeadlineBody({
                 ? "PATCH"
                 : "POST",
           data,
+          version: action === 'duplicate' ? undefined : action === 'checklist' ? draftVersion.current : item.version,
         },
       });
-      if (action !== "duplicate") reset({ checklist: result.checklist });
+      if (action !== "duplicate") { draftVersion.current = result.version; reset({ checklist: result.checklist }); }
+      setConflict(false);
       onChanged(message);
     } catch (error) {
+      setConflict(error instanceof RequestError && error.code === 'RECORD_CONFLICT');
       serverErrors(error, setError);
     }
   };
@@ -1142,6 +1157,13 @@ function DeadlineBody({
           {errors.root.server.message}
         </p>
       )}
+      {conflict && <button className="secondary-btn" disabled={busy} onClick={async () => {
+        if (!window.confirm('Tải bản mới sẽ thay bản nháp checklist. Tiếp tục?')) return;
+        setReloading(true);
+        try { const latest = await onReload(); draftVersion.current = latest.version; reset({ checklist: latest.checklist }); setConflict(false); }
+        catch (error) { serverErrors(error, setError); }
+        finally { setReloading(false); }
+      }}>Tải bản mới</button>}
       <div className="record-actions flex items-center gap-2 flex-wrap">
         <button
           className="primary-btn"

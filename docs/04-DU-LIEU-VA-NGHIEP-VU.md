@@ -58,6 +58,8 @@ Sau bổ sung Google, chỉ đăng ký bằng mật khẩu mới có credentials
 
 ## Ràng buộc phải bảo toàn
 
+NV-01/NV-02 bổ sung kiểm progress/checklist/completedAt khi nhập frontend cũ và revision cho bốn bảng học kỳ/môn/deadline/sự kiện. Migration 0002, header sửa/xóa và quy tắc giữ lịch sử ở [19](19-NV01-NV02-TOAN-VEN-VA-XUNG-DOT.md).
+
 | Nhóm | Quy tắc |
 | --- | --- |
 | Tài khoản | Email trim/lowercase, duy nhất không phân biệt hoa thường; không trả password/session hash qua API |

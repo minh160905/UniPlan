@@ -2,7 +2,11 @@
 
 Cập nhật 2026-12-04, giờ Việt Nam. M1–M4 và font đã commit/push ở phiên trước. M5–M6 thực hiện trên nhánh `codex/m5-m6-tailwind-tests-docker`.
 
-**M5–M6 hoàn thành và đã push nhánh riêng.** [GitHub Actions run 47288822583](https://github.com/minh160905/UniPlan/actions/runs/47288822583) xanh cả `checks` và `docker` trên commit code `17a40d1`. Commit tài liệu sau đó chỉ ghi nhận bằng chứng, không đổi code. Chưa merge main.
+**M5–M6 hoàn thành, đã merge PR #1 vào main (`2836f93`).** [GitHub Actions run 47288822583](https://github.com/minh160905/UniPlan/actions/runs/47288822583) xanh cả `checks` và `docker` trên commit code `17a40d1`. Google cũng đã merge [PR #2](https://github.com/minh160905/UniPlan/pull/2) vào main (`aec7011`), [CI của PR](https://github.com/minh160905/UniPlan/actions/runs/47305212693) đạt cả hai job.
+
+## Bổ sung NV-01/NV-02
+
+Nhánh `codex/data-integrity-concurrency`: kiểm import frontend cũ trước ghi, giữ completedAt gốc và chống ghi đè bản cũ cho học kỳ/môn/deadline/sự kiện, status/checklist và delete. Migration 0002 thêm version/trigger; API bắt buộc X-Record-Version khi sửa/xóa, UI giữ nháp và chỉ tải bản mới sau xác nhận. Hướng dẫn/evidence tại [19](19-NV01-NV02-TOAN-VEN-VA-XUNG-DOT.md). Local: 27 frontend, 24 API source + 24 dist trong lượt verify đầu và thêm migration test đạt riêng trên cả hai runtime (tổng suite 25 API); 14 E2E desktop đạt, các ca integrity được chạy lại sau điều chỉnh UX. Chưa triển khai NV-03. Trạng thái CI/PR của nhánh mới theo GitHub, không dùng CI cũ làm bằng chứng cho thay đổi này.
 
 ## Trạng thái thực tế
 

@@ -15,6 +15,11 @@ export async function start(url, options = {}) {
       const headers = { Origin: origin, ...extraHeaders };
       if (cookies.size) headers.Cookie = [...cookies].map(([key, value]) => key + '=' + value).join('; ');
       if (data !== undefined) headers["Content-Type"] = "application/json";
+      const recordPath = path.match(/^\/(semesters|subjects|deadlines|events)\/[^/?]+/u)?.[0];
+      if (recordPath && ['PATCH', 'PUT', 'DELETE'].includes(method) && !('X-Record-Version' in extraHeaders)) {
+        const current = await fetch(origin + '/api' + recordPath, { headers });
+        if (current.ok) headers['X-Record-Version'] = String((await current.json()).version);
+      }
       if (
         cookies.has('uniplan_session') &&
         !["GET", "HEAD"].includes(method) &&

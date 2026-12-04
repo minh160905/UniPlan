@@ -74,6 +74,7 @@ export class RequestError extends Error {
     message: string,
     public readonly status: number,
     public readonly fieldErrors: Record<string, string[]> = {},
+    public readonly code?: string,
   ) {
     super(message);
   }
@@ -81,11 +82,12 @@ export class RequestError extends Error {
 
 export async function api<T = void>(
   path: string,
-  { method = "GET", data, signal }: ApiOptions = {},
+  { method = "GET", data, signal, version }: ApiOptions = {},
 ): Promise<T> {
   const epoch = sessionEpoch;
   const headers: Record<string, string> =
     data === undefined ? {} : { "Content-Type": "application/json" };
+  if (version !== undefined) headers['X-Record-Version'] = String(version);
   if (
     !["GET", "HEAD"].includes(method) &&
     !["/auth/register", "/auth/login", "/auth/google"].includes(path)
@@ -143,6 +145,7 @@ export async function api<T = void>(
             ),
           )
         : {},
+      isRecord(json) && typeof json.code === 'string' ? json.code : undefined,
     );
   }
   if (["/auth/register", "/auth/login", "/auth/google", "/users/me/password"].includes(path))

@@ -166,13 +166,13 @@ export default function Workspace({
   };
   const remove = async (
     type: RecordType,
-    item: { id: RecordId },
+    item: { id: RecordId; version: number },
     prompt: string,
   ) => {
     if (!window.confirm(prompt)) return false;
     const { ok } = await mutate(
       `/${type}/${item.id}`,
-      { method: "DELETE" },
+      { method: "DELETE", version: item.version },
       "Đã xóa bản ghi",
     );
     if (ok && type === "deadlines") closeDetails();
@@ -181,10 +181,11 @@ export default function Workspace({
   const changeStatus = (
     id: RecordId,
     status: "pending" | "in_progress" | "completed",
+    version: number,
   ) =>
     mutate<DeadlineDetail>(
       `/deadlines/${id}/status`,
-      { method: "PATCH", data: { status } },
+      { method: "PATCH", data: { status }, version },
       status === "completed" ? "Đã hoàn thành deadline" : "Đã mở lại deadline",
     );
   const add: AddRecord = (type, item, day) => setEditor({ type, item, day });
@@ -217,12 +218,12 @@ export default function Workspace({
     }
   };
   const pickTerm = (id: number) => navigate("/dashboard?semesterId=" + id);
-  const activateTerm = async (id: number) => {
+  const activateTerm = async (id: number, version: number) => {
     if (
       (
         await mutate(
           `/semesters/${id}`,
-          { method: "PATCH", data: { state: "current" } },
+          { method: "PATCH", data: { state: "current" }, version },
           "Đã đổi học kỳ hiện tại",
         )
       ).ok
@@ -490,15 +491,16 @@ interface WorkspaceContext {
   add: AddRecord;
   remove: (
     type: RecordType,
-    item: { id: RecordId },
+    item: { id: RecordId; version: number },
     prompt: string,
   ) => Promise<boolean>;
   changeStatus: (
     id: RecordId,
     status: "pending" | "in_progress" | "completed",
+    version: number,
   ) => Promise<unknown>;
   openDetails: (id: RecordId) => void;
-  activateTerm: (id: number) => Promise<void>;
+  activateTerm: (id: number, version: number) => Promise<void>;
   pickTerm: (id: number) => void;
   updateProfile: (changes: ProfilePatch) => Promise<void>;
   mutate: Mutate;

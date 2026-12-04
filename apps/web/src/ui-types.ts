@@ -27,18 +27,20 @@ export type AddRecord = (
 ) => void;
 export type DeleteRecord = (
   type: RecordType,
-  item: { id: RecordId },
+  item: { id: RecordId; version: number },
   prompt: string,
 ) => Promise<boolean>;
 export type ChangeStatus = (
   id: RecordId,
   status: WritableStatus,
+  version: number,
 ) => Promise<unknown>;
 export type Changed = (message?: string) => void;
 export interface ApiOptions {
   method?: string;
   data?: unknown;
   signal?: AbortSignal;
+  version?: number;
 }
 export type MutationResult<T> =
   | { ok: true; result: T }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   HTMLInputTypeAttribute,
   InputHTMLAttributes,
@@ -11,7 +11,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { Profile, Semester } from "@uniplan/contracts";
 import type { EditableRecord, RecordEditorProps, RecordType } from "./ui-types";
 import { Icon } from "./icons";
-import { labels, today, shiftDate } from "./client";
+import { api, RequestError, labels, today, shiftDate } from "./client";
 import { useApiMutation } from "./lib/queries";
 import {
   profileFormSchema,
@@ -234,7 +234,11 @@ export function RecordEditor({
   subjects,
   user,
 }: RecordEditorProps) {
-  const { type, item, day } = editor;
+  const { type, item: initialItem, day } = editor;
+  const [item, setItem] = useState(initialItem);
+  const [baseVersion, setBaseVersion] = useState(item?.version);
+  const [conflict, setConflict] = useState(false);
+  const [reloading, setReloading] = useState(false);
   const definition = definitions[type];
   const {
     control,
@@ -242,6 +246,8 @@ export function RecordEditor({
     handleSubmit,
     setError,
     clearErrors,
+    reset,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<RecordForm>({
     resolver: zodResolver(recordFormSchema(type)),
@@ -345,13 +351,29 @@ export function RecordEditor({
         options: {
           method: item ? "PATCH" : "POST",
           data: recordPayload(type, values),
+          version: item ? baseVersion : undefined,
         },
       });
       onSaved(saved, type);
     } catch (err) {
+      setConflict(err instanceof RequestError && err.code === 'RECORD_CONFLICT');
       serverErrors(err, setError);
     }
   });
+  const reloadLatest = async () => {
+    if (!item || !window.confirm('Tải bản mới sẽ thay bản nháp hiện tại. Tiếp tục?')) return;
+    setReloading(true);
+    try {
+      const latest = await api<EditableRecord>(`/${type}/${item.id}`);
+      reset({ ...getValues(), ...latest,
+        ...('due' in latest ? { dueAt: latest.due } : {}),
+        ...('startAt' in latest ? { startAt: latest.start, endAt: latest.end } : {}),
+        resourceUrl: 'resourceUrl' in latest ? latest.resourceUrl ?? '' : '',
+      });
+      setItem(latest); setBaseVersion(latest.version); setConflict(false);
+    } catch (error) { serverErrors(error, setError); }
+    finally { setReloading(false); }
+  };
   return (
     <Modal
       title={(item ? "Sửa " : "Thêm ") + definition.name}
@@ -491,7 +513,8 @@ export function RecordEditor({
             <button type="button" className="secondary-btn" onClick={onClose}>
               Hủy
             </button>
-            <button className="primary-btn" disabled={isSubmitting}>
+            {conflict && <button type="button" className="secondary-btn" disabled={isSubmitting || reloading} onClick={reloadLatest}>Tải bản mới</button>}
+            <button className="primary-btn" disabled={isSubmitting || reloading}>
               {isSubmitting ? "Đang lưu…" : "Lưu thay đổi"}
             </button>
           </div>

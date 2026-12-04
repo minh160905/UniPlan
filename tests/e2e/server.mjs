@@ -31,6 +31,11 @@ export async function reviewServer(options = {}) {
 
 export async function write(request, origin, path, data, method = 'POST') {
   const headers = { Origin: origin };
+  const recordPath = path.match(/^\/(semesters|subjects|deadlines|events)\/[^/?]+/u)?.[0];
+  if (recordPath && ['PATCH', 'PUT', 'DELETE'].includes(method)) {
+    const current = await request.get(origin + '/api' + recordPath);
+    if (current.ok()) headers['X-Record-Version'] = String((await current.json()).version);
+  }
   if (!['/auth/register', '/auth/login'].includes(path)) {
     const response = await request.get(origin + '/api/auth/csrf');
     if (!response.ok()) throw new Error('Unable to obtain test CSRF token');

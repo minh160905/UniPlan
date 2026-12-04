@@ -112,7 +112,13 @@ export async function performUserMutation<T>(
     client.getQueryData<Profile | null>(sessionKey)?.id === userId;
   if (!current() || revision !== sessionRevision())
     throw new DOMException("Session changed", "AbortError");
-  const result = await api<T>(path, options);
+  let result: T;
+  try { result = await api<T>(path, options); }
+  catch (error) {
+    if (current() && revision === sessionRevision() && error instanceof RequestError && error.code === 'RECORD_CONFLICT')
+      await refreshAfterMutation(client, userId, path);
+    throw error;
+  }
   const expected = revision + (path === "/users/me/password" ? 1 : 0);
   if (!current() || expected !== sessionRevision())
     throw new DOMException("Session changed", "AbortError");

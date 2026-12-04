@@ -2,6 +2,8 @@
 
 Cập nhật 2026-12-04, giờ Việt Nam. Đối chiếu code tại `main` / merge commit `2836f93` với README sản phẩm, tài liệu 04–06 và tests hiện có. Đây là kết quả rà soát, chưa triển khai các đề xuất bên dưới.
 
+**Cập nhật sau rà soát:** NV-01 và NV-02 đã được sửa/kiểm thử trên nhánh `codex/data-integrity-concurrency`; xem [19](19-NV01-NV02-TOAN-VEN-VA-XUNG-DOT.md) cho hành vi mới, contract version và bằng chứng. Các bước tái hiện bên dưới lưu baseline trước sửa. Google đã merge PR #2 và người dùng test local thành công. NV-03 chưa triển khai.
+
 ## Kết luận
 
 UniPlan đã có các luồng chính cho một ứng dụng quản lý học tập cá nhân: đăng nhập → học kỳ → môn/lịch tuần → deadline/checklist/sự kiện → lịch/tổng quan/thống kê. Các luồng này đã có API, lưu PostgreSQL và UI, không chỉ là demo giao diện.
