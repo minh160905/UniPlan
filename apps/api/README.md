@@ -48,7 +48,7 @@ Thống kê theo khoảng ngày dùng ngày hoàn thành (UTC+7) cho deadline đ
 
 ## Kiểm thử
 
-Sau NV-01/NV-02, sửa/xóa học kỳ/môn/deadline/sự kiện và status/checklist cần header X-Record-Version; import legacy kiểm tính nhất quán lịch sử. Xem [19](../../docs/19-NV01-NV02-TOAN-VEN-VA-XUNG-DOT.md). NV-03 thêm preview/restore JSON với transaction, ID mới và chống nhập trùng; xem [20](../../docs/20-NV03-PHUC-HOI-JSON.md). Suite hiện có 30 frontend, 32 API và 18 E2E desktop; số bên dưới lưu mốc Google trước đó.
+Sau NV-01/NV-02, sửa/xóa học kỳ/môn/deadline/sự kiện và status/checklist cần header X-Record-Version; import legacy kiểm tính nhất quán lịch sử. Xem [19](../../docs/19-NV01-NV02-TOAN-VEN-VA-XUNG-DOT.md). NV-03 thêm preview/restore JSON với transaction, ID mới và chống nhập trùng; xem [20](../../docs/20-NV03-PHUC-HOI-JSON.md). M7.4 bổ sung regression nhắc việc/cascade/biên lịch và sửa dọn DB tạm ở [21](../../docs/21-M74-KIEM-THU-NGHIEP-VU.md). Suite hiện có 30 frontend, 39 API và 24 E2E desktop; số bên dưới lưu mốc Google trước đó.
 
 npm.cmd test hiện chạy 26 test frontend và 18 nhóm API/DB sau bổ sung Google. npm.cmd run build kiểm strict và build; npm.cmd run test:build chạy 18 nhóm trên API biên dịch và HTTP smoke HTML/JS/CSS. Tests yêu cầu TEST_DATABASE_URL riêng, tên DB bắt đầu uniplan_test, role có CREATEDB; mỗi fixture tạo/xóa DB ngẫu nhiên. Không có fallback SQLite cho integration.
 

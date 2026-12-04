@@ -86,7 +86,7 @@ flowchart TB
 | Xuất/nhập | JSON/CSV/ICS đúng; CSV formula; rollback import; không nhầm DB mẫu và DB thật |
 | Vận hành | Restart giữ dữ liệu, migration từ rỗng/nâng cấp, restore DB riêng, proxy HTTPS và CSRF |
 
-Hiện tại dùng Vitest: 22 test frontend (client, cache/routes, form resolver, component) và 11 nhóm backend (app, planner, security, migration); Playwright có 8 bài desktop. Fixture tạo/migrate/xóa DB PostgreSQL tạm qua TEST_DATABASE_URL, tên DB nền bắt đầu uniplan_test và khác DB ứng dụng; role test cần CREATEDB. SQLite chỉ dùng ở seed/fixture chuyển dữ liệu. Assertion nghiệp vụ trước khi chuyển runner được giữ. Không đổi expected chỉ để test xanh khi chưa xác định đó là thay đổi hành vi chủ đích.
+Sau Google, NV-01/NV-02/NV-03 và M7.4, suite có 30 test frontend, 39 nhóm backend và 24 bài Playwright desktop; bằng chứng chạy thực tế theo [10](10-TIEN-DO-VA-BAN-GIAO.md), phạm vi mới theo [21](21-M74-KIEM-THU-NGHIEP-VU.md). Fixture tạo/migrate/xóa DB PostgreSQL tạm qua TEST_DATABASE_URL, tên DB nền bắt đầu uniplan_test và khác DB ứng dụng; role test cần CREATEDB. Đóng pool trước dispose; fixture DROP không FORCE và đóng pool quản trị kể cả khi lỗi, không cần tăng quyền role app. SQLite chỉ dùng ở seed/fixture chuyển dữ liệu. Assertion nghiệp vụ trước khi chuyển runner được giữ. Không đổi expected chỉ để test xanh khi chưa xác định đó là thay đổi hành vi chủ đích.
 
 ## Desktop và review
 
