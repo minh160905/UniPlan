@@ -7,6 +7,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -247,3 +248,18 @@ export const imports = pgTable(
     check("import_source", sql`${t.source} in ('demo','browser')`),
   ],
 );
+export const snapshotPreviews = pgTable('snapshot_previews', {
+  token_hash: text().primaryKey(),
+  student_id: integer().notNull().references(() => students.id, { onDelete: 'cascade' }),
+  snapshot_hash: text().notNull(),
+  plan_hash: text().notNull(),
+  expires_at: timestamp({ withTimezone: true, mode: 'string' }).notNull(),
+}, t => [index('snapshot_previews_expiry').on(t.expires_at)]);
+export const snapshotImports = pgTable('snapshot_imports', {
+  id: text().primaryKey(),
+  student_id: integer().notNull().references(() => students.id, { onDelete: 'cascade' }),
+  snapshot_hash: text().notNull(),
+  exported_at: timestamp({ withTimezone: true, mode: 'string' }).notNull(),
+  imported_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+  counts: jsonb().$type<import('@uniplan/contracts').SnapshotCounts>().notNull(),
+}, t => [unique('snapshot_import_once').on(t.student_id, t.snapshot_hash)]);

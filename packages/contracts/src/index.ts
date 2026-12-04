@@ -150,3 +150,4 @@ export interface LegacySnapshot {
 }
 
 export * from './schemas.js';
+export * from './snapshot.js';

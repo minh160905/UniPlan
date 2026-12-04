@@ -246,6 +246,9 @@ export async function exportData(
 ) {
   const deadlines = await planner.listDeadlines(uid);
   if (format === "json") {
+    const details = [];
+    // JSON collection may run on one transactional connection; do not queue concurrent queries on it.
+    for (const item of deadlines) details.push(await planner.deadline(uid, item.id));
     return {
       type: "application/json; charset=utf-8",
       body: JSON.stringify(
@@ -255,9 +258,7 @@ export async function exportData(
           profile,
           semesters: await planner.semesters(uid),
           subjects: await planner.subjects(uid, new URLSearchParams()),
-          deadlines: await Promise.all(
-            deadlines.map(async (item) => await planner.deadline(uid, item.id)),
-          ),
+          deadlines: details,
           events: await planner.events(uid),
         },
         null,

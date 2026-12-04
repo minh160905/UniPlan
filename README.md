@@ -188,3 +188,5 @@ Mở http://127.0.0.1:3101. db:local tạo cluster phát triển riêng ở cổ
 Dev chạy npm.cmd run dev:api và npm.cmd run dev ở hai terminal; mở http://127.0.0.1:5173. Hai process đọc cùng .env.local ở gốc. Kiểm tra bằng npm.cmd run typecheck, npm.cmd test, npm.cmd run build, rồi npm.cmd run test:build. Tests dùng DB PostgreSQL tạm qua TEST_DATABASE_URL, không dùng DB ứng dụng.
 
 Chuyển SQLite cũ dùng `npm.cmd run db:transfer -- --source data/nguon.sqlite --dry-run`, sau đó bỏ --dry-run khi đã dừng ghi nguồn và đối chiếu. Đích phải rỗng; backup nguồn và báo cáo ở data/. Xem [quy trình chuyển dữ liệu](docs/13-BACKEND-POSTGRESQL.md).
+
+Sao lưu từng tài khoản: vào **Hồ sơ & cài đặt → Tải JSON**. Phần **Phục hồi từ JSON UniPlan** cho xem trước rồi nhập thêm vào cả tài khoản đang có dữ liệu; tạo ID mới, giữ dữ liệu cũ và chặn nhập lặp cùng bản sao lưu. Cơ chế API, giới hạn và cách thử ở [NV-03](docs/20-NV03-PHUC-HOI-JSON.md).

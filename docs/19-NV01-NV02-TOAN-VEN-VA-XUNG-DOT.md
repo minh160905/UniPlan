@@ -1,6 +1,6 @@
 # 19 — NV-01/NV-02: Toàn vẹn import và xung đột nhiều tab
 
-Cập nhật 2026-12-04, giờ Việt Nam. Thực hiện trên nhánh `codex/data-integrity-concurrency`, sau Google đã merge PR #2 vào main (`aec7011`). Giữ giao diện desktop/Open Sans. NV-03 (phục hồi JSON hiện tại) chưa triển khai.
+Cập nhật 2026-12-04, giờ Việt Nam. NV-01/NV-02 đã merge PR #3 (`ebb7aa8`), sau Google PR #2 (`aec7011`). Giữ giao diện desktop/Open Sans. Phần phục hồi JSON NV-03 được triển khai tiếp trên nhánh riêng; xem [20](20-NV03-PHUC-HOI-JSON.md) và [bàn giao](10-TIEN-DO-VA-BAN-GIAO.md).
 
 ## NV-01 — Nhập bản frontend cũ
 

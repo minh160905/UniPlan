@@ -35,6 +35,7 @@ Các đường dẫn dưới đây có tiền tố `/api`. Yêu cầu ghi có d�
 | Thống kê | `GET /statistics/overview`, hỗ trợ `semesterId`, `from`, `to` |
 | Nhắc việc | `GET /notifications`, `POST /notifications/read`, `POST /notifications/:id/read` |
 | Nạp dữ liệu | `GET /imports`, `POST /imports/demo`, `POST /imports/browser` |
+| Phục hồi JSON | `POST /imports/snapshot/preview`, `POST /imports/snapshot`, `GET /imports/snapshots` |
 | Xuất dữ liệu | `GET /exports/csv`, `GET /exports/json`, `GET /exports/ics` |
 
 Danh sách deadline hỗ trợ `semesterId`, `subjectId`, `search`, `type`, `status`, `priority`, `from`, `to`, `period=today|next7` và `sort=due|priority|progress|smart`. Thời điểm nhập thiếu offset được hiểu là UTC+7. Backend lưu UTC và trả các trường như `due`, `start`, `end` theo giờ Việt Nam để hiển thị.
@@ -47,10 +48,10 @@ Thống kê theo khoảng ngày dùng ngày hoàn thành (UTC+7) cho deadline đ
 
 ## Kiểm thử
 
-Sau NV-01/NV-02, sửa/xóa học kỳ/môn/deadline/sự kiện và status/checklist cần header X-Record-Version; import legacy kiểm tính nhất quán lịch sử. Xem [19](../../docs/19-NV01-NV02-TOAN-VEN-VA-XUNG-DOT.md). Suite hiện có 27 frontend, 25 API và 14 E2E desktop; số bên dưới lưu mốc Google trước đó.
+Sau NV-01/NV-02, sửa/xóa học kỳ/môn/deadline/sự kiện và status/checklist cần header X-Record-Version; import legacy kiểm tính nhất quán lịch sử. Xem [19](../../docs/19-NV01-NV02-TOAN-VEN-VA-XUNG-DOT.md). NV-03 thêm preview/restore JSON với transaction, ID mới và chống nhập trùng; xem [20](../../docs/20-NV03-PHUC-HOI-JSON.md). Suite hiện có 30 frontend, 32 API và 18 E2E desktop; số bên dưới lưu mốc Google trước đó.
 
 npm.cmd test hiện chạy 26 test frontend và 18 nhóm API/DB sau bổ sung Google. npm.cmd run build kiểm strict và build; npm.cmd run test:build chạy 18 nhóm trên API biên dịch và HTTP smoke HTML/JS/CSS. Tests yêu cầu TEST_DATABASE_URL riêng, tên DB bắt đầu uniplan_test, role có CREATEDB; mỗi fixture tạo/xóa DB ngẫu nhiên. Không có fallback SQLite cho integration.
 
 Google sign-in dùng GOOGLE_CLIENT_ID, mặc định tắt khi chưa cấu hình. Luồng popup GIS không cần Client Secret; backend kiểm token/nonce và tạo cùng cookie session UniPlan. Cấu hình, linking và API ở [18](../../docs/18-DANG-NHAP-GOOGLE-VA-API.md).
 
-Request body được kiểm bằng Zod, mặc định 96 KiB và import browser 1 MiB. Origin/CSRF bảo vệ thao tác ghi. Response lỗi giữ message, có code/fieldErrors khi phù hợp. /health chỉ kiểm HTTP, /ready kiểm truy vấn bảng students. Xem [hợp đồng API](../../docs/05-HOP-DONG-API.md) và [xác thực](../../docs/06-XAC-THUC-VA-QUYEN.md).
+Request body được kiểm bằng Zod, mặc định 96 KiB, import browser 1 MiB; file snapshot 5 MiB (body thêm 1024 byte wrapper/token). Origin/CSRF bảo vệ thao tác ghi. Response lỗi giữ message, có code/fieldErrors khi phù hợp. /health chỉ kiểm HTTP, /ready kiểm truy vấn bảng students. Xem [hợp đồng API](../../docs/05-HOP-DONG-API.md) và [xác thực](../../docs/06-XAC-THUC-VA-QUYEN.md).
