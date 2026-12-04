@@ -83,6 +83,22 @@ if (mode === 'backup') {
     const subject = await (await api('/subjects', { semesterId: term.id, name: 'Docker subject', code: 'DOCKER' }, 'POST')).json();
     const deadline = await (await api('/deadlines', { subjectId: subject.id, title: 'Persistent Docker deadline', dueAt: '2027-01-01T23:59', checklist: [{ text: 'Verified', done: true }, { text: 'Pending', done: false }] }, 'POST')).json();
     assert.equal(deadline.progress, 50);
+    const snapshot = await (await api('/exports/json')).json();
+    const preview = await (await api('/imports/snapshot/preview', { snapshot }, 'POST')).json();
+    assert.equal(preview.counts.deadlines, 1);
+    assert.equal((await (await api('/semesters')).json()).length, 1, 'Preview must not import data');
+    assert.equal((await api('/imports/snapshot', { snapshot, previewToken: preview.previewToken }, 'POST')).status(), 201);
+    const termsAfterRestore = await (await api('/semesters')).json();
+    assert.equal(termsAfterRestore.length, 2);
+    assert.ok(termsAfterRestore.some(item => item.id === term.id && item.state === 'current' && item.version === term.version));
+    assert.equal((await (await api('/imports/snapshots')).json()).length, 1);
+    const csrf = await (await client.get('/api/auth/csrf')).json();
+    const duplicate = await client.post('/api/imports/snapshot/preview', {
+      headers: { Origin: origin, 'X-CSRF-Token': csrf.token }, data: { snapshot },
+    });
+    assert.equal(duplicate.status(), 409);
+    assert.equal((await duplicate.json()).code, 'SNAPSHOT_ALREADY_IMPORTED');
+    console.log('JSON export, preview, additive restore and duplicate protection passed through Caddy.');
     if (!tls) {
       assert.equal(sql('postgres', `SELECT rolsuper||':'||rolcreatedb||':'||rolcreaterole FROM pg_roles WHERE rolname='uniplan_app'`), 'false:false:false');
       compose('restart', 'db', 'api');

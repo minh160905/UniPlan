@@ -14,6 +14,7 @@ import { errorMessage, isRecord, reminderDays } from "../../client";
 import { useApiQuery } from "../../lib/queries";
 import demo from "../../../../../database/demo.json";
 import { GoogleSignIn } from '../auth/GoogleSignIn';
+import { SnapshotRestore } from './SnapshotRestore';
 const initials = (name: string) =>
   name
     .trim()
@@ -166,6 +167,7 @@ export function ProfilePage({
               ))}
             </div>
           </section>
+          <SnapshotRestore />
           <section className="panel data-panel">
             <h3>Dữ liệu mẫu</h3>
             <p>

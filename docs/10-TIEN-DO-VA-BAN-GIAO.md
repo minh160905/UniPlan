@@ -6,7 +6,13 @@ Cập nhật 2026-12-04, giờ Việt Nam. M1–M4 và font đã commit/push ở
 
 ## Bổ sung NV-01/NV-02
 
-Nhánh `codex/data-integrity-concurrency`: kiểm import frontend cũ trước ghi, giữ completedAt gốc và chống ghi đè bản cũ cho học kỳ/môn/deadline/sự kiện, status/checklist và delete. Migration 0002 thêm version/trigger; API bắt buộc X-Record-Version khi sửa/xóa, UI giữ nháp và chỉ tải bản mới sau xác nhận. Hướng dẫn/evidence tại [19](19-NV01-NV02-TOAN-VEN-VA-XUNG-DOT.md). Local: 27 frontend, 24 API source + 24 dist trong lượt verify đầu và thêm migration test đạt riêng trên cả hai runtime (tổng suite 25 API); 14 E2E desktop đạt, các ca integrity được chạy lại sau điều chỉnh UX. Chưa triển khai NV-03. Trạng thái CI/PR của nhánh mới theo GitHub, không dùng CI cũ làm bằng chứng cho thay đổi này.
+NV-01/NV-02 đã merge [PR #3](https://github.com/minh160905/UniPlan/pull/3), main `ebb7aa8`; người dùng xác nhận CI xanh và thử thông báo xung đột thành công. Kiểm import frontend cũ trước ghi, giữ completedAt gốc và chống ghi đè bản cũ cho học kỳ/môn/deadline/sự kiện, status/checklist và delete. Migration 0002 thêm version/trigger; API bắt buộc X-Record-Version khi sửa/xóa, UI giữ nháp và chỉ tải bản mới sau xác nhận. Hướng dẫn/evidence tại [19](19-NV01-NV02-TOAN-VEN-VA-XUNG-DOT.md). Local: 27 frontend, tổng suite 25 API source/dist; 14 E2E desktop đạt.
+
+## Bổ sung NV-03
+
+Nhánh `codex/json-snapshot-restore` bổ sung phục hồi JSON version 1 theo lựa chọn của chủ dự án: **nhập thêm vào cả tài khoản đã có dữ liệu**. Có xem trước số lượng, tên/kỳ current sẽ đổi, xác nhận, lịch sử nhập; tạo ID mới và giữ UTC/completedAt/checklist. Token xem trước gắn owner/nội dung/kế hoạch, hết hạn 10 phút; chặn nhập lặp và rollback toàn bộ khi lỗi. Không nhập profile/credentials/Google/session/settings. Migration 0003 chỉ thêm hai bảng preview/receipt. Hợp đồng, sơ đồ, giới hạn và cách test ở [20](20-NV03-PHUC-HOI-JSON.md).
+
+Build/typecheck toàn workspace và E2E đạt; 30 frontend, 32 API source + 32 dist và HTTP smoke đạt. Kiểm thử phát hiện và đã sửa lỗi chọn lại cùng tệp sau phục hồi; đã chạy lại typecheck web, 30 frontend và toàn bộ 18 E2E desktop, đều đạt. Docker build/migrate healthy; phục hồi JSON qua Caddy HTTP/HTTPS, chống trùng, Secure cookie, restart và backup/restore khớp 17 bảng/view đạt. Runtime audit 0 lỗ hổng. Backup trước migration khớp 15 bảng/view, dump giữ trong data/backups (gitignore). Đã trả Docker về HTTP localhost:8080. CI/PR của thay đổi mới theo GitHub; CI cũ không thay cho kiểm chứng NV-03.
 
 ## Trạng thái thực tế
 
@@ -58,7 +64,7 @@ Giữ phạm vi desktop, không dùng shadcn/ui và không mang phân quyền nh
 
 Chi tiết công nghệ, lệnh, giới hạn và báo cáo: **[13 — Backend và PostgreSQL](13-BACKEND-POSTGRESQL.md)**. Tài liệu 11/12 lưu lịch sử M1.1/M1.2, không dùng cấu hình SQLite cũ để chạy bản hiện tại.
 
-## Bước tiếp theo
+## Ghi nhận lịch sử sau M6, trước NV-01/NV-02/NV-03
 
 Theo yêu cầu bổ sung sau rà soát, nhánh `codex/google-sign-in` đã có Google Identity Services, xác minh ID token/nonce phía backend, tạo tài khoản Google-only và liên kết chủ động cho tài khoản local. Tài liệu API/cấu hình ở [18](18-DANG-NHAP-GOOGLE-VA-API.md). Local verify đạt 26 frontend, 18 API source + 18 dist, 10 E2E desktop; migration nâng cấp từ 0000 giữ credential/session đã có. Docker build/healthy, backup trước migration và verify sau migration đạt, phục hồi khớp 15 bảng/view; runtime audit 0. **Đã cấu hình Client ID local/Docker và chủ dự án xác nhận đăng nhập Google thật thành công trên localhost sau khi sửa origin**. Người dùng đã xác nhận thử tạo dữ liệu, đăng xuất/đăng nhập Google lại ổn trên localhost. Xác nhận live này tách biệt với provider giả lập trong test; chưa nghiệm thu domain online. Bản Google được bàn giao trên nhánh riêng; trạng thái commit/CI/PR được ghi ở mục bàn giao Google khi có kết quả thực tế. CI xanh của M5–M6 không thay cho CI của thay đổi Google. Các phát hiện NV-01/NV-02/NV-03 ở tài liệu 17 chưa được sửa trong mốc Google.
 
@@ -72,6 +78,8 @@ Trước M4, theo yêu cầu mới đã thống nhất font toàn ứng dụng s
 
 ## Giới hạn cần nhớ
 
-Database chuyển lần này là DB demo đang phục vụ trước đó, không phải mọi SQLite trên máy. Bản ghi mới sau cutover chỉ nằm trong PostgreSQL; không quay lại SQLite cũ để sửa lỗi. Chưa có version chống form cũ ghi đè giữa hai tab, limiter chia sẻ nhiều replica, phân trang API hoặc nhập lại JSON backend. Domain, proxy production và lịch lưu backup sẽ chốt khi có môi trường thật.
+Bước tiếp theo hiện tại: chủ dự án thử giao diện NV-03 theo tài liệu 20, xem PR/CI rồi quyết định merge. Sau đó bổ sung kiểm thử nhắc việc/cascade/biên lịch theo M7.4 trong tài liệu 17; DB online/Vercel vẫn để sau khi nghiệp vụ ổn định.
+
+Database chuyển lần này là DB demo đang phục vụ trước đó, không phải mọi SQLite trên máy. Bản ghi mới sau cutover chỉ nằm trong PostgreSQL; không quay lại SQLite cũ để sửa lỗi. Đã có version chống form cũ ghi đè và phục hồi JSON bổ sung; mỗi graph snapshot nhập tối đa một lần/tài khoản, chưa có ghi đè/hoàn tác/import chọn lọc. Chưa có limiter chia sẻ nhiều replica hoặc phân trang API. Domain, proxy production và lịch lưu backup sẽ chốt khi có môi trường thật.
 
 Khi thay dependency/API/schema/cách chạy, cập nhật tài liệu liên quan và ghi bằng chứng kiểm tra. Không đánh dấu công nghệ đã triển khai chỉ vì có tên trong thiết kế.

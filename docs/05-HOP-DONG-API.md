@@ -96,7 +96,17 @@ Response status của ví dụ giả định thời điểm đọc trước hạ
 - Không thêm pagination làm đổi mảng response trong lúc port. Nếu bổ sung sau, cập nhật contracts, UI, test và tài liệu trong cùng thay đổi.
 - Zod kiểm params/query/body ở backend; string query cần parse sang số/boolean tường minh. Không dùng truthiness để biến chuỗi `false` thành true.
 - Client validation chỉ giúp nhập liệu; không thay owner check, unique check, thời gian và transaction ở service/DB.
-- Giữ giới hạn body hiện tại: mặc định 96 KiB; legacy import 1 MiB. Express phải phân biệt 400 JSON lỗi, 413 quá lớn và 415 sai Content-Type.
+- Giới hạn body: mặc định 96 KiB; legacy import 1 MiB. Snapshot JSON tối đa 5 MiB; body hai endpoint snapshot thêm 1024 byte cho wrapper/token. Express phân biệt 400 JSON lỗi, 413 quá lớn và 415 sai Content-Type.
+
+### Phục hồi snapshot JSON (NV-03)
+
+| Endpoint | Request / response |
+| --- | --- |
+| `POST /imports/snapshot/preview` | `{ snapshot }` → `200` token 10 phút, counts, kế hoạch tên/trạng thái học kỳ và warnings; chưa nhập dữ liệu học tập |
+| `POST /imports/snapshot` | `{ snapshot, previewToken }` → `201` receipt `{ id, importedAt, exportedAt, counts }` |
+| `GET /imports/snapshots` | `200` mảng tối đa 20 receipt mới nhất của tài khoản |
+
+Cả ba cần phiên; POST cần Origin/CSRF. Luồng nhập bổ sung tạo ID mới và ánh xạ quan hệ; giữ dữ liệu, hồ sơ và đăng nhập đang có. Mỗi graph snapshot được nhập tối đa một lần cho mỗi tài khoản. Preview gắn với owner, nội dung và kế hoạch đích; dữ liệu đích đổi làm kế hoạch thay đổi phải xem trước lại. `409 SNAPSHOT_ALREADY_IMPORTED`, `SNAPSHOT_PREVIEW_INVALID`, `SNAPSHOT_PREVIEW_STALE`; file không hợp lệ trả `400 VALIDATION_ERROR` hoặc `SNAPSHOT_INVALID`. Khôi phục lỗi rollback toàn bộ. JSON export lấy graph nhất quán trong transaction cùng khóa owner với thao tác ghi. Chi tiết schema, giới hạn, quy tắc tên/kỳ current và sơ đồ: [20](20-NV03-PHUC-HOI-JSON.md).
 
 ## Lỗi và HTTP client
 

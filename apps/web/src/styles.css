@@ -1546,6 +1546,11 @@
     line-height: 1.5;
   }
   .google-sign-in { display: grid; justify-items: center; gap: 8px; }
+  .snapshot-preview { display: grid; gap: 12px; margin-top: 16px; }
+  .snapshot-preview table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+  .snapshot-preview th, .snapshot-preview td { padding: 10px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .snapshot-restore p, .snapshot-history li { overflow-wrap: anywhere; }
+  .snapshot-history { margin-top: 16px; }
   .google-sign-in p { font-size: 0.85rem; margin: 0; text-align: center; }
   .google-sign-in .muted { color: var(--muted); }
   .google-account { display: grid; gap: 12px; margin-top: 16px; }

@@ -135,4 +135,5 @@ flowchart LR
 - DTO dùng camelCase; cột SQL dùng snake_case; mapper chuyển đổi ở backend.
 - Test đơn vị/component đặt cạnh mã khi thuận tiện; test tích hợp DB và E2E có fixture/setup riêng.
 - Không commit node_modules, dist, database chạy thật, .env hoặc báo cáo test chứa dữ liệu riêng tư.
+- NV-03: schema snapshot chung ở `packages/contracts/src/snapshot.ts`; validation/plan/transaction import ở `apps/api/src/snapshot-import.ts`; UI ở `apps/web/src/features/profile/SnapshotRestore.tsx`; migration `0003` và tests API/component/E2E đi cùng tính năng. Xem [20](20-NV03-PHUC-HOI-JSON.md).
 - M1.1 đã di chuyển src vào apps/web/src và server vào apps/api/src; test vào apps/api/tests. Bảng ánh xạ phía trên giữ tên cũ để giải thích nguồn gốc. Cây đích chi tiết còn là hướng triển khai; không coi mọi feature/module đã được tạo.

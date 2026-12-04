@@ -14,6 +14,9 @@ import {
   registerSchema,
   loginSchema,
   googleLoginSchema,
+  SNAPSHOT_MAX_BYTES,
+  snapshotPreviewSchema,
+  snapshotRestoreSchema,
   profileSchema,
   passwordSchema,
   semesterSchema,
@@ -28,6 +31,7 @@ import { createAuth } from "./auth.js";
 import { createGoogleAuth, type GoogleVerifier } from "./google-auth.js";
 import { createPlanner } from "./planner.js";
 import { importBrowser, importDemo } from "./imports.js";
+import { previewSnapshot, restoreSnapshot, snapshotHistory } from './snapshot-import.js';
 import { exportData, markReminders, reminders, statistics } from "./reports.js";
 import { type Database, transaction } from "./storage.js";
 import { ApiError, object, reject } from "./validation.js";
@@ -338,14 +342,23 @@ export function createApp({
     ({ uid, input }) => importBrowser(db, planner, uid, input),
     { status: 201, body: legacySchema, max: "1mb" },
   );
+  route('post', '/imports/snapshot/preview', ({ uid, input }) => previewSnapshot(db, planner, uid, snapshotPreviewSchema.parse(input).snapshot), {
+    body: snapshotPreviewSchema, max: `${SNAPSHOT_MAX_BYTES + 1024}b`,
+  });
+  route('post', '/imports/snapshot', ({ uid, input }) => {
+    const parsed = snapshotRestoreSchema.parse(input);
+    return restoreSnapshot(db, planner, uid, parsed.snapshot, parsed.previewToken);
+  }, { body: snapshotRestoreSchema, status: 201, max: `${SNAPSHOT_MAX_BYTES + 1024}b` });
+  route('get', '/imports/snapshots', ({ uid }) => snapshotHistory(db, uid));
   for (const format of ["json", "csv", "ics"] as const)
     route("get", "/exports/" + format, async ({ uid, res }) => {
-      const file = await exportData(
-        planner,
-        uid,
-        format,
-        await auth.profile(uid),
-      );
+      const collect = async () => exportData(planner, uid, format, await auth.profile(uid));
+      const file = format === 'json' ? await transaction(db, async () => {
+        // All application planning/profile writes lock this owner row too.
+        // Collect a consistent graph instead of mixing records across concurrent edits.
+        await db.get('SELECT id FROM students WHERE id=? FOR UPDATE', uid);
+        return collect();
+      }) : await collect();
       res
         .set({
           "Content-Type": file.type,
