@@ -453,6 +453,10 @@ export default function Workspace({
           subjects={editorSubjects}
           user={user}
           onClose={() => setEditor(null)}
+          onSeriesSaved={count => {
+            setEditor(null);
+            changed(`Đã tạo ${count} deadline`);
+          }}
           onSaved={(item, type) => {
             setEditor(null);
             if (type === "semesters") setSelectedTerm(Number(item.id));

@@ -61,6 +61,7 @@ export interface RecordEditorProps {
   user: Profile;
   onClose: () => void;
   onSaved: (item: EditableRecord, type: RecordType) => void;
+  onSeriesSaved: (count: number) => void;
 }
 export type CSSVariables = CSSProperties & {
   [key: `--${string}`]: string | number;

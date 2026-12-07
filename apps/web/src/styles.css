@@ -1171,6 +1171,12 @@
   .form-grid textarea {
     @apply min-h-[85px] resize-y;
   }
+  .form-grid .weekly-toggle {
+    @apply flex items-center gap-2;
+  }
+  .form-grid .weekly-toggle input {
+    @apply w-auto p-0;
+  }
   .modal-actions {
     border-top: 1px solid var(--line);
     @apply flex justify-end gap-[8px] mt-[22px] pt-[17px];

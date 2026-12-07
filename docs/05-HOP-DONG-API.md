@@ -98,6 +98,10 @@ Response status của ví dụ giả định thời điểm đọc trước hạ
 - Client validation chỉ giúp nhập liệu; không thay owner check, unique check, thời gian và transaction ở service/DB.
 - Giới hạn body: mặc định 96 KiB; legacy import 1 MiB. Snapshot JSON tối đa 5 MiB; body hai endpoint snapshot thêm 1024 byte cho wrapper/token. Express phân biệt 400 JSON lỗi, 413 quá lớn và 415 sai Content-Type.
 
+### Deadline hàng loạt và lặp hằng tuần
+
+Batch gửi phiên bản cho từng deadline trong body để kiểm tra toàn bộ trước khi ghi. Luồng lặp hằng tuần nhận bản mẫu và ngày kết thúc để xem trước, rồi xác nhận bằng danh sách hạn nộp và mã yêu cầu chống tạo trùng. Xem [23](23-DEADLINE-HANG-LOAT-VA-LAP-TUAN.md) cho contract và các giới hạn.
+
 ### Đổi lịch từng buổi
 
 `PUT /class-exceptions/:id` dùng ID môn, session/CSRF và `X-Record-Version` lấy từ `subjectVersion` của mục lịch. Gửi ngày và giờ bắt đầu của buổi gốc cùng thay đổi nghỉ, dời, học bù hoặc hoàn tác. Trùng giờ trả `409 CLASS_TIME_CONFLICT` và giao diện hỏi xác nhận trước khi gửi lại. Xem [22](22-DOI-LICH-TUNG-BUOI.md) cho schema, quy tắc lịch tuần và định dạng ICS/JSON.

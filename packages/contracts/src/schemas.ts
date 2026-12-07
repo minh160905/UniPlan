@@ -96,6 +96,24 @@ export const statusSchema = z.object({
   status: z.enum(["pending", "in_progress", "completed"]),
   progress: z.number().int().min(1).max(99).optional(),
 });
+export const DEADLINE_BATCH_LIMIT = 50;
+export const deadlineBulkSchema = z.object({
+  records: z.array(z.object({ id: z.number().int().positive().max(2147483647), version: z.number().int().positive().max(2147483647) }))
+    .min(1).max(DEADLINE_BATCH_LIMIT),
+  change: z.discriminatedUnion('action', [
+    z.object({ action: z.literal('complete') }),
+    z.object({ action: z.literal('reopen') }),
+    z.object({ action: z.literal('priority'), priority: z.enum(['low', 'medium', 'high']) }),
+  ]),
+});
+export const deadlineWeeklySchema = z.object({
+  template: deadlineSchema.extend({ subjectId: text(120), title: text(200), dueAt: text(40) }),
+  until: z.string().length(10),
+});
+export const deadlineWeeklyCreateSchema = deadlineWeeklySchema.extend({
+  requestId: z.uuid(),
+  dueDates: z.array(text(40)).min(2).max(DEADLINE_BATCH_LIMIT),
+});
 export const eventSchema = z
   .object({
     subjectId: text(120),

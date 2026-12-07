@@ -8,7 +8,7 @@ import type {
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
-import { timingSafeEqual } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { ZodError, type ZodType } from "zod";
 import {
   registerSchema,
@@ -22,6 +22,9 @@ import {
   semesterSchema,
   subjectSchema,
   deadlineSchema,
+  deadlineBulkSchema,
+  deadlineWeeklySchema,
+  deadlineWeeklyCreateSchema,
   eventSchema,
   statusSchema,
   checklistSchema,
@@ -37,6 +40,7 @@ import { exportData, markReminders, reminders, statistics } from "./reports.js";
 import { type Database, transaction } from "./storage.js";
 import { ApiError, object, reject } from "./validation.js";
 import { updateClassException } from './class-exceptions.js';
+import { createWeeklyDeadlines, previewWeeklyDeadlines, updateDeadlineBatch } from './deadline-batches.js';
 interface Options {
   database: Database;
   seed?: string;
@@ -260,6 +264,12 @@ export function createApp({
     ({ uid, input, req, res }) => auth.changePassword(uid, input, req, res),
     { body: passwordSchema },
   );
+  route('patch', '/deadlines/batch', ({ uid, input }) => updateDeadlineBatch(planner, uid, input), { body: deadlineBulkSchema });
+  route('post', '/deadlines/weekly/preview', async ({ uid, input }) => ({
+    ...await previewWeeklyDeadlines(planner, uid, input),
+    requestId: randomUUID(),
+  }), { body: deadlineWeeklySchema });
+  route('post', '/deadlines/weekly', ({ uid, input }) => createWeeklyDeadlines(db, planner, uid, input), { body: deadlineWeeklyCreateSchema, status: 201 });
   crud(
     "/semesters",
     planner.semesters,
