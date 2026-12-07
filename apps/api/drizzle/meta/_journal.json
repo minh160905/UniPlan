@@ -29,6 +29,13 @@
       "when": 1796379272618,
       "tag": "0003_lazy_thanos",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796658729414,
+      "tag": "0004_kind_taskmaster",
+      "breakpoints": true
     }
   ]
 }

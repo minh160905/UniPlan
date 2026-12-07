@@ -1,5 +1,21 @@
 ﻿import { z } from "zod";
 const text = (max: number) => z.string().max(max);
+export const classExceptionChangeSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('cancel') }),
+  z.object({
+    action: z.enum(['move', 'makeup']),
+    date: z.string().length(10),
+    start: z.string().length(5),
+    end: z.string().length(5),
+    location: z.string().max(250),
+  }),
+]);
+export const classExceptionRequestSchema = z.object({
+  originalDate: z.string().length(10),
+  slotStart: z.string().length(5),
+  change: classExceptionChangeSchema.nullable(),
+  allowConflict: z.boolean().optional(),
+});
 export const registerSchema = z.object({
   name: text(100).trim().min(1),
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)),

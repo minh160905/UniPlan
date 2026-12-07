@@ -27,6 +27,7 @@ import type {
 } from "./ui-types";
 import { Icon } from "./icons";
 import { Modal, Picker } from "./Editors";
+import { ClassExceptionForm } from './features/calendar/ClassExceptionForm';
 import {
   api,
   RequestError,
@@ -896,6 +897,7 @@ export function CalendarPage({
                         onClick={() => open(item)}
                       >
                         {item.start.slice(11, 16)} {item.title}
+                        {item.category === 'class' && item.exception && ` · ${categoryLabel(item)}`}
                       </button>
                     ),
                   )}
@@ -922,6 +924,10 @@ export function CalendarPage({
           </p>
           <p>Kết thúc {formatDateTime(selected.end)}</p>
           {selected.location && <p>{selected.location}</p>}
+          {selected.category === 'class' && <>
+            <ClassExceptionForm item={selected} onSaved={() => setSelected(null)} />
+            <p>Để đổi lịch tất cả các tuần, vào Môn học → Chỉnh sửa môn.</p>
+          </>}
           {selected.category === "event" && (
             <div className="record-actions flex items-center gap-2 flex-wrap">
               <button
@@ -952,6 +958,11 @@ export function CalendarPage({
 
 function categoryLabel(item: CalendarItem) {
   if (item.category === "deadline") return labels.type[item.type];
+  if (item.category === 'class') {
+    if (item.exception?.action === 'cancel') return 'Nghỉ học';
+    if (item.exception?.action === 'makeup') return 'Học bù';
+    if (item.exception?.action === 'move') return 'Đổi lịch';
+  }
   return item.category === "class"
     ? "Lịch học · " + labels.delivery[item.delivery]
     : labels.kind[item.kind];

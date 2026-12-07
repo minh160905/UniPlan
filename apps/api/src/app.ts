@@ -25,6 +25,7 @@ import {
   eventSchema,
   statusSchema,
   checklistSchema,
+  classExceptionRequestSchema,
   legacySchema,
 } from "@uniplan/contracts";
 import { createAuth } from "./auth.js";
@@ -35,6 +36,7 @@ import { previewSnapshot, restoreSnapshot, snapshotHistory } from './snapshot-im
 import { exportData, markReminders, reminders, statistics } from "./reports.js";
 import { type Database, transaction } from "./storage.js";
 import { ApiError, object, reject } from "./validation.js";
+import { updateClassException } from './class-exceptions.js';
 interface Options {
   database: Database;
   seed?: string;
@@ -315,6 +317,10 @@ export function createApp({
     { status: 201 },
   );
   route("get", "/calendar", ({ uid, query }) => planner.calendar(uid, query));
+  route('put', '/class-exceptions/:id', async ({ uid, id, input, req }) => {
+    checkVersion(req, await planner.subject(uid, id));
+    await updateClassException(db, planner, uid, id, input);
+  }, { body: classExceptionRequestSchema, status: 204 });
   route("get", "/statistics/overview", ({ uid, query }) =>
     statistics(planner, uid, query),
   );
@@ -352,8 +358,8 @@ export function createApp({
   route('get', '/imports/snapshots', ({ uid }) => snapshotHistory(db, uid));
   for (const format of ["json", "csv", "ics"] as const)
     route("get", "/exports/" + format, async ({ uid, res }) => {
-      const collect = async () => exportData(planner, uid, format, await auth.profile(uid));
-      const file = format === 'json' ? await transaction(db, async () => {
+      const collect = async () => exportData(db, planner, uid, format, await auth.profile(uid));
+      const file = format !== 'csv' ? await transaction(db, async () => {
         // All application planning/profile writes lock this owner row too.
         // Collect a consistent graph instead of mixing records across concurrent edits.
         await db.get('SELECT id FROM students WHERE id=? FOR UPDATE', uid);

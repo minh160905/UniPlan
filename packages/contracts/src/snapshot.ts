@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { semesterSchema, subjectSchema, deadlineSchema, eventSchema } from './schemas.js';
+import { semesterSchema, subjectSchema, deadlineSchema, eventSchema, classExceptionChangeSchema } from './schemas.js';
 
 export const SNAPSHOT_MAX_BYTES = 5 * 1024 * 1024;
 const id = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
@@ -16,6 +16,12 @@ export const snapshotSchema = z.object({
     checklist: z.array(z.object({ text: z.string().max(180), done: z.boolean() })).max(50),
   })).max(2000),
   events: z.array(eventSchema.required().extend({ id, semesterId: id })).max(2000),
+  classExceptions: z.array(z.object({
+    subjectId: z.string().min(1).max(120),
+    originalDate: z.string().length(10),
+    slotStart: z.string().length(5),
+    change: classExceptionChangeSchema,
+  })).max(2000).optional(),
 }).strict();
 export const snapshotPreviewSchema = z.object({ snapshot: snapshotSchema });
 export const snapshotRestoreSchema = snapshotPreviewSchema.extend({ previewToken: z.string().regex(/^[a-f0-9]{64}$/) });

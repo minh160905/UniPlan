@@ -10,9 +10,11 @@ interface IcsItem {
   description?: string;
   location?: string;
   until?: string;
+  excluded?: string[];
 }
 import { DAY, dayStart, localDay, shiftDay } from "./storage.js";
 import * as v from "./validation.js";
+import { listClassExceptions, weekday } from './class-exceptions.js';
 export async function statistics(
   planner: Planner,
   uid: number,
@@ -239,6 +241,7 @@ function foldLine(line: string) {
   return result;
 }
 export async function exportData(
+  db: Database,
   planner: Planner,
   uid: number,
   format: "json" | "csv" | "ics",
@@ -246,6 +249,7 @@ export async function exportData(
 ) {
   const deadlines = await planner.listDeadlines(uid);
   if (format === "json") {
+    const classExceptions = await listClassExceptions(db, uid);
     const details = [];
     // JSON collection may run on one transactional connection; do not queue concurrent queries on it.
     for (const item of deadlines) details.push(await planner.deadline(uid, item.id));
@@ -260,6 +264,7 @@ export async function exportData(
           subjects: await planner.subjects(uid, new URLSearchParams()),
           deadlines: details,
           events: await planner.events(uid),
+          ...(classExceptions.length ? { classExceptions } : {}),
         },
         null,
         2,
@@ -312,25 +317,40 @@ export async function exportData(
   const terms = new Map(
     (await planner.semesters(uid)).map((term) => [term.id, term]),
   );
+  const overrides = await listClassExceptions(db, uid);
   for (const course of await planner.subjects(uid, new URLSearchParams())) {
     const term = terms.get(course.semesterId);
     if (!term) v.reject("Không tìm thấy học kỳ.", 500);
-    const weekday = new Date(term.start + "T00:00Z").getUTCDay() || 7;
+    const firstWeekday = weekday(term.start);
     for (const slot of course.slots) {
-      const day = shiftDay(term.start, (slot.weekday - weekday + 7) % 7);
+      const day = shiftDay(term.start, (slot.weekday - firstWeekday + 7) % 7);
       if (day > term.end) continue;
-      const at = (time: string) =>
-        new Date(day + "T" + time + ":00+07:00").toISOString();
+      const at = (on: string, time: string) =>
+        new Date(on + "T" + time + ":00+07:00").toISOString();
+      const changes = overrides.filter(row => row.subjectId === course.id &&
+        row.slotStart === slot.start && weekday(row.originalDate) === slot.weekday);
+      const id = `class-${course.id}-${slot.weekday}-${slot.start}`;
       items.push({
-        id: `class-${course.id}-${slot.weekday}-${slot.start}`,
+        id,
         title: course.name,
-        start: at(slot.start),
-        end: at(slot.end),
+        start: at(day, slot.start),
+        end: at(day, slot.end),
         location: slot.location,
+        excluded: changes.map(row => at(row.originalDate, slot.start)),
         until: new Date(
           Date.parse(dayStart(shiftDay(term.end, 1))) - 1000,
         ).toISOString(),
       });
+      for (const { originalDate, change } of changes) {
+        if (change.action === 'cancel') continue;
+        items.push({
+          id: `${id}-${originalDate}`,
+          title: course.name + (change.action === 'makeup' ? ' (Học bù)' : ' (Đổi lịch)'),
+          start: at(change.date, change.start),
+          end: at(change.date, change.end),
+          location: change.location,
+        });
+      }
     }
   }
   const calendar = [
@@ -350,6 +370,7 @@ export async function exportData(
     if (entry.end) calendar.push(`DTEND:${icsDate(entry.end)}`);
     if (entry.until)
       calendar.push(`RRULE:FREQ=WEEKLY;UNTIL=${icsDate(entry.until)}`);
+    for (const excluded of entry.excluded ?? []) calendar.push(`EXDATE:${icsDate(excluded)}`);
     if (entry.description)
       calendar.push(`DESCRIPTION:${escapeIcs(entry.description)}`);
     if (entry.location) calendar.push(`LOCATION:${escapeIcs(entry.location)}`);
