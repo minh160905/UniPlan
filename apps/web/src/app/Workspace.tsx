@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Outlet,
   useLocation,
@@ -9,6 +9,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type {
   DeadlineDetail,
+  EmailSettings,
   Notifications,
   Profile,
   ProfilePatch,
@@ -89,6 +90,7 @@ export default function Workspace({
   const route = { key: location.pathname.split("/")[1] };
   const client = useQueryClient();
   const mutation = useApiMutation<unknown>();
+  const removing = useRef(false);
   const logout = useMutation({
     mutationFn: () => api("/auth/logout", { method: "POST" }),
   });
@@ -107,6 +109,7 @@ export default function Workspace({
   const semesters = useApiQuery<Semester[]>("/semesters");
   const courses = useApiQuery<Subject[]>("/subjects");
   const notifications = useApiQuery<Notifications>("/notifications");
+  const email = useApiQuery<EmailSettings>('/users/me/email');
   const terms = semesters.data ?? [];
   const term = activeTerm(terms, selectedTerm);
   useEffect(() => {
@@ -169,14 +172,30 @@ export default function Workspace({
     item: { id: RecordId; version: number },
     prompt: string,
   ) => {
-    if (!window.confirm(prompt)) return false;
-    const { ok } = await mutate(
-      `/${type}/${item.id}`,
-      { method: "DELETE", version: item.version },
-      "Đã xóa bản ghi",
-    );
-    if (ok && type === "deadlines") closeDetails();
-    return ok;
+    if (removing.current) return false;
+    removing.current = true;
+    try {
+      let message = prompt + '\nMục đã xóa có thể khôi phục trong Hồ sơ & cài đặt → Thùng rác.';
+      if (type === 'subjects' || type === 'semesters') {
+        const impact = await api<{ subjects: number; slots: number; deadlines: number; events: number }>(
+          `/deletion-impact/${encodeURIComponent(item.id)}?kind=${type}`,
+        );
+        message += `\nẢnh hưởng: ${impact.subjects} môn, ${impact.slots} lịch tuần, ${impact.deadlines} deadline, ${impact.events} sự kiện.`;
+      }
+      if (!window.confirm(message)) return false;
+      const { ok } = await mutate(
+        `/${type}/${item.id}`,
+        { method: "DELETE", version: item.version },
+        "Đã xóa bản ghi",
+      );
+      if (ok && type === "deadlines") closeDetails();
+      return ok;
+    } catch (error) {
+      feedback(errorMessage(error), true);
+      return false;
+    } finally {
+      removing.current = false;
+    }
   };
   const changeStatus = (
     id: RecordId,
@@ -467,6 +486,7 @@ export default function Workspace({
       {profileEditor && (
         <ProfileEditor
           user={user}
+          verifiedEmailChanges={email.data?.enabled}
           password={profileEditor === "password"}
           onClose={() => setProfileEditor(null)}
           onSaved={() => {
@@ -525,6 +545,8 @@ export function WorkspacePage({
         user={c.user}
         onOpen={c.openDetails}
         onAdd={c.add}
+        subjects={c.subjects}
+        onMutate={c.mutate}
       />
     );
   if (page === "deadlines")

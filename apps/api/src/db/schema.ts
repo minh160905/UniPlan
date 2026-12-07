@@ -22,6 +22,7 @@ export const students = pgTable(
     id: integer().primaryKey().generatedByDefaultAsIdentity(),
     name: text().notNull(),
     email: text().notNull(),
+    email_verified: boolean().notNull().default(false),
     program: text().notNull(),
     theme: text().notNull().default("light"),
     reminder_days: integer().notNull().default(3),
@@ -34,6 +35,14 @@ export const students = pgTable(
     check("student_reminder", sql`${t.reminder_days} in (1,3,7)`),
   ],
 );
+export const accountTokens = pgTable('account_tokens', {
+  student_id: integer().notNull().references(() => students.id, { onDelete: 'cascade' }),
+  purpose: text().notNull(),
+  token_hash: text().notNull().unique(),
+  email: text().notNull(),
+  issued_at: timestamp({ withTimezone: true, mode: 'string' }).notNull(),
+  expires_at: timestamp({ withTimezone: true, mode: 'string' }).notNull(),
+}, t => [primaryKey({ columns: [t.student_id, t.purpose] }), index('account_tokens_expiry').on(t.expires_at)]);
 export const credentials = pgTable("credentials", {
   student_id: integer()
     .primaryKey()
@@ -148,6 +157,14 @@ export const classExceptions = pgTable('class_exceptions', {
     foreignColumns: [classSlots.subject_id, classSlots.weekday, classSlots.starts_at],
   }).onDelete('cascade'),
 ]);
+export const trashEntries = pgTable('trash_entries', {
+  id: text().primaryKey(),
+  student_id: integer().notNull().references(() => students.id, { onDelete: 'cascade' }),
+  kind: text().notNull(),
+  title: text().notNull(),
+  deleted_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+  graph: jsonb().notNull(),
+}, t => [index('trash_entries_owner_date').on(t.student_id, t.deleted_at)]);
 export const deadlineWeeklyRequests = pgTable('deadline_weekly_requests', {
   student_id: integer().notNull().references(() => students.id, { onDelete: 'cascade' }),
   request_id: text().notNull(),

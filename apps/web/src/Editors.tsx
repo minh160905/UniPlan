@@ -662,11 +662,13 @@ export function ProfileEditor({
   onClose,
   onSaved,
   password = false,
+  verifiedEmailChanges = false,
 }: {
   user: Profile;
   onClose: () => void;
   onSaved: (user: Profile) => void;
   password?: boolean;
+  verifiedEmailChanges?: boolean;
 }) {
   const {
     register,
@@ -725,6 +727,7 @@ export function ProfileEditor({
                 {...register(key)}
                 aria-invalid={Boolean(errors[key])}
                 required={key !== "program"}
+                readOnly={key === 'email' && verifiedEmailChanges}
                 autoFocus={index === 0}
                 minLength={key === "newPassword" ? 8 : undefined}
                 autoComplete={
@@ -735,6 +738,7 @@ export function ProfileEditor({
                       : undefined
                 }
               />
+              {key === 'email' && verifiedEmailChanges && <small>Đổi địa chỉ bằng mục Đổi email trong hồ sơ.</small>}
             </Field>
           ))}
         </div>

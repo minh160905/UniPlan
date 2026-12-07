@@ -36,7 +36,7 @@ export interface Session {
   csrf_token: string;
   token_hash: string;
 }
-export function createAuth(db: Database, secureCookie: boolean) {
+export function createAuth(db: Database, secureCookie: boolean, verifiedChanges = false) {
   const attempts = new Map<string, { count: number; until: number }>();
   const profile = (id: number) =>
     db
@@ -102,6 +102,10 @@ export function createAuth(db: Database, secureCookie: boolean) {
     session,
     newSession,
     throttle,
+    async requireCurrentPassword(id: number, input: unknown) {
+      const row = await db.get<{ password_hash: string }>('SELECT password_hash FROM credentials WHERE student_id=?', id);
+      if (row && !(await matches(v.password(input, 1), row.password_hash))) v.reject('Mật khẩu hiện tại không đúng.', 403);
+    },
     async register(
       input: Record<string, unknown>,
       req: Request,
@@ -140,10 +144,12 @@ export function createAuth(db: Database, secureCookie: boolean) {
       );
       if (!correct || !row) v.reject("Email hoặc mật khẩu không đúng.", 401);
       const result = await transaction(db, async () => {
+        await db.get('SELECT id FROM students WHERE id=? FOR UPDATE', row.student_id);
         const fresh = await db.get(
-          "SELECT 1 FROM credentials WHERE student_id=? AND password_hash=? FOR UPDATE",
+          "SELECT 1 FROM credentials c JOIN students s ON s.id=c.student_id WHERE c.student_id=? AND c.password_hash=? AND s.email=? FOR UPDATE OF c",
           row.student_id,
           row.password_hash,
+          email,
         );
         if (!fresh) v.reject("Email hoặc mật khẩu không đúng.", 401);
         return newSession(row.student_id, res, remember);
@@ -161,10 +167,14 @@ export function createAuth(db: Database, secureCookie: boolean) {
       return transaction(db, async () => {
         await db.get("SELECT id FROM students WHERE id=? FOR UPDATE", id);
         const old = await profile(id);
+        const email = v.email(input.email ?? old.email);
+        if (verifiedChanges && email !== old.email)
+          throw new v.ApiError(409, 'Hãy dùng mục Đổi email để xác minh địa chỉ mới.', 'EMAIL_VERIFICATION_REQUIRED');
         await db.run(
-          "UPDATE students SET name=?,email=?,program=?,theme=?,reminder_days=?,notifications_enabled=? WHERE id=?",
+          "UPDATE students SET name=?,email_verified=(email_verified AND email=?),email=?,program=?,theme=?,reminder_days=?,notifications_enabled=? WHERE id=?",
           v.string(input.name ?? old.name, "Họ tên", 100),
-          v.email(input.email ?? old.email),
+          email,
+          email,
           v.string(input.program ?? old.program, "Ngành học", 120, 0),
           v.option(input.theme ?? old.theme, "Giao diện", ["light", "dark"]),
           v.option(
@@ -203,6 +213,7 @@ export function createAuth(db: Database, secureCookie: boolean) {
         v.reject("Mật khẩu hiện tại không đúng.");
       const encoded = await hashPassword(next);
       const result = await transaction(db, async () => {
+        await db.get('SELECT id FROM students WHERE id=? FOR UPDATE', id);
         const change = await db.run(
           "UPDATE credentials SET password_hash=? WHERE student_id=? AND password_hash=?",
           encoded,
@@ -212,6 +223,7 @@ export function createAuth(db: Database, secureCookie: boolean) {
         if (!change.changes)
           v.reject("Mật khẩu đã thay đổi. Vui lòng đăng nhập lại.", 409);
         await db.run("DELETE FROM sessions WHERE student_id=?", id);
+        await db.run("DELETE FROM account_tokens WHERE student_id=? AND purpose IN ('reset','change')", id);
         return newSession(id, res, false);
       });
       success();

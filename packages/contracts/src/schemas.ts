@@ -1,5 +1,11 @@
 ﻿import { z } from "zod";
 const text = (max: number) => z.string().max(max);
+export const trashRestoreSchema = z.object({ planHash: z.string().regex(/^[a-f0-9]{64}$/) });
+export const accountLinkTokenSchema = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) });
+export const emailRequestSchema = z.object({ email: z.string().trim().toLowerCase().pipe(z.email().max(254)) });
+export const emailChangeSchema = emailRequestSchema.extend({ currentPassword: z.string().max(128).optional() });
+export const resetPasswordSchema = accountLinkTokenSchema.extend({ newPassword: z.string().min(8).max(128) });
+export const anonymousAuthPaths = ['/auth/register', '/auth/login', '/auth/google', '/auth/request-reset', '/auth/reset-password', '/auth/confirm-email'];
 export const classExceptionChangeSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('cancel') }),
   z.object({

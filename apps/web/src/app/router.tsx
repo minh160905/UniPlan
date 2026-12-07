@@ -12,6 +12,7 @@ import { lazy, Suspense } from 'react';
 const Workspace = lazy(() => import('./Workspace'));
 const WorkspacePage = lazy(() => import('./Workspace').then(module => ({ default: module.WorkspacePage })));
 const AuthScreen = lazy(() => import('../features/auth/AuthScreen').then(module => ({ default: module.AuthScreen })));
+const AccountLinkPage = lazy(() => import('../features/auth/AccountLinkPage').then(module => ({ default: module.AccountLinkPage })));
 import { CurrentUser, useSession } from "./session";
 import { errorMessage, isRecord } from "../client";
 import { safeReturnPath } from "../lib/routes";
@@ -96,6 +97,9 @@ export function AppRouter() {
   return (
     <Suspense fallback={<div className="startup-state min-h-screen grid place-content-center justify-items-center p-4 text-center">Đang tải UniPlan…</div>}><Routes location={background ?? location}>
       <Route path="/login" element={<SessionBoundary publicRoute />} />
+      <Route path="/forgot-password" element={<AccountLinkPage mode="request" />} />
+      <Route path="/reset-password" element={<AccountLinkPage mode="reset" />} />
+      <Route path="/confirm-email" element={<AccountLinkPage mode="confirm" />} />
       <Route
         path="/register"
         element={<SessionBoundary publicRoute registering />}

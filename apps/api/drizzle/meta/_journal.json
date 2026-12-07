@@ -43,6 +43,13 @@
       "when": 1796659268553,
       "tag": "0005_gigantic_hex",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796660564141,
+      "tag": "0006_breezy_legion",
+      "breakpoints": true
     }
   ]
 }

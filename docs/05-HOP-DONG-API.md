@@ -98,6 +98,10 @@ Response status của ví dụ giả định thời điểm đọc trước hạ
 - Client validation chỉ giúp nhập liệu; không thay owner check, unique check, thời gian và transaction ở service/DB.
 - Giới hạn body: mặc định 96 KiB; legacy import 1 MiB. Snapshot JSON tối đa 5 MiB; body hai endpoint snapshot thêm 1024 byte cho wrapper/token. Express phân biệt 400 JSON lỗi, 413 quá lớn và 415 sai Content-Type.
 
+### Thùng rác và tài khoản email
+
+Thao tác xóa deadline, sự kiện, môn và học kỳ ghi vào thùng rác trước khi dọn bản đang dùng. Khôi phục có bước xem trước và cập nhật theo phiên bản. API email có các luồng gửi lại xác minh, xác nhận đổi địa chỉ và đặt lại mật khẩu bằng mã một lần. Xem [24](24-THUNG-RAC-TAI-KHOAN-VA-BAT-DAU.md) cho endpoint, điều kiện và biến cấu hình.
+
 ### Deadline hàng loạt và lặp hằng tuần
 
 Batch gửi phiên bản cho từng deadline trong body để kiểm tra toàn bộ trước khi ghi. Luồng lặp hằng tuần nhận bản mẫu và ngày kết thúc để xem trước, rồi xác nhận bằng danh sách hạn nộp và mã yêu cầu chống tạo trùng. Xem [23](23-DEADLINE-HANG-LOAT-VA-LAP-TUAN.md) cho contract và các giới hạn.
