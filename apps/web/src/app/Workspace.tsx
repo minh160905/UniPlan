@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Outlet,
   useLocation,
@@ -90,6 +90,7 @@ export default function Workspace({
   const route = { key: location.pathname.split("/")[1] };
   const client = useQueryClient();
   const mutation = useApiMutation<unknown>();
+  const removing = useRef(false);
   const logout = useMutation({
     mutationFn: () => api("/auth/logout", { method: "POST" }),
   });
@@ -171,23 +172,30 @@ export default function Workspace({
     item: { id: RecordId; version: number },
     prompt: string,
   ) => {
-    let message = prompt + '\nMục đã xóa có thể khôi phục trong Hồ sơ & cài đặt → Thùng rác.';
-    if (type === 'subjects' || type === 'semesters') {
-      try {
+    if (removing.current) return false;
+    removing.current = true;
+    try {
+      let message = prompt + '\nMục đã xóa có thể khôi phục trong Hồ sơ & cài đặt → Thùng rác.';
+      if (type === 'subjects' || type === 'semesters') {
         const impact = await api<{ subjects: number; slots: number; deadlines: number; events: number }>(
           `/deletion-impact/${encodeURIComponent(item.id)}?kind=${type}`,
         );
         message += `\nẢnh hưởng: ${impact.subjects} môn, ${impact.slots} lịch tuần, ${impact.deadlines} deadline, ${impact.events} sự kiện.`;
-      } catch (error) { feedback(errorMessage(error), true); return false; }
+      }
+      if (!window.confirm(message)) return false;
+      const { ok } = await mutate(
+        `/${type}/${item.id}`,
+        { method: "DELETE", version: item.version },
+        "Đã xóa bản ghi",
+      );
+      if (ok && type === "deadlines") closeDetails();
+      return ok;
+    } catch (error) {
+      feedback(errorMessage(error), true);
+      return false;
+    } finally {
+      removing.current = false;
     }
-    if (!window.confirm(message)) return false;
-    const { ok } = await mutate(
-      `/${type}/${item.id}`,
-      { method: "DELETE", version: item.version },
-      "Đã xóa bản ghi",
-    );
-    if (ok && type === "deadlines") closeDetails();
-    return ok;
   };
   const changeStatus = (
     id: RecordId,
