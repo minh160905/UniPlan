@@ -4,6 +4,7 @@ import { snapshotImports } from './db/schema.js';
 import { transaction, type Database } from './storage.js';
 import type { createPlanner } from './planner.js';
 import * as v from './validation.js';
+import { storeClassException, validateClassException } from './class-exceptions.js';
 type Planner = ReturnType<typeof createPlanner>;
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 function invalid(path: string, message: string): never {
@@ -70,7 +71,22 @@ export function validateSnapshot(value: unknown) {
     return { ...row, title: v.string(row.title, 'Tên sự kiện', 170), location: v.string(row.location, 'Vị trí sự kiện', 250, 0), startAt, endAt };
   }));
   unique(events, 'events');
-  const graph = { semesters, subjects, deadlines, events };
+  const exceptionKeys = new Set<string>();
+  const classExceptions = (source.classExceptions ?? []).map((row, index) => {
+    const course = courses.get(row.subjectId);
+    if (!course) invalid(`classExceptions.${index}.subjectId`, 'Thay đổi lịch không tham chiếu môn học trong tệp.');
+    const term = terms.get(course.semesterId)!;
+    try { validateClassException(row, term, course.slots); }
+    catch (error) {
+      if (!(error instanceof v.ApiError)) throw error;
+      invalid(`classExceptions.${index}`, error.message);
+    }
+    const key = JSON.stringify([row.subjectId, row.originalDate, row.slotStart]);
+    if (exceptionKeys.has(key)) invalid(`classExceptions.${index}`, 'Tệp có thay đổi trùng cho cùng một buổi học.');
+    exceptionKeys.add(key);
+    return row;
+  }).sort((a, b) => a.subjectId.localeCompare(b.subjectId) || a.originalDate.localeCompare(b.originalDate) || a.slotStart.localeCompare(b.slotStart));
+  const graph = { semesters, subjects, deadlines, events, ...(classExceptions.length ? { classExceptions } : {}) };
   const counts: SnapshotCounts = {
     semesters: semesters.length, subjects: subjects.length,
     classSlots: subjects.reduce((sum, row) => sum + row.slots.length, 0),
@@ -85,6 +101,8 @@ async function planImport(planner: Planner, uid: number, source: ReturnType<type
   const names = new Set(existing.map(row => row.name));
   const hasCurrent = existing.some(row => row.state === 'current');
   const warnings: string[] = [];
+  if (source.graph.classExceptions?.length)
+    warnings.push(`Khôi phục thêm ${source.graph.classExceptions.length} thay đổi theo buổi học.`);
   const semesters: SnapshotSemesterPlan[] = source.graph.semesters.map(row => {
     let name = row.name, serial = 2;
     while (names.has(name)) {
@@ -144,6 +162,8 @@ export async function restoreSnapshot(db: Database, planner: Planner, uid: numbe
       if (row.completedAt) await db.run('UPDATE deadlines SET completed_at=? WHERE student_id=? AND id=?', row.completedAt, uid, created.id);
     }
     for (const row of source.graph.events) await planner.saveEvent(uid, { ...row, subjectId: courses.get(row.subjectId) });
+    for (const row of source.graph.classExceptions ?? [])
+      await storeClassException(db, courses.get(row.subjectId)!, row.originalDate, row.slotStart, row.change);
     const receipt: SnapshotReceipt = { id: randomUUID(), importedAt: new Date().toISOString(), exportedAt: source.exportedAt, counts: source.counts };
     await db.queries.insert(snapshotImports).values({ id: receipt.id, student_id: uid, snapshot_hash: source.fingerprint, exported_at: receipt.exportedAt, imported_at: receipt.importedAt, counts: receipt.counts });
     return receipt;

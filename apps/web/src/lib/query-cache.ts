@@ -71,6 +71,7 @@ const related: Record<string, string[]> = {
     "notifications",
   ],
   events: ["events", "calendar"],
+  "class-exceptions": ["calendar", "subjects"],
   imports: [
     "imports",
     "semesters",

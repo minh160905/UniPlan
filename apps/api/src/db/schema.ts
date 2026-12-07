@@ -135,6 +135,19 @@ export const classSlots = pgTable(
     check("slot_delivery", sql`${t.delivery} in ('campus','online','hybrid')`),
   ],
 );
+export const classExceptions = pgTable('class_exceptions', {
+  subject_id: text().notNull(),
+  weekday: integer().notNull(),
+  slot_start: time().notNull(),
+  original_date: date().notNull(),
+  change: jsonb().$type<import('@uniplan/contracts').ClassExceptionChange>().notNull(),
+}, t => [
+  primaryKey({ columns: [t.subject_id, t.weekday, t.slot_start, t.original_date] }),
+  foreignKey({
+    columns: [t.subject_id, t.weekday, t.slot_start],
+    foreignColumns: [classSlots.subject_id, classSlots.weekday, classSlots.starts_at],
+  }).onDelete('cascade'),
+]);
 export const deadlines = pgTable(
   "deadlines",
   {

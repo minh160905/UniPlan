@@ -104,6 +104,9 @@ export interface CalendarEvent {
   subjectName: string;
   color: string;
 }
+export type ClassExceptionChange =
+  | { action: 'cancel' }
+  | { action: 'move' | 'makeup'; date: string; start: string; end: string; location: string };
 export interface CalendarClass {
   id: string;
   category: 'class';
@@ -114,6 +117,10 @@ export interface CalendarClass {
   end: string;
   delivery: Delivery;
   location: string;
+  subjectVersion: number;
+  originalDate: string;
+  slotStart: string;
+  exception?: ClassExceptionChange;
 }
 export type CalendarItem = (Deadline & { category: 'deadline'; start: string; end?: never })
   | (CalendarEvent & { category: 'event' }) | CalendarClass;

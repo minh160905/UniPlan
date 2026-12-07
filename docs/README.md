@@ -35,6 +35,7 @@ Phạm vi kiểm tra giao diện của đợt chuyển đổi là **desktop**. K
 | [19 — NV-01/NV-02: Import và xung đột](19-NV01-NV02-TOAN-VEN-VA-XUNG-DOT.md) | Kiểm lịch sử import, header phiên bản, chống ghi đè nhiều tab và cách tự thử? |
 | [20 — NV-03: Phục hồi JSON](20-NV03-PHUC-HOI-JSON.md) | Xem trước, nhập thêm vào tài khoản có dữ liệu, ánh xạ ID và chống nhập trùng ra sao? |
 | [21 — M7.4: Kiểm thử nghiệp vụ](21-M74-KIEM-THU-NGHIEP-VU.md) | Ranh giới nhắc việc, hủy/xóa dây chuyền, ngày nhuận và ICS đã được kiểm thế nào? |
+| [22 — Đổi lịch từng buổi](22-DOI-LICH-TUNG-BUOI.md) | Đánh dấu nghỉ, dời buổi, học bù và hoàn tác qua lịch, ICS và JSON ra sao? |
 
 Người làm frontend ưu tiên 01–03, 05, 08. Người làm backend/database đọc thêm 04, 06, 07, 09. Mọi thành viên đọc 10 trước khi bắt đầu công việc.
 

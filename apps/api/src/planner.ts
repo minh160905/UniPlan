@@ -9,6 +9,7 @@ import {
 } from "./storage.js";
 import type {
   CalendarItem,
+  CalendarClass,
   CalendarEvent,
   ChecklistItem,
   ClassSlot,
@@ -26,9 +27,11 @@ type Weekly = typeof classSlots.$inferSelect & {
   color: string;
   start_date: string;
   end_date: string;
+  subject_version: number;
 };
 type Input = Record<string, unknown>;
 import * as v from "./validation.js";
+import { listClassExceptions } from './class-exceptions.js';
 const semesterStates = ["current", "upcoming", "archived"] as const;
 const deadlineTypes = [
   "assignment",
@@ -121,15 +124,12 @@ export function createPlanner(db: Database) {
     const termSearch = (query.get("search") || "")
       .trim()
       .toLocaleLowerCase("vi-VN");
-    return Promise.all(
-      rows
-        .filter((row) =>
-          (row.name + " " + row.code)
-            .toLocaleLowerCase("vi-VN")
-            .includes(termSearch),
-        )
-        .map(async (row) => ({ ...row, slots: await slots(row.id) })),
-    );
+    const result: Subject[] = [];
+    for (const row of rows) {
+      if ((row.name + ' ' + row.code).toLocaleLowerCase('vi-VN').includes(termSearch))
+        result.push({ ...row, slots: await slots(row.id) });
+    }
+    return result;
   };
   const deadlineFields = `d.id, d.version, d.semester_id AS "semesterId", d.subject_id AS "subjectId", d.title, d.description,
     d.type, d.due_at AS "dueAt", d.priority, d.progress, d.estimated_hours AS "estimatedHours", d.reminder_days AS "reminderDays",
@@ -202,6 +202,12 @@ export function createPlanner(db: Database) {
           current.id ?? 0,
         );
       if (current.id) {
+        if ((start !== current.start || end !== current.end) && await get(
+          `SELECT 1 FROM class_exceptions x JOIN subjects s ON s.id=x.subject_id
+           WHERE s.student_id=? AND s.semester_id=? AND
+           (x.original_date<? OR x.original_date>? OR x.change->>'date'<? OR x.change->>'date'>?)`,
+          uid, current.id, start, end, start, end,
+        )) v.reject('Khoảng ngày mới loại bỏ buổi đã đổi lịch. Hãy hoàn tác thay đổi đó trước.', 409);
         await run(
           "UPDATE semesters SET name = ?, start_date = ?, end_date = ?, state = ? WHERE student_id = ? AND id = ?",
           name,
@@ -320,7 +326,12 @@ export function createPlanner(db: Database) {
           uid,
           sid,
         );
-        await run("DELETE FROM class_slots WHERE subject_id = ?", sid);
+        for (const old of current.slots ?? []) {
+          if (schedule.some(slot => slot.weekday === old.weekday && slot.start === old.start)) continue;
+          if (await get('SELECT 1 FROM class_exceptions WHERE subject_id=? AND weekday=? AND slot_start=?', sid, old.weekday, old.start))
+            v.reject('Buổi học này có thay đổi theo ngày. Hãy hoàn tác các thay đổi đó trong Lịch học trước khi bỏ hoặc đổi giờ bắt đầu của lịch tuần.', 409);
+          await run('DELETE FROM class_slots WHERE subject_id=? AND weekday=? AND starts_at=?', sid, old.weekday, old.start);
+        }
       } else {
         await run(
           "INSERT INTO subjects (id,student_id,semester_id,code,name,lecturer,location,color,note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -337,7 +348,9 @@ export function createPlanner(db: Database) {
       }
       for (const slot of schedule) {
         await run(
-          "INSERT INTO class_slots (subject_id,weekday,starts_at,ends_at,delivery,location) VALUES (?,?,?,?,?,?)",
+          `INSERT INTO class_slots (subject_id,weekday,starts_at,ends_at,delivery,location) VALUES (?,?,?,?,?,?)
+           ON CONFLICT (subject_id,weekday,starts_at) DO UPDATE SET
+           ends_at=excluded.ends_at,delivery=excluded.delivery,location=excluded.location`,
           sid,
           slot.weekday,
           slot.start,
@@ -662,7 +675,7 @@ export function createPlanner(db: Database) {
       )
     ).map((row) => ({ ...enrichEvent(row), category: "event" as const }));
     const weekly = await all<Weekly>(
-      `SELECT c.*, s.name, s.color, h.start_date, h.end_date FROM class_slots c
+      `SELECT c.*, s.name, s.color, s.version AS subject_version, h.start_date, h.end_date FROM class_slots c
       JOIN subjects s ON s.id = c.subject_id JOIN semesters h ON h.id = s.semester_id
       WHERE s.student_id = ? AND h.end_date >= ? AND h.start_date <= ? ${term ? "AND h.id = ?" : ""}`,
       uid,
@@ -670,6 +683,23 @@ export function createPlanner(db: Database) {
       end,
       ...args,
     );
+    const overrides = await listClassExceptions(db, uid);
+    const key = (subjectId: string, date: string, start: string) => JSON.stringify([subjectId, date, start]);
+    const byOrigin = new Map(overrides.map(row => [key(row.subjectId, row.originalDate, row.slotStart), row.change]));
+    const classItem = (row: Weekly, day: string): CalendarClass => ({
+      id: `class-${row.id}-${day}`,
+      category: 'class',
+      title: row.name,
+      color: row.color,
+      subjectId: row.subject_id,
+      subjectVersion: row.subject_version,
+      originalDate: day,
+      slotStart: row.starts_at,
+      start: `${day}T${row.starts_at}`,
+      end: `${day}T${row.ends_at}`,
+      delivery: v.option(row.delivery, 'Hình thức', ['campus', 'online', 'hybrid']),
+      location: row.location,
+    });
     for (let i = 0; i < days; i++) {
       const day = shiftDay(start, i);
       const weekday = new Date(day + "T00:00Z").getUTCDay() || 7;
@@ -680,22 +710,25 @@ export function createPlanner(db: Database) {
           day > row.end_date
         )
           continue;
-        events.push({
-          id: `class-${row.id}-${day}`,
-          category: "class",
-          title: row.name,
-          color: row.color,
-          subjectId: row.subject_id,
-          start: `${day}T${row.starts_at}`,
-          end: `${day}T${row.ends_at}`,
-          delivery: v.option(row.delivery, "H?nh th?c", [
-            "campus",
-            "online",
-            "hybrid",
-          ]),
-          location: row.location,
-        });
+        const change = byOrigin.get(key(row.subject_id, day, row.starts_at));
+        if (change && change.action !== 'cancel') continue;
+        const item = classItem(row, day);
+        if (change) item.exception = change;
+        events.push(item);
       }
+    }
+    for (const { subjectId, originalDate, slotStart, change } of overrides) {
+      if (change.action === 'cancel' || change.date < start || change.date > end) continue;
+      const originalWeekday = new Date(originalDate + 'T00:00Z').getUTCDay() || 7;
+      const row = weekly.find(slot => slot.subject_id === subjectId && slot.starts_at === slotStart && slot.weekday === originalWeekday);
+      if (!row) continue;
+      events.push({
+        ...classItem(row, originalDate),
+        start: change.date + 'T' + change.start,
+        end: change.date + 'T' + change.end,
+        location: change.location,
+        exception: change,
+      });
     }
     const filter = new URLSearchParams({ from: start, to: end });
     if (term) filter.set("semesterId", term);
