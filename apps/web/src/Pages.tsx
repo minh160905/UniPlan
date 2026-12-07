@@ -23,6 +23,7 @@ import type {
   ChangeStatus,
   CSSVariables,
   DeleteRecord,
+  Mutate,
   PageContext,
   RecordId,
 } from "./ui-types";
@@ -151,11 +152,15 @@ export function Dashboard({
   user,
   onOpen,
   onAdd,
+  subjects,
+  onMutate,
   statistics = false,
 }: PageContext & {
   user: Profile;
   onOpen: (id: RecordId) => void;
   onAdd: AddRecord;
+  subjects: Subject[];
+  onMutate: Mutate;
   statistics?: boolean;
 }) {
   const [params, setParams] = useSearchParams();
@@ -174,6 +179,7 @@ export function Dashboard({
     param("/statistics/overview", { semesterId: term?.id, ...filters }),
   );
   const data = report.data;
+  const [loadingDemo, setLoadingDemo] = useState(false);
   return (
     <div className="content-page">
       <Heading
@@ -190,14 +196,27 @@ export function Dashboard({
             value={period}
             onChange={(event) => setPeriod(event.target.value)}
           />
-        ) : (
-          !term && (
-            <button className="primary-btn" onClick={() => onAdd("semesters")}>
-              Tạo học kỳ
-            </button>
-          )
-        )}
+        ) : null}
       </Heading>
+      {!statistics && data && (!term || !subjects.length || (period === 'semester' && !data.total)) && (
+        <section className="panel data-panel">
+          <h3>Bắt đầu lập kế hoạch</h3>
+          <div className="record-actions flex flex-wrap items-center gap-2">
+            {!term ? <>
+              <button className="primary-btn" disabled={loadingDemo} onClick={() => onAdd('semesters')}>Tạo học kỳ</button>
+              <button className="secondary-btn" disabled={loadingDemo} onClick={async () => {
+                setLoadingDemo(true);
+                try { await onMutate('/imports/demo', { method: 'POST' }, 'Đã nạp học kỳ mẫu'); }
+                finally { setLoadingDemo(false); }
+              }}>{loadingDemo ? 'Đang nạp…' : 'Nạp bộ mẫu'}</button>
+            </> : !subjects.length ? (
+              <button className="primary-btn" onClick={() => onAdd('subjects')}>Thêm môn đầu tiên</button>
+            ) : (
+              <button className="primary-btn" onClick={() => onAdd('deadlines')}>Thêm deadline đầu tiên</button>
+            )}
+          </div>
+        </section>
+      )}
       {statistics && (
         <p>
           Deadline đã hoàn thành được tính theo ngày hoàn thành; deadline chưa

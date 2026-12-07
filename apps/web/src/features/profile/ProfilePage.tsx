@@ -3,6 +3,7 @@ import type { ChangeEvent } from "react";
 import type {
   ImportSource,
   AuthMethods,
+  EmailSettings,
   LegacySnapshot,
   Profile,
   ProfilePatch,
@@ -15,6 +16,8 @@ import { useApiQuery } from "../../lib/queries";
 import demo from "../../../../../database/demo.json";
 import { GoogleSignIn } from '../auth/GoogleSignIn';
 import { SnapshotRestore } from './SnapshotRestore';
+import { TrashPanel } from './TrashPanel';
+import { EmailPanel } from './EmailPanel';
 const initials = (name: string) =>
   name
     .trim()
@@ -54,6 +57,7 @@ export function ProfilePage({
 }) {
   const imports = useApiQuery<ImportSource[]>("/imports");
   const methods = useApiQuery<AuthMethods>('/users/me/auth-methods');
+  const email = useApiQuery<EmailSettings>('/users/me/email');
   const [busy, setBusy] = useState(false);
   const [snapshot, setSnapshot] = useState<LegacySnapshot | null>(
     browserSnapshot,
@@ -103,6 +107,7 @@ export function ProfilePage({
           <div className="profile-avatar">{initials(user.name)}</div>
           <h3>{user.name}</h3>
           <p>{user.email}</p>
+          {email.data && methods.data && <EmailPanel settings={email.data} hasPassword={methods.data.password} />}
           <p>{user.program}</p>
           <button className="secondary-btn" onClick={() => onEdit("profile")}>
             Chỉnh sửa hồ sơ
@@ -112,7 +117,7 @@ export function ProfilePage({
           </button>}
           {methods.data && <div className="google-account">
             <p>{methods.data.google ? 'Đã liên kết tài khoản Google' : 'Liên kết Google để đăng nhập nhanh hơn.'}</p>
-            {!methods.data.google && <GoogleSignIn linking onSuccess={async () => { await methods.refetch(); }} />}
+            {!methods.data.google && <GoogleSignIn linking onSuccess={async () => { await Promise.all([methods.refetch(), email.refetch()]); }} />}
             {!methods.data.password && <p>Bạn đang đăng nhập bằng Google.</p>}
           </div>}
           {methods.error && <p className="form-error" role="alert">{methods.error}</p>}
@@ -167,7 +172,8 @@ export function ProfilePage({
               ))}
             </div>
           </section>
-          <SnapshotRestore />
+      <SnapshotRestore />
+      <TrashPanel />
           <section className="panel data-panel">
             <h3>Dữ liệu mẫu</h3>
             <p>

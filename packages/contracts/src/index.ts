@@ -157,4 +157,20 @@ export interface LegacySnapshot {
 }
 
 export * from './schemas.js';
+
+export interface TrashEntry {
+  id: string;
+  kind: 'semesters' | 'subjects' | 'deadlines' | 'events';
+  title: string;
+  deletedAt: string;
+  counts: { subjects: number; classSlots: number; deadlines: number; events: number };
+}
+export interface TrashPreview {
+  planHash: string;
+  details: string[];
+}
+export interface EmailSettings {
+  enabled: boolean;
+  verified: boolean;
+}
 export * from './snapshot.js';

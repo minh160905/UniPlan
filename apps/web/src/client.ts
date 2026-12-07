@@ -1,6 +1,6 @@
 import type { Semester, ReminderDays } from "@uniplan/contracts";
 import type { ApiOptions } from "./ui-types";
-import { csrfSchema } from "@uniplan/contracts";
+import { anonymousAuthPaths, csrfSchema } from "@uniplan/contracts";
 
 let sessionEpoch = 0;
 let csrf: string | null = null;
@@ -90,7 +90,7 @@ export async function api<T = void>(
   if (version !== undefined) headers['X-Record-Version'] = String(version);
   if (
     !["GET", "HEAD"].includes(method) &&
-    !["/auth/register", "/auth/login", "/auth/google"].includes(path)
+    !anonymousAuthPaths.includes(path)
   ) {
     headers["X-CSRF-Token"] = await csrfToken(signal);
     if (epoch !== sessionEpoch)

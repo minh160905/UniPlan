@@ -52,6 +52,7 @@ const related: Record<string, string[]> = {
     "calendar",
     "statistics",
     "notifications",
+    "trash",
   ],
   subjects: [
     "subjects",
@@ -60,6 +61,8 @@ const related: Record<string, string[]> = {
     "calendar",
     "statistics",
     "notifications",
+    "events",
+    "trash",
   ],
   semesters: [
     "semesters",
@@ -69,8 +72,10 @@ const related: Record<string, string[]> = {
     "calendar",
     "statistics",
     "notifications",
+    "trash",
   ],
-  events: ["events", "calendar"],
+  events: ["events", "calendar", "trash"],
+  trash: ["trash", "semesters", "subjects", "deadlines", "events", "calendar", "statistics", "notifications"],
   "class-exceptions": ["calendar", "subjects"],
   imports: [
     "imports",

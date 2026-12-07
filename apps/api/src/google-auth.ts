@@ -106,12 +106,14 @@ export function createGoogleAuth(db: Database, auth: ReturnType<typeof createAut
           throw new ApiError(409, 'Email này đã có tài khoản UniPlan. Hãy đăng nhập bằng mật khẩu, rồi liên kết Google trong Hồ sơ & cài đặt.', 'GOOGLE_LINK_REQUIRED');
         const [student] = await db.queries.insert(students).values({
           email: claims.email,
+          email_verified: true,
           name: (claims.name?.trim() || claims.email.split('@')[0]).slice(0, 100),
           program: '',
         }).returning({ id: students.id });
         uid = student.id;
         await db.queries.insert(googleIdentities).values({ subject: claims.sub, student_id: uid, email: claims.email });
       }
+      await db.run('UPDATE students SET email_verified=true WHERE id=? AND email=? AND NOT email_verified', uid, claims.email);
       return linkUserId ? auth.profile(uid) : auth.newSession(uid, res, input.remember === true);
     });
     res.append('Set-Cookie', `${cookieName}=; ${cookieOptions}; Max-Age=0`);

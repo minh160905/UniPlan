@@ -12,6 +12,11 @@ import { randomUUID, timingSafeEqual } from "node:crypto";
 import { ZodError, type ZodType } from "zod";
 import {
   registerSchema,
+  anonymousAuthPaths,
+  accountLinkTokenSchema,
+  emailRequestSchema,
+  emailChangeSchema,
+  resetPasswordSchema,
   loginSchema,
   googleLoginSchema,
   SNAPSHOT_MAX_BYTES,
@@ -22,6 +27,7 @@ import {
   semesterSchema,
   subjectSchema,
   deadlineSchema,
+  trashRestoreSchema,
   deadlineBulkSchema,
   deadlineWeeklySchema,
   deadlineWeeklyCreateSchema,
@@ -41,6 +47,8 @@ import { type Database, transaction } from "./storage.js";
 import { ApiError, object, reject } from "./validation.js";
 import { updateClassException } from './class-exceptions.js';
 import { createWeeklyDeadlines, previewWeeklyDeadlines, updateDeadlineBatch } from './deadline-batches.js';
+import { archiveDeletion, previewTrash, restoreTrash, trashList } from './trash.js';
+import { createAccountEmail, type AccountMail } from './account-email.js';
 interface Options {
   database: Database;
   seed?: string;
@@ -50,6 +58,7 @@ interface Options {
   trustProxy?: false | "loopback";
   googleClientId?: string;
   googleVerifier?: GoogleVerifier;
+  accountMail?: AccountMail;
 }
 interface Context {
   uid: number;
@@ -70,11 +79,13 @@ export function createApp({
   trustProxy = false,
   googleClientId = '',
   googleVerifier,
+  accountMail,
 }: Options) {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", trustProxy);
-  const auth = createAuth(db, secureCookie),
+  const email = createAccountEmail(db, accountMail);
+  const auth = createAuth(db, secureCookie, email.enabled),
     planner = createPlanner(db);
   const google = createGoogleAuth(db, auth, { clientId: googleClientId, secureCookie, verify: googleVerifier });
   app.use((req, res, next) => {
@@ -118,7 +129,7 @@ export function createApp({
       if (
         session &&
         !["GET", "HEAD"].includes(req.method) &&
-        !["/auth/login", "/auth/register", "/auth/google"].includes(path)
+        !anonymousAuthPaths.includes(path)
       ) {
         const supplied = req.headers["x-csrf-token"];
         const actual = session.csrf_token;
@@ -211,6 +222,9 @@ export function createApp({
       );
     route("delete", path + "/:id", async ({ uid, id, req }) => {
       checkVersion(req, await detail(uid, id));
+      const kind = path.slice(1);
+      if (kind === 'semesters' || kind === 'subjects' || kind === 'deadlines' || kind === 'events')
+        await archiveDeletion(db, uid, kind, id);
       return remove(uid, id);
     }, {
       status: 204,
@@ -233,7 +247,11 @@ export function createApp({
   route(
     "post",
     "/auth/register",
-    ({ input, req, res }) => auth.register(input, req, res),
+    async ({ input, req, res }) => {
+      const profile = await auth.register(input, req, res);
+      if (email.enabled) void email.verify(profile.id).catch(() => console.error('Registration email delivery failed'));
+      return profile;
+    },
     { publicRoute: true, status: 201, body: registerSchema },
   );
   route(
@@ -245,6 +263,34 @@ export function createApp({
   route('get', '/auth/google/config', ({ req, res }) => google.configuration(req, res), { publicRoute: true });
   route('post', '/auth/google', ({ input, req, res }) => google.authenticate(input, req, res), { publicRoute: true, body: googleLoginSchema });
   route('get', '/users/me/auth-methods', ({ uid }) => google.methods(uid));
+  route('get', '/users/me/email', ({ uid }) => email.settings(uid));
+  route('post', '/users/me/email/verify', async ({ uid, req }) => {
+    auth.throttle(req, 'verify:' + uid);
+    await email.verify(uid);
+  }, { status: 204 });
+  route('post', '/users/me/email/change', ({ uid, input, req }) => {
+    auth.throttle(req, 'email-change:' + uid);
+    return transaction(db, async () => {
+      await db.get('SELECT id FROM students WHERE id=? FOR UPDATE', uid);
+      const values = emailChangeSchema.parse(input);
+      await auth.requireCurrentPassword(uid, values.currentPassword);
+      await email.change(uid, values.email);
+    });
+  }, { body: emailChangeSchema, status: 204 });
+  route('post', '/auth/request-reset', async ({ req, input }) => {
+    auth.throttle(req, 'reset-request');
+    await email.requestReset(emailRequestSchema.parse(input).email);
+    return { accepted: true };
+  }, { body: emailRequestSchema, publicRoute: true, status: 202 });
+  route('post', '/auth/confirm-email', async ({ req, input }) => {
+    auth.throttle(req, 'confirm-email');
+    await email.confirm(accountLinkTokenSchema.parse(input).token);
+  }, { body: accountLinkTokenSchema, publicRoute: true, status: 204 });
+  route('post', '/auth/reset-password', async ({ req, input }) => {
+    auth.throttle(req, 'reset-password');
+    const { token, newPassword } = resetPasswordSchema.parse(input);
+    await email.reset(token, newPassword);
+  }, { body: resetPasswordSchema, publicRoute: true, status: 204 });
   route('post', '/users/me/google', ({ uid, input, req, res }) => google.authenticate(input, req, res, uid), { body: googleLoginSchema });
   route("post", "/auth/logout", ({ req, res }) => auth.logout(req, res), {
     publicRoute: true,
@@ -265,6 +311,27 @@ export function createApp({
     { body: passwordSchema },
   );
   route('patch', '/deadlines/batch', ({ uid, input }) => updateDeadlineBatch(planner, uid, input), { body: deadlineBulkSchema });
+  route('get', '/trash', ({ uid }) => trashList(db, uid));
+  route('delete', '/trash/:id', async ({ uid, id }) => {
+    const deleted = await db.run('DELETE FROM trash_entries WHERE student_id=? AND id=?', uid, id);
+    if (!deleted.changes) reject('Không tìm thấy mục trong thùng rác.', 404);
+  }, { status: 204 });
+  route('get', '/trash/:id/preview', ({ uid, id }) => previewTrash(db, uid, id));
+  route('post', '/trash/:id/restore', ({ uid, id, input }) => restoreTrash(db, uid, id, trashRestoreSchema.parse(input).planHash), {
+    body: trashRestoreSchema, status: 204,
+  });
+  route('get', '/deletion-impact/:id', async ({ uid, id, query }) => {
+    const kind = query.get('kind');
+    if (kind !== 'subjects' && kind !== 'semesters') reject('Loại dữ liệu không hợp lệ.');
+    if (kind === 'subjects') await planner.subject(uid, id);
+    else await planner.semester(uid, id);
+    const column = kind === 'subjects' ? 'id' : 'semester_id';
+    return db.get(`WITH scope AS (SELECT id FROM subjects WHERE student_id=? AND ${column}=?)
+      SELECT (SELECT count(*) FROM scope) AS subjects,
+      (SELECT count(*) FROM class_slots WHERE subject_id IN (SELECT id FROM scope)) AS slots,
+      (SELECT count(*) FROM deadlines WHERE subject_id IN (SELECT id FROM scope)) AS deadlines,
+      (SELECT count(*) FROM calendar_events WHERE subject_id IN (SELECT id FROM scope)) AS events`, uid, id);
+  });
   route('post', '/deadlines/weekly/preview', async ({ uid, input }) => ({
     ...await previewWeeklyDeadlines(planner, uid, input),
     requestId: randomUUID(),

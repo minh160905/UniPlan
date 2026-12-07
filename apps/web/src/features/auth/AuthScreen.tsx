@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import type { Profile } from "@uniplan/contracts";
 import { Icon } from "../../icons";
 import { Field } from "../../Editors";
@@ -138,6 +138,7 @@ export function AuthScreen({ registering }: { registering: boolean }) {
               nhập
             </label>
           )}
+          {!registering && <Link to="/forgot-password">Quên mật khẩu?</Link>}
           {errors.root?.server?.message && (
             <p className="form-error" role="alert">
               {errors.root.server.message}
