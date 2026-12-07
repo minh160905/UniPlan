@@ -26,9 +26,10 @@ test('verify email and set a new password through delivered links', async ({ pag
     await expect(page.getByText('Email đã xác minh', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
     await page.getByRole('link', { name: 'Quên mật khẩu?' }).click();
-    await page.getByLabel('Email', { exact: true }).fill(email);
-    await page.getByRole('button', { name: 'Gửi hướng dẫn' }).click();
-    await expect(page.getByRole('status')).toContainText('Nếu email này đủ điều kiện');
+    const recovery = page.getByRole('main').filter({ has: page.getByRole('heading', { name: 'Quên mật khẩu', exact: true }) });
+    await recovery.getByLabel('Email', { exact: true }).fill(email);
+    await recovery.getByRole('button', { name: 'Gửi hướng dẫn' }).click();
+    await expect(recovery.getByRole('status')).toContainText('Nếu email này đủ điều kiện');
     await page.goto(await deliveredLink(1));
     await page.getByLabel('Mật khẩu mới', { exact: true }).fill('New-password-2028!');
     await page.getByLabel('Nhập lại mật khẩu mới').fill('New-password-2028!');
