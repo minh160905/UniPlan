@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useApiQuery, useApiMutation } from "./lib/queries";
 import { checklistFormSchema, stepFormSchema, serverErrors } from "./lib/forms";
 import type { ReactNode } from "react";
+import { DEADLINE_BATCH_LIMIT } from '@uniplan/contracts';
 import type {
   CalendarItem,
   ChecklistItem,
@@ -358,6 +359,14 @@ const initialFilters = {
   period: "",
   sort: "due",
 };
+const batchLabels = {
+  complete: 'Đánh dấu hoàn thành',
+  reopen: 'Mở lại về 0%',
+  high: 'Ưu tiên cao',
+  medium: 'Ưu tiên trung bình',
+  low: 'Ưu tiên thấp',
+} as Record<string, string>;
+
 export function DeadlinePage({
   term,
   subjects,
@@ -402,6 +411,39 @@ export function DeadlinePage({
   if (!subjects.some((course) => course.id === query.subjectId))
     query.subjectId = "";
   const result = useApiQuery<Deadline[]>(param("/deadlines", query));
+  const batch = useApiMutation<{ updated: number; skipped: number }>();
+  const [choosing, setChoosing] = useState(false);
+  const [checked, setChecked] = useState<Map<number, number>>(() => new Map());
+  const [operation, setOperation] = useState('complete');
+  const [batchNotice, setBatchNotice] = useState<{ text: string; error?: boolean }>();
+  const batchScope = JSON.stringify(query);
+  useEffect(() => {
+    setChecked(new Map());
+    setBatchNotice(undefined);
+  }, [batchScope]);
+  const rows = result.data ?? [];
+  const selected = rows.flatMap(item => {
+    const version = checked.get(item.id);
+    return version === undefined ? [] : [{ id: item.id, version }];
+  });
+  async function applyBatch() {
+    if (!selected.length) return;
+    if (!window.confirm(`Áp dụng “${batchLabels[operation]}” cho ${selected.length} deadline đã chọn?`)) return;
+    const change = operation === 'complete' || operation === 'reopen'
+      ? { action: operation }
+      : { action: 'priority', priority: operation };
+    setBatchNotice(undefined);
+    try {
+      const { updated, skipped } = await batch.mutateAsync({
+        path: '/deadlines/batch', options: { method: 'PATCH', data: { records: selected, change } },
+      });
+      setChecked(new Map());
+      setBatchNotice({ text: `Đã cập nhật ${updated} deadline${skipped ? `, ${skipped} mục đã có trạng thái hoặc mức ưu tiên được chọn` : ''}.` });
+    } catch (error) {
+      if (error instanceof RequestError && error.code === 'RECORD_CONFLICT') setChecked(new Map());
+      setBatchNotice({ text: errorMessage(error), error: true });
+    }
+  }
   const patch = (key: keyof typeof initialFilters, value: string) => {
     if (key === "search") {
       setSearch(value);
@@ -525,9 +567,32 @@ export function DeadlinePage({
       {result.data ? (
         <div className="panel data-panel">
           <h3>{result.data.length} deadline</h3>
+          {!!rows.length && <button type="button" className="secondary-btn" disabled={batch.isPending} onClick={() => {
+            setChoosing(!choosing);
+            setChecked(new Map());
+          }}>{choosing ? 'Thoát chế độ chọn' : 'Chọn nhiều deadline'}</button>}
+          {choosing && !!rows.length && <div className="record-actions flex items-center gap-2 flex-wrap">
+            <span>Đã chọn {selected.length}/{DEADLINE_BATCH_LIMIT}</span>
+            <button type="button" className="secondary-btn" disabled={batch.isPending} onClick={() => setChecked(
+              new Map(rows.slice(0, DEADLINE_BATCH_LIMIT).map(item => [item.id, item.version])),
+            )}>{rows.length > DEADLINE_BATCH_LIMIT ? 'Chọn 50 mục đầu' : 'Chọn tất cả mục hiển thị'}</button>
+            <button type="button" className="secondary-btn" disabled={batch.isPending || !selected.length} onClick={() => setChecked(new Map())}>Bỏ chọn</button>
+            <Picker aria-label="Thao tác hàng loạt" options={batchLabels} value={operation} disabled={batch.isPending} onChange={event => setOperation(event.target.value)} />
+            <button type="button" className="primary-btn" disabled={batch.isPending || !selected.length} onClick={applyBatch}>Áp dụng</button>
+          </div>}
+          {batchNotice && <p role={batchNotice.error ? 'alert' : 'status'}>{batchNotice.text}</p>}
           {!result.data.length && <Empty>Không có deadline phù hợp.</Empty>}
           {result.data.map((item) => (
             <div className="deadline-record" key={item.id}>
+              {choosing ? <input type="checkbox" aria-label={'Chọn ' + item.title}
+                checked={checked.has(item.id)}
+                disabled={batch.isPending || (!checked.has(item.id) && selected.length >= DEADLINE_BATCH_LIMIT)}
+                onChange={event => {
+                  const next = new Map(checked);
+                  if (event.target.checked) next.set(item.id, item.version);
+                  else next.delete(item.id);
+                  setChecked(next);
+                }} /> :
               <button
                 className={`round-check ${item.status === "completed" ? "done" : ""}`}
                 aria-label={
@@ -544,7 +609,7 @@ export function DeadlinePage({
                 }
               >
                 <Icon name="check" size={15} />
-              </button>
+              </button>}
               <DeadlineLine item={item} onOpen={onOpen} />
               <span className="deadline-progress-label">
                 {labels.priority[item.priority]} · {item.progress}%

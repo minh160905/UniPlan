@@ -1,0 +1,36 @@
+import { test, expect, course } from './fixtures';
+
+test('preview a weekly series then complete selected deadlines only', async ({ page, app, account }) => {
+  await course(page.request, app.origin);
+  await page.goto('/deadlines');
+  await page.getByRole('button', { name: 'Thêm deadline', exact: true }).click();
+  const modal = page.getByRole('dialog');
+  await modal.getByLabel('Tiêu đề').fill('Bài mỗi tuần');
+  await modal.getByLabel('Hạn nộp (UTC+7)', { exact: true }).fill('2027-02-01T09:30');
+  await modal.getByLabel('Lặp hằng tuần').check();
+  await modal.getByLabel('Lặp đến ngày').fill('2027-02-15');
+  await modal.getByLabel('Checklist mẫu', { exact: false }).fill('Làm bài\nKiểm tra');
+  await modal.getByRole('button', { name: 'Xem trước loạt deadline' }).click();
+  await expect(modal.getByText('08/02/2027 · 09:30')).toBeVisible();
+  expect((await (await page.request.get('/api/deadlines')).json()).length).toBe(0);
+  await modal.getByRole('button', { name: 'Quay lại chỉnh sửa' }).click();
+  await expect(modal.getByLabel('Lặp đến ngày')).toHaveValue('2027-02-15');
+  await modal.getByRole('button', { name: 'Xem trước loạt deadline' }).click();
+  await modal.getByRole('button', { name: 'Tạo 3 deadline', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '3 deadline' })).toBeVisible();
+  await page.getByRole('button', { name: 'Chọn nhiều deadline' }).click();
+  const boxes = page.getByRole('checkbox', { name: 'Chọn Bài mỗi tuần', exact: true });
+  await boxes.nth(0).check();
+  await boxes.nth(1).check();
+  await expect(page.getByText('Đã chọn 2/50')).toBeVisible();
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.getByRole('button', { name: 'Áp dụng', exact: true }).click();
+  await expect(page.getByText('Đã chọn 2/50')).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Áp dụng', exact: true }).click();
+  await expect(page.getByText('Đã cập nhật 2 deadline.')).toBeVisible();
+  const rows = await (await page.request.get('/api/deadlines')).json() as { id: number; progress: number }[];
+  expect(rows.map(row => row.progress)).toEqual([100, 100, 0]);
+  const detail = await (await page.request.get('/api/deadlines/' + rows[2].id)).json();
+  expect(detail.checklist).toEqual([{ text: 'Làm bài', done: false }, { text: 'Kiểm tra', done: false }]);
+});

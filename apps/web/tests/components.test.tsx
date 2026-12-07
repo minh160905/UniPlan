@@ -44,7 +44,7 @@ test('record editor retains draft on server conflict, maps field errors and resu
     payloads.push(JSON.parse(String(options?.body)));
     return fail ? Response.json({ message: 'Học kỳ đã tồn tại.', fieldErrors: { name: ['Hãy chọn tên khác.'] } }, { status: 409 }) : Response.json({ ...term, name: 'Học kỳ mới' });
   }));
-  host(<RecordEditor editor={{ type: 'semesters' }} term={term} terms={[term]} subjects={[]} user={profile} onClose={() => {}} onSaved={saved} />);
+  host(<RecordEditor editor={{ type: 'semesters' }} term={term} terms={[term]} subjects={[]} user={profile} onClose={() => {}} onSaved={saved} onSeriesSaved={() => {}} />);
   await user.type(screen.getByLabelText('Tên học kỳ'), 'Học kỳ trùng');
   await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
   await screen.findByText('Học kỳ đã tồn tại.');

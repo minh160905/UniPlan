@@ -36,6 +36,7 @@ Phạm vi kiểm tra giao diện của đợt chuyển đổi là **desktop**. K
 | [20 — NV-03: Phục hồi JSON](20-NV03-PHUC-HOI-JSON.md) | Xem trước, nhập thêm vào tài khoản có dữ liệu, ánh xạ ID và chống nhập trùng ra sao? |
 | [21 — M7.4: Kiểm thử nghiệp vụ](21-M74-KIEM-THU-NGHIEP-VU.md) | Ranh giới nhắc việc, hủy/xóa dây chuyền, ngày nhuận và ICS đã được kiểm thế nào? |
 | [22 — Đổi lịch từng buổi](22-DOI-LICH-TUNG-BUOI.md) | Đánh dấu nghỉ, dời buổi, học bù và hoàn tác qua lịch, ICS và JSON ra sao? |
+| [23 — Deadline hàng loạt và lặp tuần](23-DEADLINE-HANG-LOAT-VA-LAP-TUAN.md) | Chọn nhiều deadline, xem trước hạn của loạt tuần và xác nhận tạo ra sao? |
 
 Người làm frontend ưu tiên 01–03, 05, 08. Người làm backend/database đọc thêm 04, 06, 07, 09. Mọi thành viên đọc 10 trước khi bắt đầu công việc.
 

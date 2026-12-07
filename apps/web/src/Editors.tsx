@@ -11,7 +11,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { Profile, Semester } from "@uniplan/contracts";
 import type { EditableRecord, RecordEditorProps, RecordType } from "./ui-types";
 import { Icon } from "./icons";
-import { api, RequestError, labels, today, shiftDate } from "./client";
+import { api, errorMessage, formatDateTime, RequestError, labels, today, shiftDate } from "./client";
 import { useApiMutation } from "./lib/queries";
 import {
   profileFormSchema,
@@ -229,6 +229,7 @@ export function RecordEditor({
   editor,
   onClose,
   onSaved,
+  onSeriesSaved,
   term,
   terms,
   subjects,
@@ -239,6 +240,12 @@ export function RecordEditor({
   const [baseVersion, setBaseVersion] = useState(item?.version);
   const [conflict, setConflict] = useState(false);
   const [reloading, setReloading] = useState(false);
+  const [repeat, setRepeat] = useState(false);
+  const [repeatUntil, setRepeatUntil] = useState('');
+  const [checklistText, setChecklistText] = useState('');
+  const [weekly, setWeekly] = useState<{ template: object; until: string; dueDates: string[]; requestId: string } | null>(null);
+  const [weeklyError, setWeeklyError] = useState('');
+  const [creating, setCreating] = useState(false);
   const definition = definitions[type];
   const {
     control,
@@ -264,6 +271,7 @@ export function RecordEditor({
     },
   });
   const mutation = useApiMutation<EditableRecord>();
+  const weeklyMutation = useApiMutation<{ count: number }>();
   const input = (
     key: ScalarField,
     label: string,
@@ -346,11 +354,22 @@ export function RecordEditor({
   const submit = handleSubmit(async (values) => {
     clearErrors("root");
     try {
+      const payload = recordPayload(type, values);
+      if (!item && type === 'deadlines' && repeat) {
+        const checklist = checklistText.split(/\r?\n/).map(text => text.trim()).filter(Boolean).map(text => ({ text, done: false }));
+        const template = { ...payload, checklist, progress: 0 };
+        const { dueDates, requestId } = await api<{ dueDates: string[]; requestId: string }>('/deadlines/weekly/preview', {
+          method: 'POST', data: { template, until: repeatUntil },
+        });
+        setWeeklyError('');
+        setWeekly({ template, until: repeatUntil, dueDates, requestId });
+        return;
+      }
       const saved = await mutation.mutateAsync({
         path: "/" + type + (item ? "/" + item.id : ""),
         options: {
           method: item ? "PATCH" : "POST",
-          data: recordPayload(type, values),
+          data: payload,
           version: item ? baseVersion : undefined,
         },
       });
@@ -374,6 +393,28 @@ export function RecordEditor({
     } catch (error) { serverErrors(error, setError); }
     finally { setReloading(false); }
   };
+  if (weekly) return (
+    <Modal title="Xem trước loạt deadline" onClose={() => { if (!creating) setWeekly(null); }}>
+      <p>Tạo {weekly.dueDates.length} deadline hằng tuần. Mỗi bài bắt đầu từ 0% và có checklist riêng.</p>
+      <ol className="max-h-56 overflow-auto">
+        {weekly.dueDates.map(due => <li key={due}>{formatDateTime(due)}</li>)}
+      </ol>
+      {weeklyError && <p role="alert" className="form-error">{weeklyError}</p>}
+      <div className="modal-actions">
+        <button className="secondary-btn" disabled={creating} onClick={() => setWeekly(null)}>Quay lại chỉnh sửa</button>
+        <button className="primary-btn" disabled={creating} onClick={async () => {
+          setCreating(true);
+          setWeeklyError('');
+          try {
+            const result = await weeklyMutation.mutateAsync({ path: '/deadlines/weekly', options: { method: 'POST', data: weekly } });
+            onSeriesSaved(result.count);
+          } catch (error) {
+            setWeeklyError(errorMessage(error));
+          } finally { setCreating(false); }
+        }}>{creating ? 'Đang tạo…' : `Tạo ${weekly.dueDates.length} deadline`}</button>
+      </div>
+    </Modal>
+  );
   return (
     <Modal
       title={(item ? "Sửa " : "Thêm ") + definition.name}
@@ -457,7 +498,7 @@ export function RecordEditor({
                   max: 100,
                   required: true,
                   disabled: Boolean(
-                    item && "checklist" in item && item.checklist.length,
+                    repeat || (item && "checklist" in item && item.checklist.length),
                   ),
                 })}
                 {Boolean(
@@ -473,6 +514,22 @@ export function RecordEditor({
                   maxLength: 2048,
                 })}
                 {textarea("description", "Mô tả", 4000)}
+                {!item && <>
+                  <label className="full weekly-toggle">
+                    <input type="checkbox" checked={repeat} onChange={event => setRepeat(event.target.checked)} />
+                    Lặp hằng tuần
+                  </label>
+                  {repeat && <>
+                    <label>
+                      Lặp đến ngày
+                      <input type="date" value={repeatUntil} onChange={event => setRepeatUntil(event.target.value)} />
+                    </label>
+                    <label className="full">
+                      Checklist mẫu (mỗi bước một dòng)
+                      <textarea value={checklistText} maxLength={9050} onChange={event => setChecklistText(event.target.value)} />
+                    </label>
+                  </>}
+                </>}
               </>
             )}
             {type === "events" && (
@@ -515,7 +572,7 @@ export function RecordEditor({
             </button>
             {conflict && <button type="button" className="secondary-btn" disabled={isSubmitting || reloading} onClick={reloadLatest}>Tải bản mới</button>}
             <button className="primary-btn" disabled={isSubmitting || reloading}>
-              {isSubmitting ? "Đang lưu…" : "Lưu thay đổi"}
+              {isSubmitting ? "Đang xử lý…" : repeat ? "Xem trước loạt deadline" : "Lưu thay đổi"}
             </button>
           </div>
         </form>

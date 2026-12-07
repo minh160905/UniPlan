@@ -148,6 +148,12 @@ export const classExceptions = pgTable('class_exceptions', {
     foreignColumns: [classSlots.subject_id, classSlots.weekday, classSlots.starts_at],
   }).onDelete('cascade'),
 ]);
+export const deadlineWeeklyRequests = pgTable('deadline_weekly_requests', {
+  student_id: integer().notNull().references(() => students.id, { onDelete: 'cascade' }),
+  request_id: text().notNull(),
+  fingerprint: text().notNull(),
+  count: integer().notNull(),
+}, t => [primaryKey({ columns: [t.student_id, t.request_id] })]);
 export const deadlines = pgTable(
   "deadlines",
   {
