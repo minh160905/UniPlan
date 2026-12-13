@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react';
 import { SNAPSHOT_MAX_BYTES, type SnapshotPreview, type SnapshotReceipt } from '@uniplan/contracts';
 import { api, errorMessage, formatDateTime, RequestError, sessionRevision } from '../../client';
 import { useApiMutation, useApiQuery } from '../../lib/queries';
+import { confirmDialog } from '../../ui/ConfirmDialog';
 const localStamp = (iso: string) => formatDateTime(new Date(Date.parse(iso) + 7 * 3_600_000).toISOString());
 
 export function SnapshotRestore() {
@@ -48,8 +49,9 @@ export function SnapshotRestore() {
     finally { if (current(revision, chosen)) setBusy(false); }
   };
   const confirm = async () => {
-    if (!preview || !window.confirm('Nhập thêm dữ liệu học tập từ bản sao lưu này? Dữ liệu đang có sẽ được giữ nguyên.')) return;
+    if (!preview) return;
     const chosen = selection.current, revision = sessionRevision();
+    if (!(await confirmDialog({ title: 'Nhập thêm dữ liệu học tập từ bản sao lưu này?', body: 'Dữ liệu đang có sẽ được giữ nguyên.', confirmLabel: 'Nhập dữ liệu' })) || !current(revision, chosen)) return;
     setBusy(true); setError('');
     try {
       const result = await restore.mutateAsync({ path: '/imports/snapshot', options: { method: 'POST', data: { snapshot, previewToken: preview.previewToken } } });

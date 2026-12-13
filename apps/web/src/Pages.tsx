@@ -29,6 +29,11 @@ import type {
 } from "./ui-types";
 import { Icon } from "./icons";
 import { Modal, Picker } from "./Editors";
+import { confirmDialog } from "./ui/ConfirmDialog";
+import { RollingNumber } from "./ui/RollingNumber";
+import { Reveal, Skeleton, useWaited } from "./ui/Skeleton";
+import type { SkeletonShape } from "./ui/Skeleton";
+import { confetti, popDots } from "./ui/celebrate";
 import { ClassExceptionForm } from './features/calendar/ClassExceptionForm';
 import {
   api,
@@ -48,8 +53,10 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 export function Waiting({
   resource,
+  shape,
 }: {
   resource: { error: string; refetch?: () => unknown };
+  shape?: SkeletonShape;
 }) {
   return resource.error ? (
     <div>
@@ -63,9 +70,7 @@ export function Waiting({
       )}
     </div>
   ) : (
-    <p className="app-empty" aria-live="polite">
-      Đang tải…
-    </p>
+    <Skeleton shape={shape} />
   );
 }
 export function Heading({
@@ -152,7 +157,7 @@ function StatStrip({ data }: { data: Statistics }) {
     <section className="stat-strip" aria-label="Tóm tắt deadline">
       {cells.map(([label, value, tone]) => (
         <div key={label}>
-          <strong className={tone}>{value}</strong>
+          <strong className={tone}><RollingNumber value={value} /></strong>
           <span>{label}</span>
         </div>
       ))}
@@ -444,21 +449,21 @@ function StatisticsView({
       </div>
       <section className="stat-tiles">
         <div className="hero">
-          <strong>{rate}%</strong>
+          <strong><RollingNumber value={`${rate}%`} /></strong>
           <span>
             {data.counts.completed} trên {data.total} hạn nộp đã hoàn thành
           </span>
         </div>
         <div>
-          <strong className="good">{data.onTime}</strong>
+          <strong className="good"><RollingNumber value={data.onTime} /></strong>
           <span>Xong đúng hạn</span>
         </div>
         <div>
-          <strong className="warn">{data.late}</strong>
+          <strong className="warn"><RollingNumber value={data.late} /></strong>
           <span>Xong nhưng trễ hạn</span>
         </div>
         <div>
-          <strong>{data.streak} ngày</strong>
+          <strong><RollingNumber value={`${data.streak} ngày`} /></strong>
           <span>Hoàn thành liên tiếp</span>
         </div>
       </section>
@@ -569,7 +574,9 @@ export function Dashboard({
   const agenda = useApiQuery<CalendarItem[]>(
     param("/calendar", { semesterId: term?.id, from: now, to: shiftDate(now, 7) }),
   );
-  const data = report.data;
+  // The overview waits for the agenda too, or it would claim an empty day while loading.
+  const data = statistics || agenda.data || agenda.error ? report.data : null;
+  const waited = useWaited(!data);
   const [loadingDemo, setLoadingDemo] = useState(false);
   const ready = Boolean(term && subjects.length);
   return (
@@ -622,11 +629,11 @@ export function Dashboard({
       )}
       {data && report.error && <Waiting resource={report} />}
       {!data ? (
-        <Waiting resource={report} />
+        <Waiting resource={report} shape="overview" />
       ) : statistics ? (
-        <StatisticsView data={data} period={period} setPeriod={setPeriod} />
+        <Reveal on={waited}><StatisticsView data={data} period={period} setPeriod={setPeriod} /></Reveal>
       ) : (
-        <>
+        <Reveal on={waited}>
           <StatStrip data={data} />
           <div className="overview-columns">
             <TodayAgenda items={agenda.data ?? []} day={now} onOpen={onOpen} />
@@ -654,7 +661,7 @@ export function Dashboard({
               <section className="panel data-panel">
                 <div className="panel-head">
                   <h3>Tiến độ học kỳ</h3>
-                  <b className="completion-number">{percent(data.counts.completed, data.total)}%</b>
+                  <b className="completion-number"><RollingNumber value={`${percent(data.counts.completed, data.total)}%`} /></b>
                 </div>
                 <div className="progress-split" role="img" aria-label={`${data.onTime} đúng hạn, ${data.late} trễ hạn, ${data.total - data.counts.completed} chưa xong`}>
                   <i className="on-time" style={{ width: `${(data.onTime / Math.max(1, data.total)) * 100}%` }} />
@@ -670,7 +677,7 @@ export function Dashboard({
             </div>
           </div>
           <SubjectProgress data={data} title="Hạn nộp theo môn" />
-        </>
+        </Reveal>
       )}
     </div>
   );
@@ -778,6 +785,7 @@ export function DeadlinePage({
   if (!subjects.some((course) => course.id === query.subjectId))
     query.subjectId = "";
   const result = useApiQuery<Deadline[]>(param("/deadlines", query));
+  const waited = useWaited(!result.data);
   const batch = useApiMutation<{ updated: number; skipped: number }>();
   const [choosing, setChoosing] = useState(false);
   const [checked, setChecked] = useState<Map<number, number>>(() => new Map());
@@ -795,7 +803,7 @@ export function DeadlinePage({
   });
   async function applyBatch() {
     if (!selected.length) return;
-    if (!window.confirm(`Áp dụng “${batchLabels[operation]}” cho ${selected.length} deadline đã chọn?`)) return;
+    if (!(await confirmDialog({ title: `Áp dụng “${batchLabels[operation]}” cho ${selected.length} deadline đã chọn?`, confirmLabel: 'Áp dụng' }))) return;
     const change = operation === 'complete' || operation === 'reopen'
       ? { action: operation }
       : { action: 'priority', priority: operation };
@@ -939,7 +947,7 @@ export function DeadlinePage({
       </div>
       {result.data && result.error && <Waiting resource={result} />}
       {result.data ? (
-        <div className="panel data-panel">
+        <Reveal on={waited}><div className="panel data-panel">
           <div className="panel-head">
             <h3>{result.data.length} deadline</h3>
             {!!rows.length && <button type="button" className="secondary-btn" disabled={batch.isPending} onClick={() => {
@@ -978,13 +986,14 @@ export function DeadlinePage({
                         ? "Mở lại " + item.title
                         : "Hoàn thành " + item.title
                     }
-                    onClick={() =>
+                    onClick={(event) => {
+                      if (item.status !== "completed") popDots(event.currentTarget);
                       onStatus(
                         item.id,
                         item.status === "completed" ? "in_progress" : "completed",
                         item.version,
-                      )
-                    }
+                      );
+                    }}
                   >
                     <Icon name="check" size={15} />
                   </button>}
@@ -1000,7 +1009,7 @@ export function DeadlinePage({
               ))}
             </DeadlineGroup>
           ))}
-        </div>
+        </div></Reveal>
       ) : (
         <Waiting resource={result} />
       )}
@@ -1423,7 +1432,7 @@ export function CalendarPage({
       </div>
       {result.data && result.error && <Waiting resource={result} />}
       {!result.data ? (
-        <Waiting resource={result} />
+        <Waiting resource={result} shape="calendar" />
       ) : view === "list" ? (
         <div className="panel data-panel agenda-list">
           {items.map((item) => (
@@ -1702,7 +1711,7 @@ export function DeadlineDetails({
           }}
         />
       ) : (
-        <Waiting resource={result} />
+        <Waiting resource={result} shape="detail" />
       )}
     </Modal>
   );
@@ -1715,6 +1724,16 @@ function DeadlineBody({
   onReload,
 }: DetailActions & { item: DeadlineDetail; onReload: () => Promise<DeadlineDetail> }) {
   const draftVersion = useRef(item.version);
+  const body = useRef<HTMLDivElement>(null);
+  const cheered = useRef(false);
+  const cheer = () => {
+    if (cheered.current) return;
+    cheered.current = true;
+    window.setTimeout(() => {
+      const card = body.current?.closest(".modal-card");
+      if (card) confetti(card);
+    }, 450);
+  };
   const [conflict, setConflict] = useState(false);
   const [reloading, setReloading] = useState(false);
   const {
@@ -1772,6 +1791,7 @@ function DeadlineBody({
       });
       if (action !== "duplicate") { draftVersion.current = result.version; reset({ checklist: result.checklist }); }
       setConflict(false);
+      if (action === "status" && result.status === "completed") cheer();
       onChanged(message);
     } catch (error) {
       setConflict(error instanceof RequestError && error.code === 'RECORD_CONFLICT');
@@ -1779,7 +1799,7 @@ function DeadlineBody({
     }
   };
   return (
-    <div className="deadline-details" style={{ "--subject": item.color } as CSSVariables}>
+    <div ref={body} className="deadline-details" style={{ "--subject": item.color } as CSSVariables}>
       <div className="detail-tags">
         <span className="detail-subject">
           <i />
@@ -1837,14 +1857,20 @@ function DeadlineBody({
       <fieldset className="schedule-fields detail-checklist">
         <legend>Checklist</legend>
         {steps.map((step, index) => (
-          <div className="checklist-row" key={step.id}>
+          <div className="checklist-row u093-t" key={step.id}>
             <label>
               <input
                 type="checkbox"
-                {...register(`checklist.${index}.done`)}
+                {...register(`checklist.${index}.done`, {
+                  onChange: (event) => {
+                    if (!event.target.checked) return;
+                    popDots(event.target);
+                    if (getValues("checklist").every((entry) => entry.done)) cheer();
+                  },
+                })}
                 disabled={busy}
               />{" "}
-              {step.text}
+              <span><span className="u093-tx">{step.text}</span></span>
             </label>
             <button
               className="icon-btn"
@@ -1902,7 +1928,7 @@ function DeadlineBody({
         </p>
       )}
       {conflict && <button className="secondary-btn" disabled={busy} onClick={async () => {
-        if (!window.confirm('Tải bản mới sẽ thay bản nháp checklist. Tiếp tục?')) return;
+        if (!(await confirmDialog({ title: 'Tải bản mới?', body: 'Bản mới sẽ thay bản nháp checklist.', confirmLabel: 'Tải bản mới' }))) return;
         setReloading(true);
         try { const latest = await onReload(); draftVersion.current = latest.version; reset({ checklist: latest.checklist }); setConflict(false); }
         catch (error) { serverErrors(error, setError); }
@@ -1912,12 +1938,14 @@ function DeadlineBody({
         <button
           className="primary-btn"
           disabled={busy}
-          onClick={() => {
+          onClick={async () => {
             if (
               isDirty &&
-              !window.confirm(
-                "Checklist có thay đổi chưa lưu. Bỏ các thay đổi để đổi trạng thái deadline?",
-              )
+              !(await confirmDialog({
+                title: "Checklist có thay đổi chưa lưu",
+                body: "Bỏ các thay đổi để đổi trạng thái deadline?",
+                confirmLabel: "Bỏ thay đổi",
+              }))
             )
               return;
             void mutate(

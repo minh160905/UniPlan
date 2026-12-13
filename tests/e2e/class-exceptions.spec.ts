@@ -1,4 +1,4 @@
-import { test, expect, course, write } from './fixtures';
+import { test, expect, course, write, answer } from './fixtures';
 
 test('calendar cancels one class, creates a makeup and restores the weekly occurrence', async ({ page, app, account }) => {
   const { subject } = await course(page.request, app.origin);
@@ -20,15 +20,12 @@ test('calendar cancels one class, creates a makeup and restores the weekly occur
   await action.selectOption('makeup');
   await dialog.getByLabel('Ngày học').fill('2026-12-08');
   await dialog.getByLabel('Địa điểm').fill('Phòng B');
-  const conflict = page.waitForEvent('dialog');
-  const firstSave = save.click();
-  const warning = await conflict;
-  expect(warning.message()).toContain('Ôn tập');
-  await warning.dismiss();
-  await firstSave;
-  await expect(origin).toContainText('Nghỉ học');
-  page.once('dialog', warning => warning.accept());
   await save.click();
+  await expect(page.getByRole('alertdialog')).toContainText('Ôn tập');
+  await answer(page, false);
+  await expect(origin).toContainText('Nghỉ học');
+  await save.click();
+  await answer(page, true);
   const makeup = page.getByRole('button', { name: /08\/12.*Lập trình Web.*Học bù/ });
   await expect(makeup).toBeVisible();
   await expect(origin).toHaveCount(0);

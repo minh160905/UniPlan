@@ -144,7 +144,8 @@ test("statistics respect inclusive Vietnam dates, semester scope and invalid ran
   assert.equal(report.total, 1);
   assert.equal(report.counts.completed, 1);
   assert.equal(report.activity.find((entry) => entry.day === day).count, 1);
-  assert.equal(report.activity.find((entry) => entry.day === shiftDay(day, -1)).count, 0);
+  // On a Monday the grid starts today, so yesterday has no cell at all.
+  assert.equal(report.activity.find((entry) => entry.day === shiftDay(day, -1))?.count ?? 0, 0);
   assert.equal(report.longestStreak, 1);
   assert.equal(
     (await statistics(p, uid, new URLSearchParams({ semesterId: term.id })))
