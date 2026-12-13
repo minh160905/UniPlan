@@ -34,7 +34,7 @@ export async function statistics(
     item.completedAt
       ? localDay(
           Date.parse(
-            item.completedAt ?? v.reject("Thi?u ng?y ho?n th?nh.", 500),
+            item.completedAt ?? v.reject("Thiếu ngày hoàn thành.", 500),
           ),
         )
       : item.due.slice(0, 10);
@@ -78,7 +78,7 @@ export async function statistics(
   const activity = new Map<string, number>();
   for (const item of completions) {
     const key = localDay(
-      Date.parse(item.completedAt ?? v.reject("Thi?u ng?y ho?n th?nh.", 500)),
+      Date.parse(item.completedAt ?? v.reject("Thiếu ngày hoàn thành.", 500)),
     );
     activity.set(key, (activity.get(key) ?? 0) + 1);
   }
