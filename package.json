@@ -23,6 +23,7 @@
     "test:build": "npm run test:build --workspace=@uniplan/api",
     "build": "npm run typecheck && npm run build --workspace=@uniplan/contracts && npm run build:web && npm run build:api",
     "build:web": "npm run build --workspace=@uniplan/web",
+    "build:vercel": "npm run build --workspace=@uniplan/contracts && node scripts/build-vercel.mjs",
     "build:api": "npm run build --workspace=@uniplan/api",
     "preview": "npm run preview:web --",
     "preview:web": "npm run preview --workspace=@uniplan/web --",

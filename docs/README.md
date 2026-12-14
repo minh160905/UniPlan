@@ -6,7 +6,7 @@ UniPlan giúp sinh viên quản lý học kỳ, môn học, lịch học, deadli
 
 ## Trạng thái cần hiểu trước
 
-**M1–M6 đã hoàn thành và kiểm chứng; CI xanh cả checks và docker.** Web/API TypeScript strict, Express/Zod/CSRF, PostgreSQL/Drizzle, Router/Query/RHF, Tailwind/Lucide và Open Sans đã chạy. Vitest, Testing Library, Playwright desktop và Docker/Compose/Caddy đã kiểm chứng; link run/commit CI xem [10](10-TIEN-DO-VA-BAN-GIAO.md). Xem [13](13-BACKEND-POSTGRESQL.md) cho DB local cũ, [15](15-M5-TAILWIND-VA-LUCIDE.md) cho UI và [16](16-M6-KIEM-THU-CI-VA-DOCKER.md) cho test/CI/Docker. Chưa đưa DB online hoặc deploy Vercel.
+**M1–M6 đã hoàn thành và kiểm chứng; CI xanh cả checks và docker.** Web/API TypeScript strict, Express/Zod/CSRF, PostgreSQL/Drizzle, Router/Query/RHF, Tailwind/Lucide và Open Sans đã chạy. Vitest, Testing Library, Playwright desktop và Docker/Compose/Caddy đã kiểm chứng; link run/commit CI xem [10](10-TIEN-DO-VA-BAN-GIAO.md). Xem [13](13-BACKEND-POSTGRESQL.md) cho DB local cũ, [15](15-M5-TAILWIND-VA-LUCIDE.md) cho UI, [16](16-M6-KIEM-THU-CI-VA-DOCKER.md) cho test/CI/Docker và [25](25-TRIEN-KHAI-DEMO-MIEN-PHI.md) cho bản demo online.
 
 Phạm vi kiểm tra giao diện của đợt chuyển đổi là **desktop**. Không mở rộng sang thiết kế hay kiểm thử mobile. Không sử dụng shadcn/ui. Không mang chức năng workspace/thành viên/phân quyền nhóm của TeamBoard sang UniPlan.
 
@@ -38,6 +38,7 @@ Phạm vi kiểm tra giao diện của đợt chuyển đổi là **desktop**. K
 | [22 — Đổi lịch từng buổi](22-DOI-LICH-TUNG-BUOI.md) | Đánh dấu nghỉ, dời buổi, học bù và hoàn tác qua lịch, ICS và JSON ra sao? |
 | [23 — Deadline hàng loạt và lặp tuần](23-DEADLINE-HANG-LOAT-VA-LAP-TUAN.md) | Chọn nhiều deadline, xem trước hạn của loạt tuần và xác nhận tạo ra sao? |
 | [24 — Thùng rác, tài khoản email và bắt đầu sử dụng](24-THUNG-RAC-TAI-KHOAN-VA-BAT-DAU.md) | Khôi phục mục đã xóa, xác minh email, đặt lại mật khẩu và bắt đầu với bộ mẫu thế nào? |
+| [25 — Triển khai demo miễn phí](25-TRIEN-KHAI-DEMO-MIEN-PHI.md) | Dựng Vercel, Render, Neon và kiểm tra bản online ra sao? |
 
 Người làm frontend ưu tiên 01–03, 05, 08. Người làm backend/database đọc thêm 04, 06, 07, 09. Mọi thành viên đọc 10 trước khi bắt đầu công việc.
 

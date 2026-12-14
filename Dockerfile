@@ -39,3 +39,8 @@ FROM caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9
 COPY --from=build /app/apps/web/dist /srv
 COPY deploy/Caddyfile deploy/Caddyfile.https deploy/site.caddy /etc/caddy/
 EXPOSE 80 443
+
+FROM api AS render-api
+ENV UNIPLAN_PORT=10000
+EXPOSE 10000
+CMD ["sh", "-c", "node apps/api/dist/commands/migrate.js && exec node apps/api/dist/server.js"]
