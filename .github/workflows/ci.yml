@@ -34,6 +34,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Build Vercel deployment output
+        env:
+          VERCEL_API_ORIGIN: https://uniplan-api.example.com
+        run: npm run build:vercel
       - run: npm run typecheck:e2e
       - run: npm test
       - run: npm run test:build
@@ -65,6 +69,8 @@ jobs:
       - run: npm run docker:verify
       - run: npm run docker:tls:up
       - run: npm run docker:tls:verify
+      - name: Build Render API image
+        run: docker build --target render-api .
       - name: Container diagnostics
         if: failure()
         run: docker compose --env-file .env.docker.local ps -a
