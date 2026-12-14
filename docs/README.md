@@ -39,6 +39,7 @@ Phạm vi kiểm tra giao diện của đợt chuyển đổi là **desktop**. K
 | [23 — Deadline hàng loạt và lặp tuần](23-DEADLINE-HANG-LOAT-VA-LAP-TUAN.md) | Chọn nhiều deadline, xem trước hạn của loạt tuần và xác nhận tạo ra sao? |
 | [24 — Thùng rác, tài khoản email và bắt đầu sử dụng](24-THUNG-RAC-TAI-KHOAN-VA-BAT-DAU.md) | Khôi phục mục đã xóa, xác minh email, đặt lại mật khẩu và bắt đầu với bộ mẫu thế nào? |
 | [25 — Triển khai demo miễn phí](25-TRIEN-KHAI-DEMO-MIEN-PHI.md) | Dựng Vercel, Render, Neon và kiểm tra bản online ra sao? |
+| [26 — Đo tải API](26-DO-TAI-API.md) | Kịch bản k6, kết quả đo gốc và cách chạy lại trên môi trường riêng |
 
 Người làm frontend ưu tiên 01–03, 05, 08. Người làm backend/database đọc thêm 04, 06, 07, 09. Mọi thành viên đọc 10 trước khi bắt đầu công việc.
 
