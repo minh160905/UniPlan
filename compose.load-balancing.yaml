@@ -1,0 +1,10 @@
+services:
+  api-replica:
+    extends:
+      file: compose.yaml
+      service: api
+  web:
+    depends_on:
+      api-replica: { condition: service_healthy }
+    volumes:
+      - ./deploy/api.load-balancing.caddy:/etc/caddy/api.caddy:ro

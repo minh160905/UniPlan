@@ -97,6 +97,12 @@ export function createPlanner(db: Database) {
       uid,
       v.id(id),
     );
+  const requireSemesterId = async (uid: number, id: string) =>
+    (await find<Pick<Semester, "id">>(
+      "SELECT id FROM semesters WHERE student_id = ? AND id = ?",
+      uid,
+      v.id(id),
+    )).id;
   const subjectFields =
     'id, version, semester_id AS "semesterId", name, code, lecturer, location, color, note';
   const slots = async (sid: string) =>
@@ -546,14 +552,17 @@ export function createPlanner(db: Database) {
     return updated;
   }
   async function listDeadlines(uid: number, query = new URLSearchParams()) {
+    const term = query.get("semesterId");
+    return listDeadlinesInScope(uid, query, term ? await requireSemesterId(uid, term) : undefined);
+  }
+  async function listDeadlinesInScope(uid: number, query: URLSearchParams, semesterId?: number) {
     const where = ["d.student_id = ?"];
     const values: SQLValue[] = [uid];
     const add = (sql: string, value: SQLValue) => {
       where.push(sql);
       values.push(value);
     };
-    const term = query.get("semesterId");
-    if (term) add("d.semester_id = ?", (await semester(uid, term)).id);
+    if (semesterId !== undefined) add("d.semester_id = ?", semesterId);
     const course = query.get("subjectId");
     if (course) add("d.subject_id = ?", (await subject(uid, course)).id);
     for (const [key, allowed] of [
@@ -663,7 +672,8 @@ export function createPlanner(db: Database) {
     const days = (Date.parse(end) - Date.parse(start)) / DAY + 1;
     if (days < 1 || days > 100) v.reject("Khoảng lịch phải từ 1 đến 100 ngày.");
     const term = query.get("semesterId");
-    const args = term ? [(await semester(uid, term)).id] : [];
+    const semesterId = term ? await requireSemesterId(uid, term) : undefined;
+    const args = semesterId === undefined ? [] : [semesterId];
     const events: CalendarItem[] = (
       await all<EventRow>(
         `${eventSelect} WHERE e.student_id = ? AND e.starts_at < ? AND e.ends_at > ?
@@ -731,8 +741,7 @@ export function createPlanner(db: Database) {
       });
     }
     const filter = new URLSearchParams({ from: start, to: end });
-    if (term) filter.set("semesterId", term);
-    for (const item of await listDeadlines(uid, filter))
+    for (const item of await listDeadlinesInScope(uid, filter, semesterId))
       events.push({ ...item, category: "deadline", start: item.due });
     return events.sort((a, b) => a.start.localeCompare(b.start));
   }

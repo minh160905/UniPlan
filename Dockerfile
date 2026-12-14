@@ -37,7 +37,7 @@ CMD ["node", "apps/api/dist/server.js"]
 
 FROM caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 AS web
 COPY --from=build /app/apps/web/dist /srv
-COPY deploy/Caddyfile deploy/Caddyfile.https deploy/site.caddy /etc/caddy/
+COPY deploy/Caddyfile deploy/Caddyfile.https deploy/site.caddy deploy/api.caddy /etc/caddy/
 EXPOSE 80 443
 
 FROM api AS render-api

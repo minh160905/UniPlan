@@ -1,0 +1,16 @@
+reverse_proxy api:3000 api-replica:3000 {
+  lb_policy round_robin
+  health_uri /api/ready
+  health_interval 2s
+  health_timeout 1s
+  fail_duration 5s
+  max_fails 1
+  lb_try_duration 3s
+  transport http {
+    dial_timeout 500ms
+  }
+  lb_retry_match {
+    method GET HEAD
+  }
+  header_down X-UniPlan-Upstream {http.reverse_proxy.upstream.hostport}
+}

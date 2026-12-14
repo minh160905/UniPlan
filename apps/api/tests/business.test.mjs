@@ -79,6 +79,11 @@ test('calendar uses inclusive Vietnam days, half-open event overlap and semester
     const first = await task({ title: 'Đầu ngày', dueAt: '2028-02-28T17:00:00Z' });
     const last = await task({ title: 'Cuối ngày', dueAt: '2028-02-29T23:59:59.999+07:00' });
     const after = await task({ title: 'Ngày kế', dueAt: '2028-03-01T00:00+07:00' });
+    const otherTerm = await a('/semesters', 'POST', { name: 'Học kỳ khác', start: '2028-02-28', end: '2028-03-06' });
+    assert.equal(otherTerm.status, 201);
+    const otherSubject = await a('/subjects', 'POST', { semesterId: otherTerm.body.id, code: 'OTHER', name: 'Môn thuộc kỳ khác' });
+    assert.equal(otherSubject.status, 201);
+    const unscopedTask = await task({ subjectId: otherSubject.body.id, title: 'Deadline thuộc kỳ khác' });
     for (const [title, startAt, endAt] of [
       ['Kết thúc đúng đầu ngày', '2028-02-28T23:00', '2028-02-29T00:00'],
       ['Giao ngày', '2028-02-28T23:59', '2028-02-29T00:01'],
@@ -88,11 +93,15 @@ test('calendar uses inclusive Vietnam days, half-open event overlap and semester
     const query = `/calendar?from=2028-02-29&to=2028-02-29&semesterId=${term.id}`;
     const items = (await a(query)).body;
     assert.deepEqual(items.filter(x=>x.category==='deadline').map(x=>x.id), [first.id, last.id]);
+    const unscoped = await a('/calendar?from=2028-02-29&to=2028-02-29');
+    assert.equal(unscoped.status, 200);
+    assert.ok(unscoped.body.some(x => x.category === 'deadline' && x.id === unscopedTask.id));
     assert.ok(!items.some(x=>x.category==='deadline' && [before.id,after.id].includes(x.id)));
     assert.deepEqual(items.filter(x=>x.category==='event').map(x=>x.title).sort(), ['Cuối ngày','Giao ngày']);
     const classes = (await a(`/calendar?from=2028-02-21&to=2028-03-13&semesterId=${term.id}`)).body.filter(x=>x.category==='class');
     assert.deepEqual(classes.map(x=>x.start), ['2028-02-28T00:00','2028-03-05T23:00','2028-03-06T00:00']);
     assert.equal((await b(query)).status, 404);
+    assert.equal((await b(`/deadlines?semesterId=${term.id}`)).status, 404);
     for (const range of ['from=2027-02-29&to=2027-03-01','from=2028-03-01&to=2028-02-29','from=2028-01-01&to=2028-04-10']) assert.equal((await a('/calendar?'+range)).status, 400);
     assert.equal((await a('/calendar?from=2028-01-01&to=2028-04-09')).status, 200); // 100 inclusive days in leap year.
   } finally { await app.close(); }
