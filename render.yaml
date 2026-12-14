@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: uniplan-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/ready
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_ORIGINS
+        sync: false
+      - key: UNIPLAN_SECURE_COOKIE
+        value: "1"

@@ -1,0 +1,25 @@
+# Triển khai demo miễn phí
+
+| Thành phần | Gói | Vai trò |
+| --- | --- | --- |
+| Vercel | Hobby | Build Vite, phục vụ React và chuyển tiếp `/api/*` đến Render |
+| Render | Free Web Service | Chạy API Express bằng Docker và chạy migration trước khi mở cổng |
+| Neon | Free | PostgreSQL riêng cho demo, khởi tạo với dữ liệu trống |
+
+Trình duyệt gọi cả giao diện lẫn API qua tên miền Vercel. Cookie phiên có thuộc tính Secure và API kiểm tra Origin của request ghi. Chỉ Render giữ chuỗi kết nối PostgreSQL.
+
+## Dựng dịch vụ
+
+1. Tạo project Neon Free mới. Trong **Connect**, lấy chuỗi kết nối trực tiếp qua TLS, tắt **Connection pooling** trong hộp thoại để lấy địa chỉ trực tiếp. Giữ cấu hình SSL do Neon cung cấp.
+2. Chọn tên dự án Vercel và import repo UniPlan trong tài khoản Hobby cá nhân. Để **Root Directory** ở gốc repo, dùng Node.js 24.x và cấu hình có sẵn trong `vercel.json`. Có thể hoàn tất lần deploy sau khi Render cấp địa chỉ API.
+3. Trên Render, tạo Blueprint từ nhánh GitHub chứa `render.yaml`. Kiểm tra dịch vụ hiển thị **Free**, nhập chuỗi kết nối Neon vào `DATABASE_URL` và địa chỉ HTTPS của Vercel vào `APP_ORIGINS`. Sau khi deploy, mở `https://<tên-api>.onrender.com/api/ready` và kiểm tra HTTP 200.
+4. Đặt biến Production `VERCEL_API_ORIGIN` thành địa chỉ HTTPS của Render, ví dụ `https://uniplan-api.onrender.com`. Deploy Vercel và đối chiếu `APP_ORIGINS` với tên miền Vercel thực tế. Khi đổi một biến, triển khai lại dịch vụ sử dụng biến đó.
+5. Khi cần đăng nhập Google, thêm tên miền Vercel chính thức vào **Authorized JavaScript origins** rồi đặt `GOOGLE_CLIENT_ID` trên Render. Khi cần email xác minh và đặt lại mật khẩu, đặt thêm `APP_PUBLIC_URL`, `MAIL_FROM` và `RESEND_API_KEY`. Xem [cấu hình Google](18-DANG-NHAP-GOOGLE-VA-API.md) và [cấu hình email](24-THUNG-RAC-TAI-KHOAN-VA-BAT-DAU.md).
+
+Render Free có thể đưa API về trạng thái ngủ sau 15 phút không có request. Nếu lần mở đầu chờ lâu, kiểm tra endpoint `/api/ready` của Render rồi tải lại trang demo. [Tài liệu Render Free](https://render.com/docs/free)
+
+## Kiểm tra sau khi deploy
+
+- Qua tên miền Vercel, kiểm tra `/api/health` và `/api/ready` trả HTTP 200. Truy cập trực tiếp một URL giao diện như `/profile` để thử tải lại trang.
+- Đăng ký tài khoản thử, đăng nhập, thêm một deadline rồi tải lại và kiểm tra dữ liệu. Đăng xuất rồi đăng nhập lại để xác nhận dữ liệu đã lưu trên Neon.
+- Nếu bật Google hoặc email, thử riêng các luồng tương ứng từ tên miền Vercel chính thức.
