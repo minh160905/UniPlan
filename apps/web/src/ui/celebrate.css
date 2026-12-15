@@ -1,0 +1,9 @@
+/* Lucian UX/UI Prompt #093 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#093 */
+/* Scoped to .u093-*. Dots and paper are drawn over the page, above the detail dialog (100). */
+.u093-p { position: fixed; z-index: 110; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; pointer-events: none; }
+.u093-cf { position: fixed; z-index: 110; pointer-events: none; }
+/* The strike is a background so it also sweeps across steps that wrap onto several lines. */
+.u093-t label:has(input:checked) { text-decoration: none; }
+.u093-tx { background: linear-gradient(currentColor, currentColor) 0 54% / 0 1.5px no-repeat; transition: background-size .35s cubic-bezier(.2,.8,.2,1), color .3s; }
+.u093-t input:checked ~ * > .u093-tx { background-size: 100% 1.5px; }
+@media (prefers-reduced-motion: reduce) { .u093-tx { transition: none; } }

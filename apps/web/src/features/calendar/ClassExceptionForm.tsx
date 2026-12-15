@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import type { CalendarClass, ClassExceptionChange } from '@uniplan/contracts';
 import { errorMessage, RequestError } from '../../client';
 import { useApiMutation } from '../../lib/queries';
+import { confirmDialog } from '../../ui/ConfirmDialog';
 
 export function ClassExceptionForm({ item, onSaved }: { item: CalendarClass; onSaved: () => void }) {
   const [action, setAction] = useState<'cancel' | 'move' | 'makeup' | 'reset'>(item.exception?.action ?? 'move');
@@ -32,7 +33,7 @@ export function ClassExceptionForm({ item, onSaved }: { item: CalendarClass; onS
       try { await send(false); }
       catch (err) {
         if (!(err instanceof RequestError) || err.code !== 'CLASS_TIME_CONFLICT') throw err;
-        if (!window.confirm(err.message)) return;
+        if (!(await confirmDialog({ title: 'Trùng giờ, vẫn lưu?', body: err.message, confirmLabel: 'Vẫn lưu' }))) return;
         await send(true);
       }
       onSaved();

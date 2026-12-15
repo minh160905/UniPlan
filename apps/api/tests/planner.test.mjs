@@ -111,7 +111,9 @@ test("recent statistics count completions by completion date, including late wor
   assert.equal(report.counts.completed, 2);
   assert.equal(report.onTime, 1);
   assert.equal(report.late, 1);
-  assert.equal(report.activity.at(-1).count, 2);
+  assert.equal(report.activity.find((entry) => entry.day === day).count, 2);
+  assert.deepEqual(report.activityRange, { start: shiftDay(day, -29), end: day });
+  assert.equal(report.activity.length % 7, 0);
   assert.equal(
     report.weeks.reduce((sum, week) => sum + week.completed, 0),
     2,
@@ -141,8 +143,10 @@ test("statistics respect inclusive Vietnam dates, semester scope and invalid ran
   const report = await statistics(p, uid, query);
   assert.equal(report.total, 1);
   assert.equal(report.counts.completed, 1);
-  assert.equal(report.activity.at(-1).count, 1);
-  assert.equal(report.activity.at(-2).count, 0);
+  assert.equal(report.activity.find((entry) => entry.day === day).count, 1);
+  // On a Monday the grid starts today, so yesterday has no cell at all.
+  assert.equal(report.activity.find((entry) => entry.day === shiftDay(day, -1))?.count ?? 0, 0);
+  assert.equal(report.longestStreak, 1);
   assert.equal(
     (await statistics(p, uid, new URLSearchParams({ semesterId: term.id })))
       .total,

@@ -1,4 +1,4 @@
-import { test, expect, write, course } from './fixtures';
+import { test, expect, write, course, answer } from './fixtures';
 
 for (const resource of ['subjects', 'semesters'] as const) {
   test(`cancel then confirm ${resource} deletion clears dependent data and refreshed screens`, async ({page,app,account}) => {
@@ -16,20 +16,15 @@ for (const resource of ['subjects', 'semesters'] as const) {
     let deletes=0;
     page.on('request',request=>{if(request.method()==='DELETE') deletes++;});
     const remove = card.getByRole('button', { name: 'Xóa', exact: true });
-    const canceledPrompt = page.waitForEvent('dialog');
-    const firstClick = remove.click();
-    const canceled = await canceledPrompt;
-    expect(canceled.message()).toContain(resource==='subjects'?'Xóa môn học':'Xóa học kỳ');
-    expect(canceled.message()).toContain('1 môn, 1 lịch tuần, 1 deadline, 1 sự kiện');
-    await canceled.dismiss();
-    await firstClick;
+    await remove.click();
+    await expect(page.getByRole('alertdialog')).toContainText(resource==='subjects'?'Xóa môn học':'Xóa học kỳ');
+    await expect(page.getByRole('alertdialog')).toContainText('1 môn, 1 lịch tuần, 1 deadline, 1 sự kiện');
+    await answer(page,false);
     await expect(card).toBeVisible();
     expect(deletes).toBe(0);
     expect((await page.request.get(app.origin+`/api/${resource}/${resource==='subjects'?subject.id:semester.id}`)).status()).toBe(200);
-    const acceptedPrompt = page.waitForEvent('dialog');
-    const secondClick = remove.click();
-    await (await acceptedPrompt).accept();
-    await secondClick;
+    await remove.click();
+    await answer(page,true);
     await expect(card).toHaveCount(0);
     expect(deletes).toBe(1);
     for(const path of [`/subjects/${subject.id}`,`/deadlines/${task.id}`,`/events/${event.id}`]) expect((await page.request.get(app.origin+'/api'+path)).status()).toBe(404);

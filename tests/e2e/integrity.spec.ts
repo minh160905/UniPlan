@@ -1,4 +1,4 @@
-import { test, expect, course, write } from './fixtures';
+import { test, expect, course, write, answer } from './fixtures';
 
 test('stale editor and checklist retain drafts, reject overwrite and reload only after confirmation', async ({ page, app, account }) => {
   const { subject } = await course(page.request, app.origin);
@@ -11,11 +11,11 @@ test('stale editor and checklist retain drafts, reject overwrite and reload only
   await expect(page.getByRole('alert')).toContainText('Bản ghi đã thay đổi');
   await expect(page.getByRole('textbox', { name: 'Tiêu đề', exact: false })).toHaveValue('Draft in tab A');
   expect((await (await page.request.get(app.origin + '/api/deadlines/' + task.id)).json()).progress).toBe(100);
-  page.once('dialog', dialog => dialog.dismiss());
   await page.getByRole('button', { name: 'Tải bản mới', exact: true }).click();
+  await answer(page, false);
   await expect(page.getByRole('textbox', { name: 'Tiêu đề', exact: false })).toHaveValue('Draft in tab A');
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Tải bản mới', exact: true }).click();
+  await answer(page, true);
   await expect(page.getByRole('textbox', { name: 'Tiêu đề', exact: false })).toHaveValue('Original version');
   await expect(page.getByLabel('Tiến độ (%)', { exact: true })).toHaveValue('100');
   await expect(page.getByLabel('Tiến độ (%)', { exact: true })).toBeDisabled();
@@ -32,8 +32,8 @@ test('stale editor and checklist retain drafts, reject overwrite and reload only
   await expect(page.getByRole('checkbox', { name: 'Draft step A', exact: true })).toBeVisible();
   const latest = await (await page.request.get(app.origin + '/api/deadlines/' + task.id)).json();
   expect(latest.checklist.map((step: { text: string }) => step.text)).toEqual(['Saved step B']);
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Tải bản mới', exact: true }).click();
+  await answer(page, true);
   await expect(page.getByRole('checkbox', { name: 'Saved step B', exact: true })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Draft step A', exact: true })).toHaveCount(0);
 });

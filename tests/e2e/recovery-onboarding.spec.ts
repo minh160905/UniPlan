@@ -1,4 +1,4 @@
-import { test, expect, write, course } from './fixtures';
+import { test, expect, write, course, answer } from './fixtures';
 
 test('new account can load sample data and reach calendar and exports', async ({ page, account }) => {
   await page.goto('/dashboard');
@@ -23,15 +23,15 @@ test('trash restores an individual deadline and its checklist using the original
   });
   await page.goto('/deadlines/' + deadline.id);
   const detail = page.getByRole('dialog');
-  page.once('dialog', warning => warning.accept());
   await detail.getByRole('button', { name: 'Xóa', exact: true }).click();
+  await answer(page, true);
   await expect(detail).toHaveCount(0);
   expect((await page.request.get('/api/deadlines/' + deadline.id)).status()).toBe(404);
   await page.goto('/profile');
   const entry = page.getByRole('heading', { name: 'Thùng rác' }).locator('..');
   await expect(entry.getByText('Deadline · Bài kiểm tra thùng rác')).toBeVisible();
-  page.once('dialog', warning => warning.accept());
   await entry.getByRole('button', { name: 'Khôi phục', exact: true }).click();
+  await answer(page, true);
   await expect(entry.getByText('Thùng rác trống.', { exact: true })).toBeVisible();
   await page.goto('/deadlines/' + deadline.id);
   await expect(detail.getByRole('checkbox', { name: 'Bước đã làm' })).toBeChecked();

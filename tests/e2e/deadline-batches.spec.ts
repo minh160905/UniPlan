@@ -1,4 +1,4 @@
-import { test, expect, course } from './fixtures';
+import { test, expect, course, answer } from './fixtures';
 
 test('preview a weekly series then complete selected deadlines only', async ({ page, app, account }) => {
   await course(page.request, app.origin);
@@ -23,11 +23,11 @@ test('preview a weekly series then complete selected deadlines only', async ({ p
   await boxes.nth(0).check();
   await boxes.nth(1).check();
   await expect(page.getByText('Đã chọn 2/50')).toBeVisible();
-  page.once('dialog', dialog => dialog.dismiss());
   await page.getByRole('button', { name: 'Áp dụng', exact: true }).click();
+  await answer(page, false);
   await expect(page.getByText('Đã chọn 2/50')).toBeVisible();
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Áp dụng', exact: true }).click();
+  await answer(page, true);
   await expect(page.getByText('Đã cập nhật 2 deadline.')).toBeVisible();
   const rows = await (await page.request.get('/api/deadlines')).json() as { id: number; progress: number }[];
   expect(rows.map(row => row.progress)).toEqual([100, 100, 0]);

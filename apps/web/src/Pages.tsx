@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useApiQuery, useApiMutation } from "./lib/queries";
@@ -29,6 +29,11 @@ import type {
 } from "./ui-types";
 import { Icon } from "./icons";
 import { Modal, Picker } from "./Editors";
+import { confirmDialog } from "./ui/ConfirmDialog";
+import { RollingNumber } from "./ui/RollingNumber";
+import { Reveal, Skeleton, useWaited } from "./ui/Skeleton";
+import type { SkeletonShape } from "./ui/Skeleton";
+import { confetti, popDots } from "./ui/celebrate";
 import { ClassExceptionForm } from './features/calendar/ClassExceptionForm';
 import {
   api,
@@ -48,8 +53,10 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 export function Waiting({
   resource,
+  shape,
 }: {
   resource: { error: string; refetch?: () => unknown };
+  shape?: SkeletonShape;
 }) {
   return resource.error ? (
     <div>
@@ -63,9 +70,7 @@ export function Waiting({
       )}
     </div>
   ) : (
-    <p className="app-empty" aria-live="polite">
-      Đang tải…
-    </p>
+    <Skeleton shape={shape} />
   );
 }
 export function Heading({
@@ -100,37 +105,30 @@ export function Meter({ value, color }: { value: number; color?: string }) {
     </div>
   );
 }
-function Count({
-  label,
-  value,
-  tone,
-  icon,
-}: {
-  label: string;
-  value: number;
-  tone: string;
-  icon: string;
-}) {
-  return (
-    <div className="stat-card">
-      <span className={`stat-icon ${tone}`}>
-        <Icon name={icon} />
-      </span>
-      <div>
-        <strong>{value}</strong>
-        <span>{label}</span>
-      </div>
-    </div>
-  );
+const weekdayNames = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"];
+const shortWeekdays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(to + "T00:00Z") - Date.parse(from + "T00:00Z")) / 86_400_000);
+const weekdayOf = (day: string) => (new Date(day + "T00:00Z").getUTCDay() + 6) % 7;
+
+function dueNote(item: Deadline, now: string) {
+  const diff = daysBetween(now, item.due.slice(0, 10));
+  const time = item.due.slice(11, 16);
+  if (item.status === "overdue")
+    return diff === 0 ? `quá hạn lúc ${time} hôm nay` : `trễ ${-diff} ngày`;
+  if (diff === 0) return `hạn ${time} hôm nay`;
+  if (diff === 1) return `hạn ${time} ngày mai`;
+  return `còn ${diff} ngày`;
 }
-function DeadlineLine({
+
+export function DeadlineLine({
   item,
   onOpen,
-  score,
+  note,
 }: {
   item: Deadline;
   onOpen: (id: RecordId) => void;
-  score?: boolean;
+  note?: string;
 }) {
   return (
     <button className="record-line" onClick={() => onOpen(item.id)}>
@@ -141,12 +139,407 @@ function DeadlineLine({
           {item.subjectName} · {formatDateTime(item.due)}
         </small>
       </span>
-      <span className={item.status === "overdue" ? "overdue-text" : ""}>
-        {score ? `${item.score} điểm` : labels.status[item.status]}
+      <span className={`status-pill ${item.status}`}>
+        {note ?? labels.status[item.status]}
       </span>
     </button>
   );
 }
+
+function StatStrip({ data }: { data: Statistics }) {
+  const cells = [
+    ["Hạn nộp hôm nay", data.dueToday, ""],
+    ["Trong 7 ngày tới", data.dueInSevenDays, ""],
+    ["Đã hoàn thành", data.counts.completed, "good"],
+    ["Quá hạn", data.counts.overdue, "bad"],
+  ] as const;
+  return (
+    <section className="stat-strip" aria-label="Tóm tắt deadline">
+      {cells.map(([label, value, tone]) => (
+        <div key={label}>
+          <strong className={tone}><RollingNumber value={value} /></strong>
+          <span>{label}</span>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function SubjectProgress({ data, title }: { data: Statistics; title: string }) {
+  return (
+    <section className="panel data-panel">
+      <h3>{title}</h3>
+      {data.subjects.length ? (
+        <div className="subject-progress">
+          {data.subjects.map((course) => (
+            <div className="report-row" key={course.id}>
+              <span>{course.name}</span>
+              <Meter value={percent(course.completed, course.total)} color={course.color} />
+              <strong>
+                {course.completed}/{course.total}
+              </strong>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <Empty>Chưa có số liệu theo môn.</Empty>
+      )}
+    </section>
+  );
+}
+
+function TodayAgenda({
+  items,
+  day,
+  onOpen,
+}: {
+  items: CalendarItem[];
+  day: string;
+  onOpen: (id: RecordId) => void;
+}) {
+  const todays = items
+    .filter((item) => item.start.slice(0, 10) === day)
+    .sort((a, b) => a.start.localeCompare(b.start));
+  const times = [...new Set(todays.map((item) => item.start.slice(11, 16)))];
+  return (
+    <section className="panel data-panel today-panel">
+      <div className="panel-head">
+        <h3>Hôm nay, {formatDate(day).slice(0, 5)}</h3>
+        <Link to="/calendar?view=week">Mở lịch tuần</Link>
+      </div>
+      {!todays.length && (
+        <div className="agenda-empty">
+          <strong>Hôm nay trống lịch</strong>
+          <p>
+            Không có buổi học, sự kiện
+            <br />
+            hay hạn nộp nào trong ngày.
+          </p>
+          <Link to="/calendar?view=week">Xem cả tuần</Link>
+        </div>
+      )}
+      <div className="agenda-day" hidden={!todays.length}>
+        {times.map((time) => {
+          const slot = todays.filter((item) => item.start.slice(11, 16) === time);
+          const blocks = slot.filter(
+            (item): item is Exclude<CalendarItem, { category: "deadline" }> =>
+              item.category !== "deadline",
+          );
+          const tasks = slot.filter(
+            (item): item is Extract<CalendarItem, { category: "deadline" }> =>
+              item.category === "deadline",
+          );
+          return (
+            <div className="agenda-slot" key={time}>
+              <time>{time}</time>
+              <div>
+                {blocks.map((item) => (
+                  <Link
+                    key={item.category + item.id}
+                    className="agenda-block"
+                    to={`/calendar?view=week&date=${day}`}
+                    style={{ "--event": item.color } as CSSVariables}
+                  >
+                    <strong>{item.title}</strong>
+                    <span>
+                      {item.start.slice(11, 16)}
+                      {item.end ? ` – ${item.end.slice(11, 16)}` : ""}
+                      {item.location ? ` · ${item.location}` : ""}
+                    </span>
+                    <em>{categoryLabel(item)}</em>
+                  </Link>
+                ))}
+                {tasks.slice(0, 2).map((item) => (
+                  <button
+                    key={item.id}
+                    className={`agenda-task ${item.status}`}
+                    onClick={() => onOpen(item.id)}
+                  >
+                    <i style={{ background: item.color }} />
+                    <strong>{item.title}</strong>
+                    <span>
+                      {item.status === "overdue" || item.status === "completed"
+                        ? labels.status[item.status]
+                        : `${labels.status[item.status]} ${item.progress}%`}
+                    </span>
+                  </button>
+                ))}
+                {tasks.length > 2 && (
+                  <Link className="agenda-more" to="/deadlines?period=today">
+                    và {tasks.length - 2} hạn nộp khác lúc {time}
+                  </Link>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function WeekAhead({ items, day }: { items: CalendarItem[]; day: string }) {
+  const days = Array.from({ length: 7 }, (_, index) => shiftDate(day, index + 1));
+  const counts = days.map(
+    (date) =>
+      items.filter(
+        (item) =>
+          item.category === "deadline" &&
+          item.status !== "completed" &&
+          item.start.slice(0, 10) === date,
+      ).length,
+  );
+  const top = Math.max(1, ...counts);
+  const total = counts.reduce((sum, value) => sum + value, 0);
+  return (
+    <section className="panel data-panel">
+      <div className="panel-head">
+        <h3>7 ngày tới</h3>
+        <span>{total} hạn nộp chưa xong</span>
+      </div>
+      <div className="week-ahead">
+        {days.map((date, index) => (
+          <Link
+            key={date}
+            to={`/calendar?view=week&date=${date}`}
+            aria-label={`${weekdayNames[weekdayOf(date)]} ${formatDate(date)}: ${counts[index]} hạn nộp`}
+            title={`${formatDate(date)}: ${counts[index]} hạn nộp`}
+          >
+            <b>{counts[index]}</b>
+            <i
+              className={counts[index] === top && counts[index] > 0 ? "peak" : ""}
+              style={{ height: `${Math.max(4, (counts[index] / top) * 64)}px` }}
+            />
+            <span>{shortWeekdays[weekdayOf(date)]}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const CELL = 22;
+const CELL_GAP = 4;
+function StreakPanel({ data }: { data: Statistics }) {
+  const now = today();
+  const { start, end } = data.activityRange;
+  const counted = data.activity.filter(({ day }) => day >= start && day <= end && day <= now);
+  const done = counted.reduce((sum, { count }) => sum + count, 0);
+  const active = counted.filter(({ count }) => count > 0).length;
+  const byWeekday = [0, 0, 0, 0, 0, 0, 0];
+  for (const { day, count } of counted) byWeekday[weekdayOf(day)] += count;
+  const topWeekday = Math.max(1, ...byWeekday);
+  const months: { label: string; column: number }[] = [];
+  data.activity.forEach(({ day }, index) => {
+    if (index % 7 || day > end) return;
+    const label = `Th${Number(day.slice(5, 7))}`;
+    if (months.at(-1)?.label === label) return;
+    // Like GitHub, a month that only shows for a column or two gives its label to the next one.
+    if (months.length && index / 7 - months.at(-1)!.column < 3) months.pop();
+    months.push({ label, column: index / 7 });
+  });
+  const level = (count: number) => (count >= 4 ? "l4" : count === 3 ? "l3" : count === 2 ? "l2" : count === 1 ? "l1" : "");
+  const hasFuture = end > now;
+  return (
+    <section className="panel data-panel streak-panel">
+      <div className="streak-summary">
+        <span className="streak-flame">
+          <Icon name="flame" size={22} />
+        </span>
+        <div>
+          <h3>{data.streak} ngày hoàn thành liên tiếp</h3>
+          <p>
+            {formatDate(start)} – {formatDate(end)} · {done} hạn nộp đã xong trong {active} ngày
+          </p>
+        </div>
+      </div>
+      <div className="streak-body">
+        <div className="contrib-scroll">
+          <div className="contrib" style={{ "--cell": `${CELL}px`, "--cell-gap": `${CELL_GAP}px` } as CSSVariables}>
+            <div className="contrib-months" aria-hidden="true">
+              {months.map(({ label, column }) => (
+                <span key={label + column} style={{ left: column * (CELL + CELL_GAP) }}>
+                  {label}
+                </span>
+              ))}
+            </div>
+            <div className="contrib-days" aria-hidden="true">
+              <span>T2</span><span /><span>T4</span><span /><span>T6</span><span /><span>CN</span>
+            </div>
+            <div className="contrib-cells" role="img" aria-label={`Hoạt động từ ${formatDate(start)} đến ${formatDate(end)}: ${done} hạn nộp đã xong trong ${active} ngày`}>
+              {data.activity.map(({ day, count }) => {
+                const outside = day < start || day > end;
+                const future = !outside && day > now;
+                const label = outside
+                  ? undefined
+                  : `${weekdayNames[weekdayOf(day)]}, ${formatDate(day).slice(0, 5)}: ${
+                      future ? "chưa tới" : count ? `${count} hạn nộp đã xong` : "không có hạn nộp nào xong"
+                    }`;
+                return (
+                  <i
+                    key={day}
+                    className={[outside ? "blank" : future ? "future" : level(count), day === now ? "today" : ""].join(" ").trim()}
+                    title={label}
+                  />
+                );
+              })}
+            </div>
+            <div className="contrib-foot">
+              <span>{hasFuture ? "Ô viền nét đứt: ngày còn lại" : ""}</span>
+              <span className="contrib-legend" aria-hidden="true">
+                Ít <i /> <i className="l1" /> <i className="l2" /> <i className="l3" /> <i className="l4" /> Nhiều
+              </span>
+            </div>
+          </div>
+        </div>
+        <dl className="streak-facts">
+          <div><dt>Chuỗi hiện tại</dt><dd>{data.streak} <small>ngày</small></dd></div>
+          <div><dt>Chuỗi dài nhất</dt><dd>{data.longestStreak} <small>ngày</small></dd></div>
+          <div><dt>Ngày có hoạt động</dt><dd>{active} <small>/ {counted.length} ngày</small></dd></div>
+          <div><dt>Đã hoàn thành</dt><dd>{done} <small>hạn nộp</small></dd></div>
+          <div className="wide">
+            <dt>Hay làm xong vào</dt>
+            <dd className="weekday-bars" role="img" aria-label={shortWeekdays.map((name, index) => `${name}: ${byWeekday[index]}`).join(", ")}>
+              {byWeekday.map((value, index) => (
+                <span key={index}>
+                  <b style={{ height: `${Math.max(3, (value / topWeekday) * 36)}px`, opacity: value ? 1 : 0.3 }} />
+                  {shortWeekdays[index]}
+                </span>
+              ))}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+function StatisticsView({
+  data,
+  period,
+  setPeriod,
+}: {
+  data: Statistics;
+  period: string;
+  setPeriod: (value: string) => void;
+}) {
+  const statuses: [DeadlineStatus, string][] = [
+    ["completed", "Hoàn thành"],
+    ["in_progress", "Đang làm"],
+    ["pending", "Chưa làm"],
+    ["overdue", "Quá hạn"],
+  ];
+  const weekTop = Math.max(1, ...data.weeks.map((week) => week.total));
+  const rate = percent(data.counts.completed, data.total);
+  return (
+    <>
+      <div className="segmented period-toggle" role="group" aria-label="Khoảng thống kê">
+        {Object.entries({ semester: "Học kỳ này", recent: "30 ngày gần nhất" }).map(
+          ([key, title]) => (
+            <button
+              key={key}
+              className={period === key ? "active" : ""}
+              aria-pressed={period === key}
+              onClick={() => setPeriod(key)}
+            >
+              {title}
+            </button>
+          ),
+        )}
+      </div>
+      <section className="stat-tiles">
+        <div className="hero">
+          <strong><RollingNumber value={`${rate}%`} /></strong>
+          <span>
+            {data.counts.completed} trên {data.total} hạn nộp đã hoàn thành
+          </span>
+        </div>
+        <div>
+          <strong className="good"><RollingNumber value={data.onTime} /></strong>
+          <span>Xong đúng hạn</span>
+        </div>
+        <div>
+          <strong className="warn"><RollingNumber value={data.late} /></strong>
+          <span>Xong nhưng trễ hạn</span>
+        </div>
+        <div>
+          <strong><RollingNumber value={`${data.streak} ngày`} /></strong>
+          <span>Hoàn thành liên tiếp</span>
+        </div>
+      </section>
+      <section className="panel data-panel">
+        <h3>Trạng thái {data.total} hạn nộp</h3>
+        <div
+          className="status-bar"
+          role="img"
+          aria-label={statuses
+            .map(([key, label]) => `${label} ${data.counts[key]}`)
+            .join(", ")}
+        >
+          {statuses.map(([key, label]) =>
+            data.counts[key] ? (
+              <i
+                key={key}
+                className={key}
+                title={`${label}: ${data.counts[key]}`}
+                style={{ flexGrow: data.counts[key] }}
+              />
+            ) : null,
+          )}
+        </div>
+        <div className="status-summary">
+          {statuses.map(([key, label]) => (
+            <span key={key}>
+              <i className={key} />
+              {label} <strong>{data.counts[key]}</strong>
+            </span>
+          ))}
+        </div>
+      </section>
+      <div className="dashboard-columns statistics-columns">
+        <section className="panel data-panel">
+          <div className="panel-head">
+            <h3>Tỷ lệ hoàn thành theo tuần</h3>
+            <div className="chart-legend">
+              <span>
+                <i className="done" />
+                Đã xong
+              </span>
+              <span>
+                <i />
+                Tổng hạn trong tuần
+              </span>
+            </div>
+          </div>
+          <div className="week-bars">
+            {data.weeks.map((week) => {
+              const label = `${formatDate(week.start).slice(0, 5)} – ${formatDate(week.end).slice(0, 5)}`;
+              return (
+                <div
+                  key={week.start}
+                  title={`${label}: ${week.completed}/${week.total}`}
+                  aria-label={`${label}: hoàn thành ${week.completed} trên ${week.total}`}
+                  role="img"
+                >
+                  <b>
+                    {week.completed}/{week.total}
+                  </b>
+                  <span className="bar" style={{ height: `${(week.total / weekTop) * 180}px` }}>
+                    <i style={{ height: `${percent(week.completed, week.total)}%` }} />
+                  </span>
+                  <small>{label}</small>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+        <SubjectProgress data={data} title="Hạn nộp đã xong theo môn" />
+        <StreakPanel data={data} />
+      </div>
+    </>
+  );
+}
+
 export function Dashboard({
   term,
   user,
@@ -178,25 +571,36 @@ export function Dashboard({
   const report = useApiQuery<Statistics>(
     param("/statistics/overview", { semesterId: term?.id, ...filters }),
   );
-  const data = report.data;
+  const agenda = useApiQuery<CalendarItem[]>(
+    param("/calendar", { semesterId: term?.id, from: now, to: shiftDate(now, 7) }),
+  );
+  // The overview waits for the agenda too, or it would claim an empty day while loading.
+  const data = statistics || agenda.data || agenda.error ? report.data : null;
+  const waited = useWaited(!data);
   const [loadingDemo, setLoadingDemo] = useState(false);
+  const ready = Boolean(term && subjects.length);
   return (
-    <div className="content-page">
+    <div className={`content-page ${statistics ? "statistics-page" : "overview-page"}`}>
       <Heading
         title={statistics ? "Thống kê học tập" : `Chào ${user.name}`}
         text={
-          term?.name ?? "Bắt đầu bằng cách tạo học kỳ hoặc nạp dữ liệu mẫu."
+          statistics
+            ? term?.name
+            : term
+              ? `${weekdayNames[weekdayOf(now)]}, ${formatDate(now)} · ${term.name}`
+              : "Bắt đầu bằng cách tạo học kỳ hoặc nạp dữ liệu mẫu."
         }
       >
-        {statistics ? (
-          <Picker
-            aria-label="Khoảng thống kê"
-            className="period-select"
-            options={{ semester: "Học kỳ này", recent: "30 ngày gần nhất" }}
-            value={period}
-            onChange={(event) => setPeriod(event.target.value)}
-          />
-        ) : null}
+        {!statistics && ready && (
+          <>
+            <button className="secondary-btn" onClick={() => onAdd("events", null, now)}>
+              Thêm sự kiện
+            </button>
+            <button className="primary-btn" onClick={() => onAdd("deadlines")}>
+              Thêm deadline
+            </button>
+          </>
+        )}
       </Heading>
       {!statistics && data && (!term || !subjects.length || (period === 'semester' && !data.total)) && (
         <section className="panel data-panel">
@@ -218,153 +622,104 @@ export function Dashboard({
         </section>
       )}
       {statistics && (
-        <p>
+        <p className="page-note">
           Deadline đã hoàn thành được tính theo ngày hoàn thành; deadline chưa
           hoàn thành được tính theo hạn nộp.
         </p>
       )}
       {data && report.error && <Waiting resource={report} />}
       {!data ? (
-        <Waiting resource={report} />
+        <Waiting resource={report} shape="overview" />
+      ) : statistics ? (
+        <Reveal on={waited}><StatisticsView data={data} period={period} setPeriod={setPeriod} /></Reveal>
       ) : (
-        <>
-          <section className="stats-grid">
-            <Count
-              label="Deadline hôm nay"
-              value={data.dueToday}
-              tone="indigo"
-              icon="calendar"
-            />
-            <Count
-              label="Trong 7 ngày tới"
-              value={data.dueInSevenDays}
-              tone="amber"
-              icon="clock"
-            />
-            <Count
-              label="Đã hoàn thành"
-              value={data.counts.completed}
-              tone="green"
-              icon="check"
-            />
-            <Count
-              label="Quá hạn"
-              value={data.counts.overdue}
-              tone="rose"
-              icon="flag"
-            />
-          </section>
-          <div className="dashboard-columns">
-            {!statistics && (
+        <Reveal on={waited}>
+          <StatStrip data={data} />
+          <div className="overview-columns">
+            <TodayAgenda items={agenda.data ?? []} day={now} onOpen={onOpen} />
+            <div className="overview-side">
               <section className="panel data-panel">
-                <h3>Bạn nên làm gì tiếp theo?</h3>
+                <h3>Nên làm tiếp</h3>
                 {data.recommendations.length ? (
-                  data.recommendations.map((item) => (
-                    <DeadlineLine
-                      key={item.id}
-                      item={item}
-                      onOpen={onOpen}
-                      score
-                    />
-                  ))
+                  <ol className="next-list">
+                    {data.recommendations.map((item) => (
+                      <li key={item.id}>
+                        <button onClick={() => onOpen(item.id)} style={{ "--event": item.color } as CSSVariables}>
+                          <strong>{item.title}</strong>
+                          <span>
+                            {item.subjectName} · {dueNote(item, now)} · ưu tiên{" "}
+                            {labels.priority[item.priority].toLocaleLowerCase("vi-VN")}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
                 ) : (
                   <Empty>Chưa có deadline cần xử lý.</Empty>
                 )}
               </section>
-            )}
-            <section className="panel data-panel">
-              <h3>Tiến độ {statistics ? "trong khoảng đã chọn" : "học kỳ"}</h3>
-              <div className="completion-number">
-                {percent(data.counts.completed, data.total)}%
-              </div>
-              <Meter value={percent(data.counts.completed, data.total)} />
-              <p>
-                {data.counts.completed}/{data.total} deadline hoàn thành ·{" "}
-                {data.onTime} đúng hạn · {data.late} trễ hạn
-              </p>
-              {statistics && (
-                <div className="status-summary">
-                  {Object.entries(data.counts).map(([key, count]) => (
-                    <span key={key}>
-                      {labels.status[key as DeadlineStatus]}{" "}
-                      <strong>{count}</strong>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </section>
-            {!statistics && (
               <section className="panel data-panel">
-                <h3>Deadline sắp tới</h3>
-                {data.upcoming.length ? (
-                  data.upcoming.map((item) => (
-                    <DeadlineLine key={item.id} item={item} onOpen={onOpen} />
-                  ))
-                ) : (
-                  <Empty>Không có deadline sắp tới.</Empty>
-                )}
+                <div className="panel-head">
+                  <h3>Tiến độ học kỳ</h3>
+                  <b className="completion-number"><RollingNumber value={`${percent(data.counts.completed, data.total)}%`} /></b>
+                </div>
+                <div className="progress-split" role="img" aria-label={`${data.onTime} đúng hạn, ${data.late} trễ hạn, ${data.total - data.counts.completed} chưa xong`}>
+                  <i className="on-time" style={{ width: `${(data.onTime / Math.max(1, data.total)) * 100}%` }} />
+                  <i className="late" style={{ width: `${(data.late / Math.max(1, data.total)) * 100}%` }} />
+                </div>
+                <div className="status-summary plain">
+                  <span><i className="completed" />{data.onTime} đúng hạn</span>
+                  <span><i className="late" />{data.late} trễ hạn</span>
+                  <span><i className="pending" />{data.total - data.counts.completed} chưa xong</span>
+                </div>
               </section>
-            )}
-            <section className="panel data-panel">
-              <h3>Deadline theo môn</h3>
-              {data.subjects.length ? (
-                data.subjects.map((course) => (
-                  <div className="report-row" key={course.id}>
-                    <span>{course.name}</span>
-                    <Meter
-                      value={percent(course.completed, course.total)}
-                      color={course.color}
-                    />
-                    <strong>
-                      {course.completed}/{course.total}
-                    </strong>
-                  </div>
-                ))
-              ) : (
-                <Empty>Chưa có số liệu theo môn.</Empty>
-              )}
-            </section>
-            {statistics && (
-              <>
-                <section className="panel data-panel">
-                  <h3>Tỷ lệ hoàn thành theo tuần</h3>
-                  {data.weeks.map((week) => (
-                    <div className="report-row" key={week.start}>
-                      <span>
-                        {formatDate(week.start).slice(0, 5)} –{" "}
-                        {formatDate(week.end).slice(0, 5)}
-                      </span>
-                      <Meter value={percent(week.completed, week.total)} />
-                      <strong>
-                        {week.completed}/{week.total}
-                      </strong>
-                    </div>
-                  ))}
-                </section>
-                <section className="panel data-panel">
-                  <h3>{data.streak} ngày hoàn thành liên tiếp</h3>
-                  <div
-                    className="heatmap"
-                    aria-label="Hoạt động trong 35 ngày gần nhất"
-                  >
-                    {data.activity.map(({ day, count }) => (
-                      <i
-                        key={day}
-                        className={
-                          count > 1 ? "hot" : count === 1 ? "warm" : ""
-                        }
-                        title={`${formatDate(day)}: ${count} deadline`}
-                      />
-                    ))}
-                  </div>
-                </section>
-              </>
-            )}
+              <WeekAhead items={agenda.data ?? []} day={now} />
+            </div>
           </div>
-        </>
+          <SubjectProgress data={data} title="Hạn nộp theo môn" />
+        </Reveal>
       )}
     </div>
   );
+}
+
+function DeadlineGroup({ title, count, collapsed, children }: { title: string; count: number; collapsed: boolean; children: ReactNode }) {
+  if (!title) return <div className="deadline-group">{children}</div>;
+  const heading = <h4>{title} <span>{count}</span></h4>;
+  return collapsed ? (
+    <details className="deadline-group past">
+      <summary>{heading}</summary>
+      {children}
+    </details>
+  ) : (
+    <div className="deadline-group">
+      {heading}
+      {children}
+    </div>
+  );
+}
+
+const PAST_GROUP = "Đã hoàn thành trước đây";
+function groupDeadlines(items: Deadline[], byDay: boolean): [string, Deadline[]][] {
+  if (!byDay) return [["", items]];
+  const now = today();
+  const groups = new Map<string, Deadline[]>();
+  const overdue = items.filter((item) => item.status === "overdue");
+  if (overdue.length) groups.set("Quá hạn", overdue);
+  const done: Deadline[] = [];
+  for (const item of items) {
+    if (item.status === "overdue") continue;
+    const day = item.due.slice(0, 10);
+    const diff = daysBetween(now, day);
+    if (diff < 0) { done.push(item); continue; }
+    const name =
+      diff === 0 ? "Hôm nay"
+        : diff === 1 ? "Ngày mai"
+          : `${weekdayNames[weekdayOf(day)]}, ${formatDate(day)}`;
+    groups.set(name, [...(groups.get(name) ?? []), item]);
+  }
+  if (done.length) groups.set(PAST_GROUP, done);
+  return [...groups];
 }
 
 const initialFilters = {
@@ -430,6 +785,7 @@ export function DeadlinePage({
   if (!subjects.some((course) => course.id === query.subjectId))
     query.subjectId = "";
   const result = useApiQuery<Deadline[]>(param("/deadlines", query));
+  const waited = useWaited(!result.data);
   const batch = useApiMutation<{ updated: number; skipped: number }>();
   const [choosing, setChoosing] = useState(false);
   const [checked, setChecked] = useState<Map<number, number>>(() => new Map());
@@ -447,7 +803,7 @@ export function DeadlinePage({
   });
   async function applyBatch() {
     if (!selected.length) return;
-    if (!window.confirm(`Áp dụng “${batchLabels[operation]}” cho ${selected.length} deadline đã chọn?`)) return;
+    if (!(await confirmDialog({ title: `Áp dụng “${batchLabels[operation]}” cho ${selected.length} deadline đã chọn?`, confirmLabel: 'Áp dụng' }))) return;
     const change = operation === 'complete' || operation === 'reopen'
       ? { action: operation }
       : { action: 'priority', priority: operation };
@@ -490,16 +846,23 @@ export function DeadlinePage({
           Thêm deadline
         </button>
       </Heading>
-      <div className="quick-filters">
-        <button onClick={() => quick({ period: "today" })}>Hôm nay</button>
-        <button onClick={() => quick({ period: "next7", status: "open" })}>
-          7 ngày tới
-        </button>
-        <button onClick={() => quick({ status: "open" })}>
-          Chưa hoàn thành
-        </button>
-        <button onClick={() => quick({ status: "overdue" })}>Quá hạn</button>
-        <button onClick={() => quick({ priority: "high" })}>Ưu tiên cao</button>
+      <div className="quick-filters" role="group" aria-label="Lọc nhanh">
+        {([
+          ["Hôm nay", { period: "today" }],
+          ["7 ngày tới", { period: "next7", status: "open" }],
+          ["Chưa hoàn thành", { status: "open" }],
+          ["Quá hạn", { status: "overdue" }],
+          ["Ưu tiên cao", { priority: "high" }],
+        ] as [string, Partial<typeof initialFilters>][]).map(([title, value]) => {
+          const active = Object.entries(initialFilters).every(([key, fallback]) =>
+            key === "sort" || filters[key as keyof typeof initialFilters] === (value[key as keyof typeof initialFilters] ?? fallback),
+          );
+          return (
+            <button key={title} className={active ? "active" : ""} aria-pressed={active} onClick={() => quick(value)}>
+              {title}
+            </button>
+          );
+        })}
       </div>
       <div className="panel filter-controls">
         <label>
@@ -584,12 +947,14 @@ export function DeadlinePage({
       </div>
       {result.data && result.error && <Waiting resource={result} />}
       {result.data ? (
-        <div className="panel data-panel">
-          <h3>{result.data.length} deadline</h3>
-          {!!rows.length && <button type="button" className="secondary-btn" disabled={batch.isPending} onClick={() => {
-            setChoosing(!choosing);
-            setChecked(new Map());
-          }}>{choosing ? 'Thoát chế độ chọn' : 'Chọn nhiều deadline'}</button>}
+        <Reveal on={waited}><div className="panel data-panel">
+          <div className="panel-head">
+            <h3>{result.data.length} deadline</h3>
+            {!!rows.length && <button type="button" className="secondary-btn" disabled={batch.isPending} onClick={() => {
+              setChoosing(!choosing);
+              setChecked(new Map());
+            }}>{choosing ? 'Thoát chế độ chọn' : 'Chọn nhiều deadline'}</button>}
+          </div>
           {choosing && !!rows.length && <div className="record-actions flex items-center gap-2 flex-wrap">
             <span>Đã chọn {selected.length}/{DEADLINE_BATCH_LIMIT}</span>
             <button type="button" className="secondary-btn" disabled={batch.isPending} onClick={() => setChecked(
@@ -601,41 +966,50 @@ export function DeadlinePage({
           </div>}
           {batchNotice && <p role={batchNotice.error ? 'alert' : 'status'}>{batchNotice.text}</p>}
           {!result.data.length && <Empty>Không có deadline phù hợp.</Empty>}
-          {result.data.map((item) => (
-            <div className="deadline-record" key={item.id}>
-              {choosing ? <input type="checkbox" aria-label={'Chọn ' + item.title}
-                checked={checked.has(item.id)}
-                disabled={batch.isPending || (!checked.has(item.id) && selected.length >= DEADLINE_BATCH_LIMIT)}
-                onChange={event => {
-                  const next = new Map(checked);
-                  if (event.target.checked) next.set(item.id, item.version);
-                  else next.delete(item.id);
-                  setChecked(next);
-                }} /> :
-              <button
-                className={`round-check ${item.status === "completed" ? "done" : ""}`}
-                aria-label={
-                  item.status === "completed"
-                    ? "Mở lại " + item.title
-                    : "Hoàn thành " + item.title
-                }
-                onClick={() =>
-                  onStatus(
-                    item.id,
-                    item.status === "completed" ? "in_progress" : "completed",
-                    item.version,
-                  )
-                }
-              >
-                <Icon name="check" size={15} />
-              </button>}
-              <DeadlineLine item={item} onOpen={onOpen} />
-              <span className="deadline-progress-label">
-                {labels.priority[item.priority]} · {item.progress}%
-              </span>
-            </div>
+          {groupDeadlines(result.data, filters.sort === "due").map(([group, items]) => (
+            <DeadlineGroup key={group || "all"} title={group} count={items.length} collapsed={group === PAST_GROUP}>
+              {items.map((item) => (
+                <div className={`deadline-record ${item.status}`} key={item.id}>
+                  {choosing ? <input type="checkbox" aria-label={'Chọn ' + item.title}
+                    checked={checked.has(item.id)}
+                    disabled={batch.isPending || (!checked.has(item.id) && selected.length >= DEADLINE_BATCH_LIMIT)}
+                    onChange={event => {
+                      const next = new Map(checked);
+                      if (event.target.checked) next.set(item.id, item.version);
+                      else next.delete(item.id);
+                      setChecked(next);
+                    }} /> :
+                  <button
+                    className={`round-check ${item.status === "completed" ? "done" : ""}`}
+                    aria-label={
+                      item.status === "completed"
+                        ? "Mở lại " + item.title
+                        : "Hoàn thành " + item.title
+                    }
+                    onClick={(event) => {
+                      if (item.status !== "completed") popDots(event.currentTarget);
+                      onStatus(
+                        item.id,
+                        item.status === "completed" ? "in_progress" : "completed",
+                        item.version,
+                      );
+                    }}
+                  >
+                    <Icon name="check" size={15} />
+                  </button>}
+                  <DeadlineLine item={item} onOpen={onOpen} />
+                  <span className={`deadline-priority ${item.priority}`}>
+                    {labels.type[item.type]} · Ưu tiên {labels.priority[item.priority].toLocaleLowerCase("vi-VN")}
+                  </span>
+                  <span className="deadline-progress-label">
+                    <Meter value={item.progress} color={item.color} />
+                    {item.progress}%
+                  </span>
+                </div>
+              ))}
+            </DeadlineGroup>
           ))}
-        </div>
+        </div></Reveal>
       ) : (
         <Waiting resource={result} />
       )}
@@ -655,14 +1029,21 @@ export function SubjectPage({
   onDelete: DeleteRecord;
 }) {
   const [search, setSearch] = useState("");
+  const report = useApiQuery<Statistics>(param("/statistics/overview", { semesterId: term?.id }));
+  const open = useApiQuery<Deadline[]>(param("/deadlines", { semesterId: term?.id, status: "open", sort: "due" }));
+  const now = today();
   const match = subjects.filter((course) =>
     `${course.name} ${course.code}`
       .toLocaleLowerCase("vi-VN")
       .includes(search.trim().toLocaleLowerCase("vi-VN")),
   );
+  const weekly = subjects.reduce((sum, course) => sum + course.slots.length, 0);
   return (
     <div className="content-page">
-      <Heading title="Môn học" text={term?.name}>
+      <Heading
+        title="Môn học"
+        text={term ? `${subjects.length} môn · ${weekly} buổi học mỗi tuần · ${term.name}` : undefined}
+      >
         <button className="primary-btn" onClick={() => onAdd("subjects")}>
           Thêm môn học
         </button>
@@ -677,52 +1058,156 @@ export function SubjectPage({
         />
       </label>
       <div className="subject-grid">
-        {match.map((course) => (
-          <section
-            className="subject-card panel data-panel"
-            key={course.id}
-            style={{ "--subject": course.color } as CSSVariables}
-          >
-            <span className="subject-code">{course.code}</span>
-            <h3>{course.name}</h3>
-            {course.lecturer && <p>{course.lecturer}</p>}
-            {course.location && <p>{course.location}</p>}
-            {course.note && <p>{course.note}</p>}
-            <ul className="slot-list">
-              {course.slots.map((slot) => (
-                <li key={`${slot.weekday}-${slot.start}`}>
-                  {slot.weekday === 7 ? "Chủ Nhật" : `Thứ ${slot.weekday + 1}`}{" "}
-                  · {slot.start} – {slot.end} · {labels.delivery[slot.delivery]}{" "}
-                  {slot.location && `· ${slot.location}`}
-                </li>
-              ))}
-            </ul>
-            <div className="record-actions flex items-center gap-2 flex-wrap">
-              <button
-                className="secondary-btn"
-                onClick={() => onAdd("subjects", course)}
-              >
-                Chỉnh sửa
-              </button>
-              <button
-                className="secondary-btn destructive"
-                onClick={() =>
-                  onDelete(
-                    "subjects",
-                    course,
-                    "Xóa môn học và các deadline, buổi học, sự kiện gắn với môn này?",
-                  )
-                }
-              >
-                Xóa
-              </button>
-            </div>
-          </section>
-        ))}
+        {match.map((course) => {
+          const stats = report.data?.subjects.find((item) => item.id === course.id);
+          const next = open.data?.find((item) => item.subjectId === course.id && item.status !== "overdue");
+          const topics = course.note.includes("•")
+            ? course.note.split("•").map((topic) => topic.trim()).filter(Boolean)
+            : [];
+          return (
+            <section
+              className="subject-card panel"
+              key={course.id}
+              style={{ "--subject": course.color } as CSSVariables}
+            >
+              <header>
+                <span className="subject-code">{course.code}</span>
+                <h3>{course.name}</h3>
+                {course.lecturer && <p>{course.lecturer}</p>}
+              </header>
+              <div className="subject-body">
+                <ul className="slot-list">
+                  {course.slots.map((slot) => (
+                    <li key={`${slot.weekday}-${slot.start}`}>
+                      <b>{slot.weekday === 7 ? "CN" : `Thứ ${slot.weekday + 1}`}</b>
+                      <span>
+                        {slot.start} – {slot.end} · {slot.location || course.location || labels.delivery[slot.delivery]}
+                        {slot.delivery !== "campus" && slot.location ? ` · ${labels.delivery[slot.delivery].toLocaleLowerCase("vi-VN")}` : ""}
+                      </span>
+                    </li>
+                  ))}
+                  {!course.slots.length && course.location && <li><span>{course.location}</span></li>}
+                </ul>
+                {topics.length ? (
+                  <div className="topic-list">
+                    {topics.map((topic) => <span key={topic}>{topic}</span>)}
+                  </div>
+                ) : course.note ? (
+                  <p className="subject-note">{course.note}</p>
+                ) : null}
+                {stats && stats.total > 0 && (
+                  <div className="subject-meter">
+                    <div>
+                      <span>Hạn nộp đã xong</span>
+                      <strong>{stats.completed}/{stats.total}</strong>
+                    </div>
+                    <Meter value={percent(stats.completed, stats.total)} color={course.color} />
+                  </div>
+                )}
+                {next && (
+                  <p className="subject-next">
+                    Hạn gần nhất
+                    <strong>{next.title}</strong>
+                    {dueNote(next, now)}
+                  </p>
+                )}
+              </div>
+              <div className="record-actions flex items-center gap-2 flex-wrap">
+                <Link to={`/deadlines?subjectId=${encodeURIComponent(course.id)}`}>Xem deadline</Link>
+                <button
+                  className="secondary-btn"
+                  onClick={() => onAdd("subjects", course)}
+                >
+                  Chỉnh sửa
+                </button>
+                <button
+                  className="secondary-btn destructive"
+                  onClick={() =>
+                    onDelete(
+                      "subjects",
+                      course,
+                      "Xóa môn học và các deadline, buổi học, sự kiện gắn với môn này?",
+                    )
+                  }
+                >
+                  Xóa
+                </button>
+              </div>
+            </section>
+          );
+        })}
+        {!!term && !search && (
+          <button className="subject-add" onClick={() => onAdd("subjects")}>
+            <Icon name="plus" size={22} />
+            Thêm môn học khác
+          </button>
+        )}
       </div>
       {!match.length && <Empty>Chưa có môn học phù hợp.</Empty>}
     </div>
   );
+}
+
+function SemesterTimeline({ terms }: { terms: Semester[] }) {
+  if (!terms.length) return null;
+  const now = today();
+  const first = terms.reduce((min, term) => (term.start < min ? term.start : min), terms[0].start).slice(0, 7) + "-01";
+  const lastEnd = terms.reduce((max, term) => (term.end > max ? term.end : max), terms[0].end);
+  const endMonth = new Date(lastEnd.slice(0, 7) + "-01T00:00Z");
+  endMonth.setUTCMonth(endMonth.getUTCMonth() + 1);
+  const last = endMonth.toISOString().slice(0, 10);
+  const span = Math.max(1, daysBetween(first, last));
+  const at = (day: string) => (daysBetween(first, day) / span) * 100;
+  const months: string[] = [];
+  for (const cursor = new Date(first + "T00:00Z"); cursor.toISOString().slice(0, 10) < last; cursor.setUTCMonth(cursor.getUTCMonth() + 1))
+    months.push(cursor.toISOString().slice(0, 10));
+  const order = { archived: 0, current: 1, upcoming: 2 } as const;
+  return (
+    <section className="panel data-panel semester-timeline" aria-label="Dòng thời gian các học kỳ">
+      <h3>Dòng thời gian</h3>
+      <div className="timeline-track">
+        <div className="timeline-months">
+          {months.map((month) => (
+            <span key={month} style={{ left: `${at(month)}%` }}>
+              {month.slice(5, 7) === "01" || month === first
+                ? `T${Number(month.slice(5, 7))} · ${month.slice(0, 4)}`
+                : `T${Number(month.slice(5, 7))}`}
+            </span>
+          ))}
+        </div>
+        {[...terms].sort((a, b) => order[a.state] - order[b.state] || a.start.localeCompare(b.start)).map((term) => {
+          const elapsed = term.state === "current"
+            ? Math.min(100, Math.max(0, (daysBetween(term.start, now) / Math.max(1, daysBetween(term.start, term.end))) * 100))
+            : 0;
+          return (
+            <div
+              key={term.id}
+              className={`timeline-bar ${term.state}`}
+              style={{ left: `${at(term.start)}%`, width: `${Math.max(2, at(term.end) - at(term.start))}%` }}
+              title={`${term.name}: ${formatDate(term.start)} – ${formatDate(term.end)}`}
+            >
+              {elapsed > 0 && <i style={{ width: `${elapsed}%` }} />}
+              <span>{term.name}</span>
+            </div>
+          );
+        })}
+        {now >= first && now < last && (
+          <div className="timeline-today" style={{ left: `${at(now)}%` }}>
+            <span>Hôm nay</span>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function semesterNote(term: Semester, now: string) {
+  const range = `${formatDate(term.start)} – ${formatDate(term.end)}`;
+  if (term.state === "current" && now >= term.start && now <= term.end)
+    return `${range} · còn ${daysBetween(now, term.end)} ngày`;
+  if (term.state === "upcoming" && now < term.start)
+    return `${range} · bắt đầu sau ${daysBetween(now, term.start)} ngày`;
+  return range;
 }
 
 export function SemesterPage({
@@ -738,71 +1223,78 @@ export function SemesterPage({
   onActivate: (id: number, version: number) => Promise<void>;
   onPick: (id: number) => void;
 }) {
+  const now = today();
+  const order = { current: 0, upcoming: 1, archived: 2 } as const;
+  const sorted = [...terms].sort((a, b) => order[a.state] - order[b.state] || b.start.localeCompare(a.start));
+  const current = terms.find((term) => term.state === "current");
   return (
     <div className="content-page">
-      <Heading title="Học kỳ">
+      <Heading
+        title="Học kỳ"
+        text={terms.length ? `${terms.length} học kỳ${current ? ` · đang học ${current.name}` : ""}` : undefined}
+      >
         <button className="primary-btn" onClick={() => onAdd("semesters")}>
           Tạo học kỳ
         </button>
       </Heading>
+      <SemesterTimeline terms={terms} />
       <div className="semester-list">
-        {terms.map((term) => (
+        {sorted.map((term) => (
           <section
             className={`semester-card panel ${term.state}`}
             key={term.id}
           >
+            <span className="semester-tag">{term.state === "current" ? "Đang học" : labels.state[term.state]}</span>
             <div className="semester-banner">
-              <span>{labels.state[term.state]}</span>
               <strong>{term.name}</strong>
-              <p>
-                {formatDate(term.start)} – {formatDate(term.end)}
-              </p>
+              <p>{semesterNote(term, now)}</p>
             </div>
             <div className="semester-details">
               <div>
-                <span>Môn học</span>
                 <strong>{term.subjectCount}</strong>
+                <span>Môn học</span>
               </div>
               <div>
-                <span>Hoàn thành</span>
                 <strong>
-                  {term.completedCount}/{term.deadlineCount} deadline
+                  {term.completedCount}/{term.deadlineCount}
                 </strong>
+                <span>Deadline hoàn thành</span>
               </div>
-              <div className="record-actions flex items-center gap-2 flex-wrap">
+              <Meter value={percent(term.completedCount, term.deadlineCount)} />
+            </div>
+            <div className="record-actions flex items-center gap-2 flex-wrap">
+              <button
+                className={term.state === "current" ? "primary-btn" : "secondary-btn"}
+                onClick={() => onPick(term.id)}
+              >
+                Mở học kỳ
+              </button>
+              {term.state !== "current" && (
                 <button
                   className="secondary-btn"
-                  onClick={() => onPick(term.id)}
+                  onClick={() => onActivate(term.id, term.version)}
                 >
-                  Mở học kỳ
+                  Đặt hiện tại
                 </button>
-                {term.state !== "current" && (
-                  <button
-                    className="secondary-btn"
-                    onClick={() => onActivate(term.id, term.version)}
-                  >
-                    Đặt hiện tại
-                  </button>
-                )}
-                <button
-                  className="secondary-btn"
-                  onClick={() => onAdd("semesters", term)}
-                >
-                  Chỉnh sửa
-                </button>
-                <button
-                  className="secondary-btn destructive"
-                  onClick={() =>
-                    onDelete(
-                      "semesters",
-                      term,
-                      "Xóa học kỳ này cùng toàn bộ môn học, deadline và sự kiện trong kỳ?",
-                    )
-                  }
-                >
-                  Xóa
-                </button>
-              </div>
+              )}
+              <button
+                className="secondary-btn"
+                onClick={() => onAdd("semesters", term)}
+              >
+                Chỉnh sửa
+              </button>
+              <button
+                className="secondary-btn destructive"
+                onClick={() =>
+                  onDelete(
+                    "semesters",
+                    term,
+                    "Xóa học kỳ này cùng toàn bộ môn học, deadline và sự kiện trong kỳ?",
+                  )
+                }
+              >
+                Xóa
+              </button>
             </div>
           </section>
         ))}
@@ -940,7 +1432,7 @@ export function CalendarPage({
       </div>
       {result.data && result.error && <Waiting resource={result} />}
       {!result.data ? (
-        <Waiting resource={result} />
+        <Waiting resource={result} shape="calendar" />
       ) : view === "list" ? (
         <div className="panel data-panel agenda-list">
           {items.map((item) => (
@@ -955,6 +1447,13 @@ export function CalendarPage({
           ))}
           {!items.length && <Empty>Không có lịch trong khoảng này.</Empty>}
         </div>
+      ) : view === "week" ? (
+        <WeekGrid
+          days={Array.from({ length: 7 }, (_, index) => shiftDate(from, index))}
+          items={items}
+          onOpen={open}
+          onMore={(day) => setCalendar({ date: day, view: "list" })}
+        />
       ) : (
         <div className="calendar-panel panel">
           <div className="weekdays">
@@ -1040,6 +1539,126 @@ export function CalendarPage({
   );
 }
 
+const minutesOf = (stamp: string) => Number(stamp.slice(11, 13)) * 60 + Number(stamp.slice(14, 16));
+const HOUR_HEIGHT = 56;
+
+function WeekGrid({
+  days,
+  items,
+  onOpen,
+  onMore,
+}: {
+  days: string[];
+  items: CalendarItem[];
+  onOpen: (item: CalendarItem) => void;
+  onMore: (day: string) => void;
+}) {
+  const now = today();
+  const timed = items.filter(
+    (item): item is Exclude<CalendarItem, { category: "deadline" }> => item.category !== "deadline",
+  );
+  const sameDay = timed.filter((item) => item.end && item.end.slice(0, 10) === item.start.slice(0, 10));
+  const startHour = Math.min(7, ...sameDay.map((item) => Math.floor(minutesOf(item.start) / 60)));
+  const endHour = Math.max(17, ...sameDay.map((item) => Math.ceil(minutesOf(item.end) / 60)));
+  const hours = Array.from({ length: endHour - startHour }, (_, index) => startHour + index);
+  const clock = new Date(Date.now() + 7 * 3_600_000).toISOString();
+  const nowMinutes = minutesOf(clock);
+  return (
+    <div className="week-grid panel">
+      <div className="week-row week-head">
+        <span />
+        {days.map((day) => (
+          <div key={day} className={day === now ? "today" : ""}>
+            <span>{weekdayNames[weekdayOf(day)]}{day === now ? " · hôm nay" : ""}</span>
+            <b>{day.slice(8)}</b>
+          </div>
+        ))}
+      </div>
+      <div className="week-row week-deadlines">
+        <span>Hạn nộp</span>
+        {days.map((day) => {
+          const due = items.filter(
+            (item): item is Extract<CalendarItem, { category: "deadline" }> =>
+              item.category === "deadline" && item.start.slice(0, 10) === day,
+          );
+          return (
+            <div key={day} className={day === now ? "today" : ""}>
+              {due.slice(0, 3).map((item) => (
+                <button
+                  key={item.id}
+                  className={item.status}
+                  style={{ "--event": item.color } as CSSVariables}
+                  title={`${item.start.slice(11, 16)} · ${item.title} · ${labels.status[item.status]}`}
+                  onClick={() => onOpen(item)}
+                >
+                  {item.start.slice(11, 16)} {item.title}
+                </button>
+              ))}
+              {due.length > 3 && (
+                <button className="more" onClick={() => onMore(day)}>
+                  +{due.length - 3} mục
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="week-row week-body" style={{ height: hours.length * HOUR_HEIGHT }}>
+        <div className="week-hours">
+          {hours.map((hour) => (
+            <span key={hour} style={{ top: (hour - startHour) * HOUR_HEIGHT }}>
+              {String(hour).padStart(2, "0")}:00
+            </span>
+          ))}
+        </div>
+        {days.map((day) => {
+          const blocks = timed
+            .filter((item) => item.start.slice(0, 10) === day)
+            .sort((a, b) => a.start.localeCompare(b.start));
+          const lanes: number[] = [];
+          const placed = blocks.map((item) => {
+            const start = minutesOf(item.start);
+            const end = item.end && item.end.slice(0, 10) === day ? minutesOf(item.end) : endHour * 60;
+            let lane = lanes.findIndex((last) => last <= start);
+            if (lane < 0) lane = lanes.length;
+            lanes[lane] = end;
+            return { item, start, end, lane };
+          });
+          return (
+            <div key={day} className={`week-day ${day === now ? "today" : ""}`}>
+              {placed.map(({ item, start, end, lane }) => (
+                <button
+                  key={item.category + item.id}
+                  className={`week-block ${item.category} ${item.category === "class" && item.exception?.action === "cancel" ? "cancelled" : ""}`}
+                  style={{
+                    "--event": item.color,
+                    top: ((start - startHour * 60) / 60) * HOUR_HEIGHT,
+                    height: Math.max(28, ((end - start) / 60) * HOUR_HEIGHT - 3),
+                    left: `calc(${(lane / lanes.length) * 100}% + 3px)`,
+                    width: `calc(${100 / lanes.length}% - 6px)`,
+                  } as CSSVariables}
+                  title={`${categoryLabel(item)} · ${item.title}`}
+                  onClick={() => onOpen(item)}
+                >
+                  <strong>{item.title}</strong>
+                  <span>
+                    {item.start.slice(11, 16)} – {item.end?.slice(11, 16)}
+                  </span>
+                  {item.location && <span>{item.location}</span>}
+                  {item.category !== "class" || item.exception ? <em>{categoryLabel(item)}</em> : null}
+                </button>
+              ))}
+              {day === now && nowMinutes >= startHour * 60 && nowMinutes <= endHour * 60 && (
+                <i className="week-now" style={{ top: ((nowMinutes - startHour * 60) / 60) * HOUR_HEIGHT }} />
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function categoryLabel(item: CalendarItem) {
   if (item.category === "deadline") return labels.type[item.type];
   if (item.category === 'class') {
@@ -1071,7 +1690,12 @@ export function DeadlineDetails({
 }) {
   const result = useApiQuery<DeadlineDetail>("/deadlines/" + id);
   return (
-    <Modal title={result.data?.title ?? "Chi tiết deadline"} onClose={onClose}>
+    <Modal
+      title={result.data?.title ?? "Chi tiết deadline"}
+      onClose={onClose}
+      className="detail-modal"
+      style={result.data ? ({ "--subject": result.data.color } as CSSVariables) : undefined}
+    >
       {result.data ? (
         <DeadlineBody
           key={String(id)}
@@ -1087,7 +1711,7 @@ export function DeadlineDetails({
           }}
         />
       ) : (
-        <Waiting resource={result} />
+        <Waiting resource={result} shape="detail" />
       )}
     </Modal>
   );
@@ -1100,6 +1724,16 @@ function DeadlineBody({
   onReload,
 }: DetailActions & { item: DeadlineDetail; onReload: () => Promise<DeadlineDetail> }) {
   const draftVersion = useRef(item.version);
+  const body = useRef<HTMLDivElement>(null);
+  const cheered = useRef(false);
+  const cheer = () => {
+    if (cheered.current) return;
+    cheered.current = true;
+    window.setTimeout(() => {
+      const card = body.current?.closest(".modal-card");
+      if (card) confetti(card);
+    }, 450);
+  };
   const [conflict, setConflict] = useState(false);
   const [reloading, setReloading] = useState(false);
   const {
@@ -1157,6 +1791,7 @@ function DeadlineBody({
       });
       if (action !== "duplicate") { draftVersion.current = result.version; reset({ checklist: result.checklist }); }
       setConflict(false);
+      if (action === "status" && result.status === "completed") cheer();
       onChanged(message);
     } catch (error) {
       setConflict(error instanceof RequestError && error.code === 'RECORD_CONFLICT');
@@ -1164,38 +1799,78 @@ function DeadlineBody({
     }
   };
   return (
-    <div className="deadline-details">
-      <p>
-        {item.subjectName} · {labels.type[item.type]} ·{" "}
-        {labels.status[item.status]}
-      </p>
-      <p>
-        Hạn nộp {formatDateTime(item.due)} · Ưu tiên{" "}
-        {labels.priority[item.priority]} · {item.estimatedHours} giờ dự kiến
-      </p>
-      {item.description && <p className="preserve-lines whitespace-pre-wrap">{item.description}</p>}
-      {item.resourceUrl && (
-        <p>
-          <a href={item.resourceUrl} target="_blank" rel="noreferrer">
-            Mở tài liệu
-          </a>
-        </p>
-      )}
-      <div className="record-actions flex items-center gap-2 flex-wrap">
-        <strong>Tiến độ {item.progress}%</strong>
+    <div ref={body} className="deadline-details" style={{ "--subject": item.color } as CSSVariables}>
+      <div className="detail-tags">
+        <span className="detail-subject">
+          <i />
+          {item.subjectCode ? `${item.subjectCode} · ` : ""}
+          {item.subjectName}
+        </span>
+        <span className="detail-chip">{labels.type[item.type]}</span>
+        <span className={`status-pill ${item.status}`}>{labels.status[item.status]}</span>
+      </div>
+      <dl className="detail-facts">
+        <div className={item.status === "overdue" ? "alert" : ""}>
+          <dt><Icon name="clock" size={15} />Hạn nộp</dt>
+          <dd>{formatDateTime(item.due)}</dd>
+          <small>
+            {item.status === "completed"
+              ? item.completedAt
+                ? `xong ${formatDateTime(item.completedAt)}${item.onTime === false ? " · trễ hạn" : ""}`
+                : "đã hoàn thành"
+              : dueNote(item, today())}
+          </small>
+        </div>
+        <div>
+          <dt><Icon name="flag" size={15} />Ưu tiên</dt>
+          <dd className={`priority-${item.priority}`}>{labels.priority[item.priority]}</dd>
+          <small>nhắc trước {item.reminderDays} ngày</small>
+        </div>
+        <div>
+          <dt><Icon name="spark" size={15} />Dự kiến</dt>
+          <dd>{item.estimatedHours} giờ</dd>
+          <small>thời gian làm bài</small>
+        </div>
+      </dl>
+      <div className="detail-progress">
+        <div>
+          <strong>Tiến độ {item.progress}%</strong>
+          {item.checklist.length > 0 && (
+            <span>
+              {item.checklist.filter((step) => step.done).length}/{item.checklist.length} bước đã xong
+            </span>
+          )}
+        </div>
         <Meter value={item.progress} color={item.color} />
       </div>
-      <fieldset className="schedule-fields">
+      {(item.description || item.resourceUrl) && (
+        <div className="detail-note">
+          {item.description && <p className="preserve-lines whitespace-pre-wrap">{item.description}</p>}
+          {item.resourceUrl && (
+            <a href={item.resourceUrl} target="_blank" rel="noreferrer">
+              <Icon name="book" size={15} />
+              Mở tài liệu
+            </a>
+          )}
+        </div>
+      )}
+      <fieldset className="schedule-fields detail-checklist">
         <legend>Checklist</legend>
         {steps.map((step, index) => (
-          <div className="checklist-row" key={step.id}>
+          <div className="checklist-row u093-t" key={step.id}>
             <label>
               <input
                 type="checkbox"
-                {...register(`checklist.${index}.done`)}
+                {...register(`checklist.${index}.done`, {
+                  onChange: (event) => {
+                    if (!event.target.checked) return;
+                    popDots(event.target);
+                    if (getValues("checklist").every((entry) => entry.done)) cheer();
+                  },
+                })}
                 disabled={busy}
               />{" "}
-              {step.text}
+              <span><span className="u093-tx">{step.text}</span></span>
             </label>
             <button
               className="icon-btn"
@@ -1253,22 +1928,24 @@ function DeadlineBody({
         </p>
       )}
       {conflict && <button className="secondary-btn" disabled={busy} onClick={async () => {
-        if (!window.confirm('Tải bản mới sẽ thay bản nháp checklist. Tiếp tục?')) return;
+        if (!(await confirmDialog({ title: 'Tải bản mới?', body: 'Bản mới sẽ thay bản nháp checklist.', confirmLabel: 'Tải bản mới' }))) return;
         setReloading(true);
         try { const latest = await onReload(); draftVersion.current = latest.version; reset({ checklist: latest.checklist }); setConflict(false); }
         catch (error) { serverErrors(error, setError); }
         finally { setReloading(false); }
       }}>Tải bản mới</button>}
-      <div className="record-actions flex items-center gap-2 flex-wrap">
+      <div className="record-actions detail-actions flex items-center gap-2 flex-wrap">
         <button
           className="primary-btn"
           disabled={busy}
-          onClick={() => {
+          onClick={async () => {
             if (
               isDirty &&
-              !window.confirm(
-                "Checklist có thay đổi chưa lưu. Bỏ các thay đổi để đổi trạng thái deadline?",
-              )
+              !(await confirmDialog({
+                title: "Checklist có thay đổi chưa lưu",
+                body: "Bỏ các thay đổi để đổi trạng thái deadline?",
+                confirmLabel: "Bỏ thay đổi",
+              }))
             )
               return;
             void mutate(

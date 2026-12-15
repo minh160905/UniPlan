@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type {
+  CSSProperties,
   HTMLInputTypeAttribute,
   InputHTMLAttributes,
   ReactNode,
@@ -11,6 +12,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { Profile, Semester } from "@uniplan/contracts";
 import type { EditableRecord, RecordEditorProps, RecordType } from "./ui-types";
 import { Icon } from "./icons";
+import { confirmDialog } from "./ui/ConfirmDialog";
 import { api, errorMessage, formatDateTime, RequestError, labels, today, shiftDate } from "./client";
 import { useApiMutation } from "./lib/queries";
 import {
@@ -66,10 +68,14 @@ export function Modal({
   title,
   onClose,
   children,
+  className = "",
+  style,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  className?: string;
+  style?: CSSProperties;
 }) {
   const card = useRef<HTMLElement>(null);
   const previousFocus = useRef(document.activeElement);
@@ -104,7 +110,8 @@ export function Modal({
       <section
         ref={card}
         tabIndex={-1}
-        className="modal-card backend-modal"
+        className={`modal-card backend-modal ${className}`.trim()}
+        style={style}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -380,7 +387,7 @@ export function RecordEditor({
     }
   });
   const reloadLatest = async () => {
-    if (!item || !window.confirm('Tải bản mới sẽ thay bản nháp hiện tại. Tiếp tục?')) return;
+    if (!item || !(await confirmDialog({ title: 'Tải bản mới?', body: 'Bản mới sẽ thay bản nháp hiện tại.', confirmLabel: 'Tải bản mới' }))) return;
     setReloading(true);
     try {
       const latest = await api<EditableRecord>(`/${type}/${item.id}`);

@@ -137,6 +137,10 @@ export interface Statistics {
   subjects: { id: string; name: string; code: string; color: string; total: number; completed: number }[];
   streak: number;
   weeks: { start: string; end: string; total: number; completed: number }[];
+  /** Longest run of consecutive completion days inside activityRange, up to today. */
+  longestStreak: number;
+  /** The days the report covers; activity is padded to whole Monday–Sunday weeks around it. */
+  activityRange: { start: string; end: string };
   activity: { day: string; count: number }[];
 }
 

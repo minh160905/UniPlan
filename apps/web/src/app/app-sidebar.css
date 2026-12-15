@@ -1,0 +1,71 @@
+/* Lucian UX/UI Prompt #417 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#417 */
+/* Scoped to .u417-*; --ux-* tokens are mapped onto UniPlan's theme variables. */
+.u417-sb {
+  --ux-surface: var(--surface);
+  --ux-surface-2: var(--surface-2);
+  --ux-ink: var(--text);
+  --ux-ink-2: var(--muted);
+  --ux-ink-3: var(--muted);
+  --ux-line: var(--line);
+  --ux-line-2: color-mix(in srgb, var(--text) 17%, transparent);
+  --ux-accent: var(--primary);
+  --ux-shadow-strong: rgba(21, 32, 74, .3);
+  --ux-ease: cubic-bezier(.2, .8, .2, 1);
+  --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
+  box-sizing: border-box;
+  width: 248px;
+  padding: 18px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  color: var(--ux-ink);
+  background: var(--ux-surface);
+  transition: width .6s cubic-bezier(.3, 1.3, .45, 1);
+}
+:root[data-theme="dark"] .u417-sb { --ux-shadow-strong: rgba(0, 0, 0, .72); }
+.u417-sb *, .u417-sb *::before, .u417-sb *::after { box-sizing: border-box; }
+
+.u417-hd { display: flex; align-items: center; gap: 10px; height: 36px; padding-left: 7px; margin-bottom: 18px; }
+.u417-hd .brand-mark { flex: none; width: 30px; height: 30px; }
+.u417-hd b { font-size: 19px; font-weight: 800; letter-spacing: -.03em; }
+.u417-hd .side-close { margin-left: auto; }
+.u417-lb { white-space: nowrap; overflow: hidden; transition: opacity .3s var(--ux-ease) .12s, transform .45s var(--ux-ease) .1s; }
+
+.u417-nav { position: relative; margin: 0; padding: 0; list-style: none; }
+.u417-pl { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 11px; background: var(--ux-surface-2); box-shadow: inset 0 0 0 1px var(--ux-line); transform: translateY(var(--py, 0px)); transition: transform .55s cubic-bezier(.3, 1.45, .5, 1); }
+.u417-it { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; margin: 0; padding: 0 10px 0 13px; border: 0; border-radius: 11px; background: none; color: var(--ux-ink-3); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; transition: color .2s; }
+.u417-it:hover { color: var(--ux-ink); }
+.u417-it[aria-current="page"] { color: var(--ux-ink); }
+.u417-it svg { width: 18px; height: 18px; flex: none; transition: transform .45s var(--ux-spring), color .2s; }
+.u417-it[aria-current="page"] svg { color: var(--ux-accent); }
+.u417-it:active svg { transform: scale(.85); }
+.u417-it .u417-lb { flex: 1; }
+.u417-it:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: -2px; }
+.u417-it:disabled { opacity: .55; cursor: default; }
+
+.u417-foot { margin-top: auto; overflow: hidden; transition: opacity .3s var(--ux-ease) .12s, visibility 0s; }
+.u417-foot > * { min-width: 228px; }
+.u417-foot .term-progress { margin: 0 0 12px; }
+.u417-out { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ux-line); }
+.u417-foot + .u417-out { margin-top: 0; }
+.u417-nav + .u417-out { margin-top: auto; }
+
+.u417-tg { position: absolute; right: -12px; top: 24px; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--ux-surface); box-shadow: 0 0 0 1px var(--ux-line-2), 0 2px 6px -2px var(--ux-shadow-strong); color: var(--ux-ink-2); cursor: pointer; transition: transform .5s cubic-bezier(.3, 1.6, .5, 1), color .2s; }
+.u417-tg:hover { color: var(--ux-ink); transform: scale(1.12); }
+.u417-tg svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: transform .55s cubic-bezier(.3, 1.6, .5, 1); }
+.u417-tg:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 2px; }
+
+@media (min-width: 901px) {
+  .app-shell:has(> .u417-sb) > .main-content { transition: margin-left .6s cubic-bezier(.3, 1.3, .45, 1); }
+  .app-shell:has(> .u417-sb.is-rail) > .main-content { margin-left: 64px; }
+  .u417-sb.is-rail { width: 64px; }
+  .u417-sb.is-rail .u417-lb { opacity: 0; transform: translateX(-8px); transition: opacity .15s, transform .25s; }
+  .u417-sb.is-rail .u417-foot { opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
+  .u417-sb.is-rail .u417-tg svg { transform: rotate(180deg); }
+}
+@media (max-width: 900px) {
+  .u417-tg { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .u417-sb, .u417-pl, .u417-lb, .u417-foot, .u417-tg, .u417-tg svg, .u417-it svg,
+  .app-shell:has(> .u417-sb) > .main-content { transition: none !important; }
+}

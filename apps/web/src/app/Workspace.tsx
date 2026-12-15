@@ -15,6 +15,8 @@ import type {
   ProfilePatch,
   Semester,
   Subject,
+  TrashEntry,
+  TrashPreview,
 } from "@uniplan/contracts";
 import type {
   AddRecord,
@@ -33,15 +35,21 @@ import {
   DeadlineDetails,
   DeadlinePage,
   Heading,
+  Meter,
   SemesterPage,
   SubjectPage,
   Waiting,
 } from "../Pages";
-import { activeTerm, api, errorMessage, formatDateTime } from "../client";
+import { activeTerm, api, errorMessage, formatDate, formatDateTime, today } from "../client";
 import { useCurrentUser } from "./session";
 import { useApiMutation, useApiQuery } from "../lib/queries";
 import { clearPrivateCache, sessionKey } from "../lib/query-cache";
 import { ProfilePage } from "../features/profile/ProfilePage";
+import { AppSidebar } from "./AppSidebar";
+import { ThemeSwitch } from "./ThemeSwitch";
+import { ConfirmHost, confirmDialog } from "../ui/ConfirmDialog";
+import { Toasts } from "../ui/Toasts";
+import type { ToastsHandle } from "../ui/Toasts";
 
 const navigation = [
   ["dashboard", "Tổng quan", "grid"],
@@ -52,6 +60,19 @@ const navigation = [
   ["statistics", "Thống kê", "chart"],
   ["profile", "Hồ sơ & cài đặt", "user"],
 ] as const;
+const termElapsed = (term: Semester) => {
+  const span = Date.parse(term.end) - Date.parse(term.start);
+  return span > 0 ? Math.min(100, Math.max(0, Math.round(((Date.parse(today()) - Date.parse(term.start)) / span) * 100))) : 0;
+};
+const termProgress = (term: Semester) => {
+  const now = today();
+  if (now < term.start) return `Bắt đầu ${formatDate(term.start)}`;
+  if (now > term.end) return `Đã kết thúc ${formatDate(term.end)}`;
+  const week = Math.floor((Date.parse(now) - Date.parse(term.start)) / 604_800_000) + 1;
+  const weeks = Math.ceil((Date.parse(term.end) - Date.parse(term.start) + 86_400_000) / 604_800_000);
+  const left = Math.round((Date.parse(term.end) - Date.parse(now)) / 86_400_000);
+  return `Tuần ${week} / ${weeks} · còn ${left} ngày`;
+};
 const initials = (name: string) =>
   name
     .trim()
@@ -96,14 +117,12 @@ export default function Workspace({
   });
 
   const [mobile, setMobile] = useState(false);
+  const [rail, setRail] = useState(() => localStorage.getItem("uniplan-sidebar-rail") === "1");
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [profileEditor, setProfileEditor] = useState<
     "profile" | "password" | null
   >(null);
-  const [notice, setNotice] = useState<{
-    text: string;
-    failed: boolean;
-  } | null>(null);
+  const toasts = useRef<ToastsHandle>(null);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [query, setQuery] = useState("");
   const semesters = useApiQuery<Semester[]>("/semesters");
@@ -140,13 +159,8 @@ export default function Workspace({
     window.scrollTo(0, 0);
   }, [location.pathname]);
   useEffect(() => { setEditor(null); }, [detailId]);
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), 4400);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
   const feedback = (text: string, failed = false) =>
-    setNotice({ text, failed });
+    toasts.current?.push({ text, failed });
   const changed = (message?: string) => {
     if (message) feedback(message);
   };
@@ -167,6 +181,24 @@ export default function Workspace({
       return { ok: false };
     }
   };
+  // The trash entry is looked up right after the delete, so a later delete cannot be restored by mistake.
+  const undoDelete = (type: RecordType) => {
+    const entry = api<TrashEntry[]>("/trash").then((entries) => entries.find((item) => item.kind === type));
+    entry.catch(() => undefined);
+    return async () => {
+      try {
+        const found = await entry;
+        if (!found) throw new Error("Không tìm thấy mục này trong Thùng rác.");
+        const path = `/trash/${found.id}`;
+        const { planHash } = await api<TrashPreview>(path + "/preview");
+        await mutation.mutateAsync({ path: path + "/restore", options: { method: "POST", data: { planHash } } });
+        return true;
+      } catch (error) {
+        feedback(errorMessage(error), true);
+        return false;
+      }
+    };
+  };
   const remove = async (
     type: RecordType,
     item: { id: RecordId; version: number },
@@ -175,19 +207,19 @@ export default function Workspace({
     if (removing.current) return false;
     removing.current = true;
     try {
-      let message = prompt + '\nMục đã xóa có thể khôi phục trong Hồ sơ & cài đặt → Thùng rác.';
+      let body = 'Mục đã xóa có thể khôi phục trong Hồ sơ & cài đặt → Thùng rác.';
       if (type === 'subjects' || type === 'semesters') {
         const impact = await api<{ subjects: number; slots: number; deadlines: number; events: number }>(
           `/deletion-impact/${encodeURIComponent(item.id)}?kind=${type}`,
         );
-        message += `\nẢnh hưởng: ${impact.subjects} môn, ${impact.slots} lịch tuần, ${impact.deadlines} deadline, ${impact.events} sự kiện.`;
+        body += `\nẢnh hưởng: ${impact.subjects} môn, ${impact.slots} lịch tuần, ${impact.deadlines} deadline, ${impact.events} sự kiện.`;
       }
-      if (!window.confirm(message)) return false;
+      if (!(await confirmDialog({ title: prompt, body, confirmLabel: "Xóa", danger: true }))) return false;
       const { ok } = await mutate(
         `/${type}/${item.id}`,
         { method: "DELETE", version: item.version },
-        "Đã xóa bản ghi",
       );
+      if (ok) toasts.current?.push({ text: "Đã xóa bản ghi", undo: undoDelete(type) });
       if (ok && type === "deadlines") closeDetails();
       return ok;
     } catch (error) {
@@ -261,46 +293,32 @@ export default function Workspace({
   const pageBusy = !semesters.data || !courses.data;
   return (
     <div className="app-shell backend-app">
-      <aside className={`sidebar ${mobile ? "open" : ""}`}>
-        <div className="brand">
-          <div className="brand-mark">
-            <Icon name="calendar" />
-          </div>
-          <div>
-            <strong>UniPlan</strong>
-            <span>Lịch học sinh viên</span>
-          </div>
-          <button
-            className="icon-btn side-close"
-            onClick={() => setMobile(false)}
-            aria-label="Đóng menu"
-          >
-            <Icon name="x" />
-          </button>
-        </div>
-        <nav className="side-nav">
-          {navigation.map(([key, label, icon]) => (
-            <button
-              key={key}
-              className={route.key === key ? "active" : ""}
-              aria-current={route.key === key ? "page" : undefined}
-              onClick={() => {
-                go(key);
-                setMobile(false);
-              }}
-            >
-              <Icon name={icon} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <button onClick={signOut} disabled={logout.isPending}>
-            <Icon name="logout" />
-            <span>Đăng xuất</span>
-          </button>
-        </div>
-      </aside>
+      <AppSidebar
+        items={navigation}
+        active={route.key}
+        onPick={(key) => {
+          go(key);
+          setMobile(false);
+        }}
+        rail={rail}
+        onRail={(next) => {
+          setRail(next);
+          localStorage.setItem("uniplan-sidebar-rail", next ? "1" : "0");
+        }}
+        open={mobile}
+        onClose={() => setMobile(false)}
+        onSignOut={signOut}
+        signingOut={logout.isPending}
+        footer={
+          term && (
+            <div className="term-progress">
+              <strong>{term.name}</strong>
+              <span>{termProgress(term)}</span>
+              <Meter value={termElapsed(term)} />
+            </div>
+          )
+        }
+      />
       {mobile && <div onClick={() => setMobile(false)} className="scrim" />}
       <main className="main-content">
         <header className="topbar">
@@ -341,17 +359,11 @@ export default function Workspace({
                 onChange={(e) => setSelectedTerm(Number(e.target.value))}
               />
             )}
-            <button
-              className="icon-btn theme-control"
-              onClick={() =>
-                updateProfile({
-                  theme: user.theme === "dark" ? "light" : "dark",
-                })
-              }
-              aria-label="Đổi chế độ sáng tối"
-            >
-              <Icon name={user.theme === "dark" ? "sun" : "moon"} />
-            </button>
+            <ThemeSwitch
+              className="theme-control"
+              dark={user.theme === "dark"}
+              onChange={(dark) => updateProfile({ theme: dark ? "dark" : "light" })}
+            />
             <div className="notification-wrap">
               <button
                 className="icon-btn notification-btn"
@@ -381,6 +393,8 @@ export default function Workspace({
                     notifications.data.items.map((item) => (
                       <button
                         className={`notice reminder-item ${item.level === "soon" ? "" : "urgent"}`}
+                        data-level={item.level}
+                        data-unread={!item.read || undefined}
                         key={item.id}
                         onClick={() => {
                           if (!item.read)
@@ -429,7 +443,10 @@ export default function Workspace({
             <Waiting resource={semesters.error ? semesters : courses} />
           )}
           {pageBusy ? (
-            <Waiting resource={semesters.error ? semesters : courses} />
+            <Waiting
+              resource={semesters.error ? semesters : courses}
+              shape={route.key === "calendar" ? "calendar" : route.key === "dashboard" || route.key === "statistics" ? "overview" : "list"}
+            />
           ) : (
             <Outlet
               context={
@@ -495,14 +512,8 @@ export default function Workspace({
           }}
         />
       )}
-      {notice && (
-        <div
-          className={`toast ${notice.failed ? "error-toast" : ""}`}
-          role={notice.failed ? "alert" : "status"}
-        >
-          {notice.text}
-        </div>
-      )}
+      <Toasts ref={toasts} />
+      <ConfirmHost />
     </div>
   );
 }

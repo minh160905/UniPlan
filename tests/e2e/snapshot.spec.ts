@@ -1,4 +1,4 @@
-import { test, expect, course, write } from './fixtures';
+import { test, expect, course, write, answer } from './fixtures';
 
 test('download JSON, preview additive restore, cancel/confirm and reject the same backup without changing existing records', async ({ page, app, account }) => {
   const { semester, subject } = await course(page.request, app.origin);
@@ -17,11 +17,11 @@ test('download JSON, preview additive restore, cancel/confirm and reject the sam
   await expect(preview.getByRole('cell', { name: 'Học kỳ E2E (nhập 2)', exact: true })).toBeVisible();
   await expect(preview.getByRole('cell', { name: 'Sắp tới', exact: true })).toBeVisible();
   expect((await (await page.request.get(app.origin + '/api/deadlines')).json()).length).toBe(1);
-  page.once('dialog', dialog => dialog.dismiss());
   await page.getByRole('button', { name: 'Xác nhận phục hồi', exact: true }).click();
+  await answer(page, false);
   expect((await (await page.request.get(app.origin + '/api/deadlines')).json()).length).toBe(1);
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Xác nhận phục hồi', exact: true }).click();
+  await answer(page, true);
   await expect(page.getByRole('status')).toContainText('Đã phục hồi 1 học kỳ');
   const after = await (await page.request.get(app.origin + '/api/exports/json')).json();
   expect(after.deadlines.length).toBe(2);
@@ -47,8 +47,8 @@ test('changing the destination while previewing requires a new plan; invalid fil
   await page.getByRole('button', { name: 'Xem trước phục hồi', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Xác nhận phục hồi', exact: true })).toBeVisible();
   await write(page.request, app.origin, '/semesters', { name: 'Học kỳ E2E (nhập 2)', start: semester.start, end: semester.end, state: 'upcoming' });
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Xác nhận phục hồi', exact: true }).click();
+  await answer(page, true);
   await expect(page.getByRole('alert')).toContainText('Vui lòng xem trước lại');
   await expect(page.getByRole('button', { name: 'Xác nhận phục hồi', exact: true })).toHaveCount(0);
   expect(await (await page.request.get(app.origin + '/api/imports/snapshots')).json()).toEqual([]);
