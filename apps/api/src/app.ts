@@ -49,6 +49,7 @@ import { updateClassException } from './class-exceptions.js';
 import { createWeeklyDeadlines, previewWeeklyDeadlines, updateDeadlineBatch } from './deadline-batches.js';
 import { archiveDeletion, previewTrash, restoreTrash, trashList } from './trash.js';
 import { createAccountEmail, type AccountMail } from './account-email.js';
+import { assistantChatSchema, chat, warm, type AssistantOptions } from './assistant.js';
 interface Options {
   database: Database;
   seed?: string;
@@ -59,6 +60,7 @@ interface Options {
   googleClientId?: string;
   googleVerifier?: GoogleVerifier;
   accountMail?: AccountMail;
+  assistant?: AssistantOptions;
 }
 interface Context {
   uid: number;
@@ -80,6 +82,7 @@ export function createApp({
   googleClientId = '',
   googleVerifier,
   accountMail,
+  assistant = { ollamaUrl: 'http://127.0.0.1:11434', model: 'qwen3.6:27b' },
 }: Options) {
   const app = express();
   app.disable("x-powered-by");
@@ -153,7 +156,9 @@ export function createApp({
         session &&
         !["GET", "HEAD"].includes(req.method) &&
         !path.startsWith("/auth/") &&
-        !path.startsWith("/users/");
+        !path.startsWith("/users/") &&
+        // Read-only and slow (waits for the local LLM): must not hold the account's write lock.
+        !path.startsWith("/assistant/");
       const result = planning
         ? await transaction(db, async () => {
             await db.get(
@@ -394,6 +399,8 @@ export function createApp({
     { status: 201 },
   );
   route("get", "/calendar", ({ uid, query }) => planner.calendar(uid, query));
+  route("post", "/assistant/warm", ({ uid }) => warm(planner, uid, assistant));
+  route("post", "/assistant/chat", ({ uid, input }) => chat(planner, uid, assistantChatSchema.parse(input), assistant), { body: assistantChatSchema });
   route('put', '/class-exceptions/:id', async ({ uid, id, input, req }) => {
     checkVersion(req, await planner.subject(uid, id));
     await updateClassException(db, planner, uid, id, input);

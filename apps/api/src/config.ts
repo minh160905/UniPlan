@@ -16,6 +16,8 @@ export function config() {
       APP_PUBLIC_URL: z.string().default(''),
       RESEND_API_KEY: z.string().default(''),
       MAIL_FROM: z.string().default(''),
+      OLLAMA_URL: z.url().default('http://127.0.0.1:11434'),
+      OLLAMA_MODEL: z.string().min(1).default('qwen3.6:27b'),
       GOOGLE_CLIENT_ID: z.string().default("").refine(value => value === "" || /^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(value), "Google Web Client ID không hợp lệ"),
     })
     .parse(process.env);
