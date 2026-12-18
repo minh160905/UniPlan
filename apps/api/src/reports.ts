@@ -34,7 +34,7 @@ export async function statistics(
     item.completedAt
       ? localDay(
           Date.parse(
-            item.completedAt ?? v.reject("Thi?u ng?y ho?n th?nh.", 500),
+            item.completedAt ?? v.reject("Thiếu ngày hoàn thành.", 500),
           ),
         )
       : item.due.slice(0, 10);
@@ -78,17 +78,29 @@ export async function statistics(
   const activity = new Map<string, number>();
   for (const item of completions) {
     const key = localDay(
-      Date.parse(item.completedAt ?? v.reject("Thi?u ng?y ho?n th?nh.", 500)),
+      Date.parse(item.completedAt ?? v.reject("Thiếu ngày hoàn thành.", 500)),
     );
     activity.set(key, (activity.get(key) ?? 0) + 1);
   }
   let streak = 0;
   const last = activity.has(today) ? today : shiftDay(today, -1);
   while (activity.has(shiftDay(last, -streak))) streak++;
-  const monday = shiftDay(
-    today,
-    -((new Date(today + "T00:00Z").getUTCDay() + 6) % 7),
-  );
+  const weekdayIndex = (day: string) => (new Date(day + "T00:00Z").getUTCDay() + 6) % 7;
+  const monday = shiftDay(today, -weekdayIndex(today));
+  // The activity grid covers the asked range, else the semester, else the last 35 days.
+  const termDates = term ? await planner.semester(uid, term) : null;
+  let rangeEnd = to ?? (termDates ? String(termDates.end).slice(0, 10) : today);
+  let rangeStart = from ?? (termDates ? String(termDates.start).slice(0, 10) : shiftDay(today, -34));
+  if (rangeEnd < rangeStart) rangeEnd = rangeStart;
+  if (Math.round((Date.parse(rangeEnd + "T00:00Z") - Date.parse(rangeStart + "T00:00Z")) / DAY) > 370)
+    rangeStart = shiftDay(rangeEnd, -370);
+  const gridStart = shiftDay(rangeStart, -weekdayIndex(rangeStart));
+  const gridDays = Math.round((Date.parse(shiftDay(rangeEnd, 6 - weekdayIndex(rangeEnd)) + "T00:00Z") - Date.parse(gridStart + "T00:00Z")) / DAY) + 1;
+  let longestStreak = 0;
+  for (let day = rangeStart, run = 0; day <= rangeEnd && day <= today; day = shiftDay(day, 1)) {
+    run = activity.has(day) ? run + 1 : 0;
+    longestStreak = Math.max(longestStreak, run);
+  }
   const weeks = Array.from({ length: 6 }, (_, index) => {
     const start = shiftDay(monday, (index - 5) * 7);
     const end = shiftDay(start, 6);
@@ -117,14 +129,13 @@ export async function statistics(
     subjects: [...bySubject.values()].sort((a, b) => b.total - a.total),
     streak,
     weeks,
-    activity: Array.from({ length: 35 }, (_, index) => {
-      const day = shiftDay(today, index - 34);
+    longestStreak,
+    activityRange: { start: rangeStart, end: rangeEnd },
+    activity: Array.from({ length: gridDays }, (_, index) => {
+      const day = shiftDay(gridStart, index);
       return {
         day,
-        count:
-          (!from || day >= from) && (!to || day <= to)
-            ? (activity.get(day) ?? 0)
-            : 0,
+        count: day >= rangeStart && day <= rangeEnd ? (activity.get(day) ?? 0) : 0,
       };
     }),
   };

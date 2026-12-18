@@ -4,20 +4,22 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router";
 import type { Profile } from "@uniplan/contracts";
-import { Icon } from "../../icons";
-import { Field } from "../../Editors";
 import { api, isRecord } from "../../client";
 import { authFormSchema, serverErrors } from "../../lib/forms";
 import type { AuthForm } from "../../lib/forms";
 import { clearPrivateCache, sessionKey } from "../../lib/query-cache";
 import { safeReturnPath } from "../../lib/routes";
 import { GoogleSignIn } from './GoogleSignIn';
+import { BrandLogo } from '../../icons';
+import { TimetablePreview } from "./TimetablePreview";
+import { FloatField, SubmitMorph, reducedMotion } from "./FloatingAuth";
 
 export function AuthScreen({ registering }: { registering: boolean }) {
   const navigate = useNavigate(),
     location = useLocation(),
     client = useQueryClient();
-  const [visible, setVisible] = useState(false);
+  const [done, setDone] = useState(false);
+  const [shake, setShake] = useState<{ field: keyof AuthForm; n: number }>({ field: "password", n: 0 });
   const [googleBusy, setGoogleBusy] = useState(false);
   const {
     register,
@@ -48,109 +50,101 @@ export function AuthScreen({ registering }: { registering: boolean }) {
     client.setQueryData(sessionKey, user);
     navigate(safeReturnPath(isRecord(location.state) ? location.state.from : null), { replace: true });
   };
-  const submit = handleSubmit(async (values) => {
-    clearErrors("root");
-    try {
-      const user = await mutation.mutateAsync(values);
-      await signedIn(user);
-    } catch (error) {
-      serverErrors(error, setError);
-    }
+  const order: (keyof AuthForm)[] = ["name", "email", "program", "password"];
+  const shakeFirst = (failed: Partial<Record<keyof AuthForm, unknown>>) => {
+    const field = order.find((key) => failed[key]) ?? "password";
+    setShake((last) => ({ field, n: last.n + 1 }));
+  };
+  const submit = handleSubmit(
+    async (values) => {
+      clearErrors("root");
+      try {
+        const user = await mutation.mutateAsync(values);
+        setDone(true);
+        await new Promise((resolve) => setTimeout(resolve, reducedMotion() ? 200 : 650));
+        await signedIn(user);
+      } catch (error) {
+        serverErrors(error, setError);
+        const fieldErrors = error && typeof error === "object" && "fieldErrors" in error
+          ? (error.fieldErrors as Record<string, unknown>) : {};
+        shakeFirst(fieldErrors as Partial<Record<keyof AuthForm, unknown>>);
+      }
+    },
+    (failed) => shakeFirst(failed),
+  );
+  const values = watch();
+  const clearRoot = () => errors.root && clearErrors("root");
+  const rootMessage = errors.root?.server?.message;
+  const fieldProps = (name: "name" | "email" | "program" | "password") => ({
+    field: register(name, { onChange: clearRoot }),
+    value: values[name] ?? "",
+    error: errors[name]?.message,
+    shake: shake.field === name ? shake.n : 0,
   });
   return (
     <div className="auth-page backend-app">
       <div className="auth-visual">
         <div className="auth-brand">
-          <div className="brand-mark">
-            <Icon name="calendar" />
-          </div>
+          <BrandLogo className="auth-logo" />
           <strong>UniPlan</strong>
         </div>
         <div className="auth-message">
-          <h1>
-            Quản lý học kỳ <br />
-            <em>của bạn.</em>
-          </h1>
+          <h1>Cả tuần học, gói trong một màn hình.</h1>
           <p>
-            Lịch học, deadline và tiến độ của từng môn trong cùng một không
-            gian.
+            Lịch học, hạn nộp và tiến độ từng môn hiện cùng lúc, tô màu theo
+            môn để bạn nhìn là biết.
           </p>
         </div>
-        <div className="auth-orbit" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
+        <TimetablePreview />
       </div>
       <div className="auth-form-wrap">
         <form className="auth-form" onSubmit={submit} noValidate>
           <div className="mobile-auth-brand">
-            <div className="brand-mark">
-              <Icon name="calendar" />
-            </div>
+            <BrandLogo className="auth-logo" />
             <strong>UniPlan</strong>
           </div>
-          <h2>{registering ? "Đăng ký tài khoản" : "Đăng nhập UniPlan"}</h2>
-          {registering && (
-            <Field label="Họ và tên" error={errors.name?.message}>
-              <input
-                {...register("name")}
-                autoComplete="name"
-                required
-                maxLength={100}
-                aria-invalid={Boolean(errors.name)}
-              />
-            </Field>
-          )}
-          <Field label="Email" error={errors.email?.message}>
-            <input
-              {...register("email")}
-              type="email"
-              autoComplete="email"
-              required
-              maxLength={254}
-              aria-invalid={Boolean(errors.email)}
-            />
-          </Field>
-          {registering && (
-            <Field label="Ngành học" error={errors.program?.message}>
-              <input {...register("program")} maxLength={120} />
-            </Field>
-          )}
-          <Field label="Mật khẩu" error={errors.password?.message}>
-            <div className="password-field">
-              <input
-                {...register("password")}
-                type={visible ? "text" : "password"}
-                autoComplete={registering ? "new-password" : "current-password"}
-                required
-                maxLength={128}
-                aria-invalid={Boolean(errors.password)}
-              />
-              <button type="button" onClick={() => setVisible(!visible)}>
-                {visible ? "Ẩn" : "Hiện"}
-              </button>
-            </div>
-          </Field>
-          {!registering && (
-            <label className="auth-remember">
-              <input type="checkbox" {...register("remember")} /> Ghi nhớ đăng
-              nhập
-            </label>
-          )}
-          {!registering && <Link to="/forgot-password">Quên mật khẩu?</Link>}
-          {errors.root?.server?.message && (
-            <p className="form-error" role="alert">
-              {errors.root.server.message}
+          <div className="auth-heading">
+            <h2>{registering ? "Đăng ký tài khoản" : "Đăng nhập"}</h2>
+            <p>
+              {registering
+                ? "Tạo tài khoản để bắt đầu sắp xếp học kỳ của bạn."
+                : "Tiếp tục với học kỳ đang học của bạn."}
             </p>
+          </div>
+          <div className="ux u403">
+            {registering && (
+              <FloatField label="Họ và tên" {...fieldProps("name")} autoComplete="name" required maxLength={100} />
+            )}
+            <FloatField label="Email" {...fieldProps("email")} type="email" autoComplete="email" required maxLength={254} />
+            {registering && (
+              <FloatField label="Ngành học" {...fieldProps("program")} maxLength={120} />
+            )}
+            <FloatField
+              label="Mật khẩu"
+              {...fieldProps("password")}
+              error={errors.password?.message ?? rootMessage}
+              shake={shake.field === "password" ? shake.n : 0}
+              password
+              reserveMessage
+              autoComplete={registering ? "new-password" : "current-password"}
+              required
+              maxLength={128}
+            />
+          </div>
+          {!registering && (
+            <div className="auth-options">
+              <label className="auth-remember">
+                <input type="checkbox" {...register("remember")} /> Ghi nhớ
+                đăng nhập
+              </label>
+              <Link to="/forgot-password">Quên mật khẩu?</Link>
+            </div>
           )}
-          <button className="primary-btn auth-submit" disabled={isSubmitting || googleBusy}>
-            {isSubmitting
-              ? "Đang xử lý…"
-              : registering
-                ? "Tạo tài khoản"
-                : "Đăng nhập"}
-          </button>
+          <div className="ux u403">
+            <SubmitMorph state={done ? "ok" : isSubmitting ? "busy" : "idle"} disabled={googleBusy}>
+              {registering ? "Tạo tài khoản" : "Đăng nhập"}
+            </SubmitMorph>
+          </div>
           <div className="auth-divider"><span>hoặc</span></div>
           <GoogleSignIn onSuccess={signedIn} remember={watch('remember')} disabled={isSubmitting} onBusy={setGoogleBusy} />
           <div className="auth-switch">

@@ -65,3 +65,14 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
     <Glyph size={size} strokeWidth={1.8} aria-hidden="true" focusable="false" />
   );
 }
+
+export function BrandLogo({ className, size = 28 }: { className?: string; size?: number }) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
+      <rect x="1" y="1" width="12" height="12" rx="3" fill="#2f5bd3" />
+      <rect x="15" y="1" width="12" height="12" rx="3" fill="#e8892b" />
+      <rect x="1" y="15" width="12" height="12" rx="3" fill="#1a9c8c" />
+      <rect x="15" y="15" width="12" height="12" rx="3" fill="#15204a" />
+    </svg>
+  );
+}

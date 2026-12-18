@@ -32,7 +32,7 @@ try {
   }
   for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }]) {
     await page.setViewportSize(size);
-    await capture('login-' + size.width, '/login', 'Đăng nhập UniPlan');
+    await capture('login-' + size.width, '/login', 'Tiếp tục với học kỳ đang học của bạn.');
     await capture('register-' + size.width, '/register', 'Đăng ký tài khoản');
   }
   await write(page.request, app.origin, '/auth/register', { name: 'Kiểm thử giao diện', email: 'visual@example.test', password: 'visual-review-password', program: 'Công nghệ thông tin' });
@@ -42,7 +42,7 @@ try {
     for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }]) {
       await page.setViewportSize(size);
       const routes = [
-        ['dashboard', 'Bạn nên làm gì tiếp theo?'], ['deadlines', 'Thêm deadline'],
+        ['dashboard', 'Nên làm tiếp'], ['deadlines', 'Thêm deadline'],
         ['subjects', 'Thêm môn học'], ['semesters', 'Tạo học kỳ'],
         ['calendar', 'Thêm sự kiện'], ['statistics', 'Tỷ lệ hoàn thành theo tuần'], ['profile', 'Chỉnh sửa hồ sơ'],
       ];

@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { reviewServer, write } from './server.mjs';
 
@@ -21,4 +21,12 @@ export async function course(request: Parameters<typeof write>[0], origin: strin
   const semester = await write(request, origin, '/semesters', { name: 'Học kỳ E2E', start: '2026-01-01', end: '2027-12-31', state: 'current' });
   const subject = await write(request, origin, '/subjects', { semesterId: semester.id, name: 'Lập trình Web', code: 'WEB', slots: [{ weekday: 1, start: '07:30', end: '09:30', delivery: 'campus', location: 'A101' }] });
   return { semester, subject };
+}
+
+/** Answers the in-page confirmation and waits until it has left the screen. */
+export async function answer(page: Page, accept: boolean) {
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog.getByRole('button', { name: 'Hủy', exact: true })).toBeFocused();
+  await dialog.locator(accept ? '.u436-ok' : '.u436-no').click();
+  await expect(dialog).toHaveCount(0);
 }

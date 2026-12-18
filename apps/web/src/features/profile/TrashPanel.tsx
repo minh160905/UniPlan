@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { TrashEntry, TrashPreview } from '@uniplan/contracts';
 import { api, errorMessage } from '../../client';
 import { useApiMutation, useApiQuery } from '../../lib/queries';
+import { confirmDialog } from '../../ui/ConfirmDialog';
 
 const labels = { semesters: 'Học kỳ', subjects: 'Môn', deadlines: 'Deadline', events: 'Sự kiện' };
 
@@ -16,15 +17,14 @@ export function TrashPanel() {
     try {
       const path = '/trash/' + entry.id;
       const preview = await api<TrashPreview>(path + '/preview');
-      const description = [`Khôi phục “${entry.title}”?`, ...preview.details].join('\n');
-      if (!window.confirm(description)) return;
+      if (!(await confirmDialog({ title: `Khôi phục “${entry.title}”?`, body: preview.details.join('\n'), confirmLabel: 'Khôi phục' }))) return;
       await mutation.mutateAsync({ path: path + '/restore', options: { method: 'POST', data: { planHash: preview.planHash } } });
       setMessage({ text: `Đã khôi phục “${entry.title}”.` });
     } catch (error) { setMessage({ text: errorMessage(error), error: true }); }
     finally { setBusy(false); }
   }
   async function discard(entry: TrashEntry) {
-    if (!window.confirm(`Xóa vĩnh viễn “${entry.title}”? Sau khi xóa, mục này không thể khôi phục.`)) return;
+    if (!(await confirmDialog({ title: `Xóa vĩnh viễn “${entry.title}”?`, body: 'Sau khi xóa, mục này không thể khôi phục.', confirmLabel: 'Xóa vĩnh viễn', danger: true }))) return;
     setBusy(true);
     setMessage(undefined);
     try {

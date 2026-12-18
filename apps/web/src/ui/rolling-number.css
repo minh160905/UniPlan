@@ -1,0 +1,12 @@
+/* Lucian UX/UI Prompt #426 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#426 */
+/* Scoped to .u426. Row height is in em so the digits take the size of the text they replace. */
+.u426, .u426 span { color: inherit; font-size: inherit; font-weight: inherit; }
+.u426 { --h: 1.25em; position: relative; display: inline-block; vertical-align: top; }
+.u426-n { display: flex; align-items: center; height: var(--h); line-height: var(--h); font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none; }
+.u426-n i { font-style: normal; white-space: pre; }
+/* Each place is a strip of 0–9 twice; it stops ten rows further down. */
+.u426-col { display: block; height: var(--h); overflow: hidden; }
+.u426-col > span { display: flex; flex-direction: column; transform: translateY(calc(var(--d, 0) * -1 * var(--h))); transition: transform 1.3s cubic-bezier(.25,1.12,.4,1); transition-delay: calc(var(--k, 0) * 70ms); }
+.u426-col b { display: block; flex: none; height: var(--h); padding: 0 .5px; font-weight: inherit; text-align: center; }
+.u426-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .u426-col > span { transition: none !important; } }
