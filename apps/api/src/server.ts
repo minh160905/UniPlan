@@ -14,6 +14,7 @@ const server = createApp({
   trustProxy: env.TRUST_PROXY === "loopback" ? "loopback" : false,
   googleClientId: env.GOOGLE_CLIENT_ID,
   accountMail,
+  assistant: { ollamaUrl: env.OLLAMA_URL, model: env.OLLAMA_MODEL },
 });
 server.listen(env.UNIPLAN_PORT, env.UNIPLAN_HOST, () =>
   console.log(

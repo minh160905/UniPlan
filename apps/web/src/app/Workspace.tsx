@@ -50,6 +50,7 @@ import { ThemeSwitch } from "./ThemeSwitch";
 import { ConfirmHost, confirmDialog } from "../ui/ConfirmDialog";
 import { Toasts } from "../ui/Toasts";
 import type { ToastsHandle } from "../ui/Toasts";
+import { AssistantChat } from "../features/assistant/AssistantChat";
 
 const navigation = [
   ["dashboard", "Tổng quan", "grid"],
@@ -514,6 +515,7 @@ export default function Workspace({
       )}
       <Toasts ref={toasts} />
       <ConfirmHost />
+      <AssistantChat />
     </div>
   );
 }
